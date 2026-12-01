@@ -1560,8 +1560,57 @@ function wordPrompt(W, [type, arg]) {
   }
   return { q, a: W.dict.filter(test), k: "" };
 }
+// "d<n>": a hand-written list with a twist ("Name an animal that starts with “B”", "...with exactly 5 letters"...).
+// Built from PROMPTS at load, only where plenty of listed answers fit; the live check accepts real ones beyond that.
+const DERIVED_MIN = 8;
+const lettersOf = n => n.replace(/[^a-z]/gi, "").toLowerCase();
+const wordCountOf = n => n.trim().split(/[\s-]+/).filter(Boolean).length;
+const TWISTS = {
+  s: (n, L) => norm(n)[0] === L,
+  e: (n, L) => lettersOf(n).slice(-1) === L,
+  c: (n, L) => lettersOf(n).includes(L),
+  n: (n, k) => lettersOf(n).length === +k,
+  w: (n, k) => (k === "1" ? wordCountOf(n) === 1 : wordCountOf(n) >= +k),
+  d: n => /([a-z])\1/.test(lettersOf(n)),
+};
+function twistText(t, arg) {
+  if (t === "s") return `that starts with “${arg.toUpperCase()}”`;
+  if (t === "e") return `that ends in “${arg.toUpperCase()}”`;
+  if (t === "c") return `with a “${arg.toUpperCase()}” in it`;
+  if (t === "n") return `with exactly ${arg} letters`;
+  if (t === "w") return arg === "1" ? "that's just one word" : `that's ${arg} or more words`;
+  return "with a double letter in it (like “oo” or “ll”)";
+}
+function twistRule(t, arg) {
+  const A = String(arg).toUpperCase();
+  return { s: `start with “${A}”`, e: `end in “${A}”`, c: `have a “${A}” in it`, n: `have exactly ${arg} letters`,
+           w: arg === "1" ? "be just one word" : `be ${arg} or more words`, d: "have a double letter in it" }[t];
+}
+let derivedList = null;
+function derived() {
+  if (derivedList) return derivedList;
+  derivedList = [];
+  const AZ = "abcdefghijklmnopqrstuvwxyz", RARE = "jkqvwxyz";
+  PROMPTS.forEach((p, i) => {
+    const names = toPromptObj(p).list.map(x => x[0]);
+    if (names.length < 30) return;
+    const tryAdd = (t, arg) => { if (names.filter(n => TWISTS[t](n, arg)).length >= DERIVED_MIN) derivedList.push([i, t, arg]); };
+    for (const L of AZ) tryAdd("s", L);
+    for (const L of AZ) tryAdd("e", L);
+    for (const L of RARE) tryAdd("c", L);
+    for (let k = 3; k <= 14; k++) tryAdd("n", String(k));
+    tryAdd("w", "1"); tryAdd("w", "2"); tryAdd("w", "3");
+    tryAdd("d", "");
+  });
+  return derivedList;
+}
+function derivedPrompt(i, t, arg) {
+  const P = toPromptObj(PROMPTS[i]);
+  return { q: `${P.q} ${twistText(t, arg)}`, a: P.list.filter(n => TWISTS[t](n[0], arg)), k: P.people ? "p" : "", wd: P.q, twist: [t, arg] };
+}
 async function getPrompt(id) {
   id = normId(id);
+  if (id[0] === "d") { const spec = derived()[+id.slice(1)]; if (!spec) throw new Error("missing " + id); return derivedPrompt(...spec); }
   if (id[0] === "h") { const p = PROMPTS[+id.slice(1)]; if (!p) throw new Error("missing " + id); return p; }
   if (id[0] === "x") { const W = await loadWords(); const spec = W.prompts[+id.slice(1)]; if (!spec) throw new Error("missing " + id); return wordPrompt(W, spec); }
   throw new Error("unknown prompt " + id);
@@ -1573,7 +1622,7 @@ async function loadGamePrompts(ids) {
     catch { let h; do { h = "h" + Math.floor(Math.random() * PROMPTS.length); } while (used.has(h)); used.add(h); return PROMPTS[+h.slice(1)]; }
   }));
 }
-const HAND_PER_DAILY = 3, HAND_PER_QUICK = 5;
+const HAND_PER_DAILY = 3, DERIVED_PER_DAILY = 3, HAND_PER_QUICK = 4, DERIVED_PER_QUICK = 3;
 async function wordCount() { try { return (await loadWords()).prompts.length; } catch { return 0; } }
 // Remember every prompt this device has played, so quick games only pick ones you haven't seen.
 // Once every hand-written (or word) prompt has been seen, that pool starts over.
@@ -1589,11 +1638,12 @@ function pickUnseen(pool, n, seen, kind) {
   return shuffled(fresh.length, Math.random).slice(0, n).map(i => fresh[i]);
 }
 async function randomPromptIds() {
-  const n = await wordCount(), handN = n ? HAND_PER_QUICK : ROUNDS, seen = seenSet();
-  const hand = pickUnseen(PROMPTS.map((_, i) => "h" + i), handN, seen, "h");
+  const n = await wordCount(), seen = seenSet();
+  const dN = DERIVED_PER_QUICK, handN = n ? HAND_PER_QUICK : ROUNDS - dN;
+  const hand = [...pickUnseen(PROMPTS.map((_, i) => "h" + i), handN, seen, "h"), ...pickUnseen(derived().map((_, i) => "d" + i), dN, seen, "d")];
   let words = [];
-  if (ROUNDS - handN > 0) {
-    for (let tries = 0; words.length < ROUNDS - handN && tries < 5000; tries++) {
+  if (ROUNDS - hand.length > 0 && n) {
+    for (let tries = 0; words.length < ROUNDS - hand.length && tries < 5000; tries++) {
       const id = "x" + Math.floor(Math.random() * n);
       if (!words.includes(id) && (!seen.has(id) || tries > 4000)) words.push(id);
     }
@@ -1611,11 +1661,20 @@ function dailySchedule() {
   }
   return order;
 }
+function derivedSchedule() {
+  const d = derived(), order = [];
+  for (let b = 0; b < d.length; b += SCHEDULE_BLOCK) {
+    const n = Math.min(SCHEDULE_BLOCK, d.length - b);
+    shuffled(n, mulberry32(hashStr("constellation-derived-" + b))).forEach(i => order.push("d" + (b + i)));
+  }
+  return order;
+}
 async function dailyPrompts(key) {
   const day = dailyNumber(key) - 1, n = await wordCount();
-  const handN = n ? HAND_PER_DAILY : ROUNDS, wordN = ROUNDS - handN;
-  const o = dailySchedule();
-  const hand = Array.from({ length: handN }, (_, k) => o[(day * handN + k) % o.length]);
+  const dN = DERIVED_PER_DAILY, handN = n ? HAND_PER_DAILY : ROUNDS - dN, wordN = ROUNDS - handN - dN;
+  const o = dailySchedule(), od = derivedSchedule();
+  const hand = [...Array.from({ length: handN }, (_, k) => o[(day * handN + k) % o.length]),
+                ...Array.from({ length: dN }, (_, k) => od[(day * dN + k) % od.length])];
   const words = Array.from({ length: wordN }, (_, k) => "x" + ((day * wordN + k) % Math.max(1, n)));
   const mix = shuffled(ROUNDS, mulberry32(hashStr("daily-mix-" + key)));
   return mix.map(i => [...hand, ...words][i]);
@@ -1938,6 +1997,7 @@ async function playRound(i) {
   clearPending();
   game.i = i;
   round = buildIndex(game.data[i]);
+  round.wd = game.data[i].wd || round.q; round.twist = game.data[i].twist || null;
   applyCounts(round, countCache.get(round.q));
   refreshCounts(round);
   setHeader(modeLabel(), `${i + 1}/${ROUNDS}`, game.total);
@@ -2045,7 +2105,9 @@ function submit() {
   if (pending && pending.text === text) { const h = pending.hit; clearPending(); reveal(h); return; }
   const hit = lookup(round, text);
   if (!hit) {
-    if (WD_RULES[round.q] && !checking) { liveCheck(text); return; }
+    const tw = round.twist, fits = !tw || TWISTS[tw[0]](text, tw[1]);
+    if (WD_RULES[round.wd || round.q] && !checking && fits) { liveCheck(text); return; }
+    if (!fits) { g.value = ""; clearPending(); wrong(`That doesn't fit: it has to ${twistRule(tw[0], tw[1])}. Try again.`); return; }
     g.value = ""; clearPending(); wrong(`“${text}” isn't on the list. Try again.`); return;
   }
   if (hit.fuzzy) { pending = { text, hit }; showConfirm(hit); return; }
@@ -2056,7 +2118,8 @@ async function liveCheck(text) {
   const R = round, m = $("msg");
   checking = true; $("lockBtn").disabled = true;
   m.dataset.kind = "check"; m.style.color = ""; m.innerHTML = `Not on our list. Checking if <b>${esc(text)}</b> is real…`;
-  const found = await wdCheck(R.q, text);
+  let found = await wdCheck(R.wd || R.q, text);
+  if (found && R.twist && !TWISTS[R.twist[0]](found.name, R.twist[1])) found = null;
   checking = false; $("lockBtn").disabled = false;
   if (round !== R || state !== "input") return;
   if (!found) { $("guess").value = ""; clearPending(); wrong(`Couldn't find “${text}”. Try again.`); return; }
