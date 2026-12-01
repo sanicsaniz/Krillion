@@ -945,7 +945,7 @@ const PROMPTS = [
 `Toilet,Sink,Shower,Bathtub|Bath|Tub,Towel|Towels,Toilet paper|Toilet roll|TP,Soap,Toothbrush,Toothpaste,Mirror,Shampoo,Water`,
 `Conditioner,Hairdryer|Hair dryer|Blow dryer,Comb,Hairbrush|Brush,Razor,Shaving cream,Deodorant,Bath mat|Rug,Shower curtain,Plunger,Toilet brush,Scale|Bathroom scale,Cabinet|Medicine cabinet,Faucet|Tap,Floss|Dental floss,Mouthwash,Lotion,Sponge,Loofah,Rubber duck,Trash can|Bin|Garbage can|Wastebasket,Towel rack|Towel rail,Light|Light switch|Lamp,Hand towel,Bubble bath,Toilet seat,Toilet lid,Drain,Tiles|Tile,Window,Door,Lock,Towel hook|Hook,Shelf,Socks|Sock,Clothes|Dirty clothes|Laundry,Underwear,Pajamas,Bathrobe|Robe,Slippers,Phone,Cat|Litter box|Litter tray,Spider,Mold|Mould,Hair,Tissues|Tissue,Makeup,Pills|Medicine,Band-Aids|Plasters|Bandage,Vitamins,Glasses|Contact lenses|Contacts`,
 `Cotton swabs|Q-tips|Cotton buds,Cotton balls|Cotton pads,Tweezers,Nail clippers,Nail file,Nail polish,Nail polish remover,Perfume|Cologne,Hairspray,Hair gel,Mousse,Curling iron,Straightener|Flat iron,Electric toothbrush,Bath bomb,Body wash|Shower gel,Face wash|Cleanser,Moisturizer,Sunscreen,Bidet,Exhaust fan|Extractor fan|Fan,Grout,Shower head,Soap dish,Soap dispenser|Hand soap,Toothbrush holder,Laundry basket|Hamper,Air freshener,Candle,Magazine|Book,Bath salts,Hair ties|Scrunchie,Bobby pins,Headband,Shower cap,Washcloth|Flannel|Face cloth,Tampons,Pads|Sanitary pads,Razor blades,Aftershave,Lip balm|Chapstick,Thermometer,First aid kit,Cleaning spray|Bleach|Toilet cleaner,Toilet cleaner,Rubber gloves,Mop,Bucket,Squeegee,Heater|Radiator,Towel warmer,Outlet|Socket,Shaver,Electric razor,Hand mirror,Scissors,Plants|Plant,Radio|Speaker,Bath toys`,
-`Pumice stone,Bath caddy,Shower caddy,Vanity,Toilet roll holder,Cistern|Tank,Bath pillow,Back scrubber,Water pick|Waterpik,Tongue scraper,Shaving brush,Safety razor,Toner,Serum,Retinol,Sheet mask|Face mask,Exfoliator|Scrub,Dry shampoo,Detangler,Leave-in conditioner,Hair oil,Beard oil,Beard trimmer,Hair clippers,Wax strips,Epilator,Eyelash curler,Mascara,Lipstick,Foundation,Concealer,Makeup brushes,Beauty blender,Makeup remover,Micellar water,Dental picks,Retainer,Denture cleaner|Dentures,Mouthguard,Night light,Grab bar,Shower chair,Toilet seat cover,Urinal,Sitz bath,Bath sheet,Potpourri,Reed diffuser,Matches,Poo-Pourri,Fly,Silverfish,Septic tank,Pipes,Water heater,Washing machine,Dryer,Ironing board,Iron,Toilet duck,Drain unblocker,Grout cleaner,Limescale remover`],
+`Pumice stone,Bath caddy,Shower caddy,Vanity,Toilet roll holder,Cistern|Tank,Bath pillow,Back scrubber,Water pick|Waterpik,Tongue scraper,Shaving brush,Safety razor,Toner,Serum,Retinol,Sheet mask|Face mask,Exfoliator|Scrub,Dry shampoo,Detangler,Leave-in conditioner,Hair oil,Beard oil,Beard trimmer,Hair clippers,Wax strips,Epilator,Eyelash curler,Mascara,Lipstick,Foundation,Concealer,Makeup brushes,Beauty blender,Makeup remover,Micellar water,Dental picks,Retainer,Denture cleaner|Dentures,Mouthguard,Night light,Grab bar,Shower chair,Toilet seat cover,Urinal,Sitz bath,Bath sheet,Potpourri,Reed diffuser,Matches,Poo-Pourri,Fly,Silverfish,Septic tank,Pipes,Water heater,Washing machine,Dryer,Ironing board,Iron,Toilet duck,Drain unblocker,Grout cleaner,Limescale remover,Sex toy|Vibrator|Dildo,Condoms|Condom,Lube|Lubricant,Pregnancy test,Weed|Joint,Vape,Cigarettes|Cigarette,Ashtray,Playboy|Dirty magazine,Hangover,Puke|Vomit,Poop|Poo|Crap|Shit,Pee|Urine,Fart,Tampons`],
 
 ["Name a school subject",
 `Math|Maths|Mathematics,English,Science,History,Geography,Art,Music,PE|Physical education|Gym,Biology,Chemistry,Physics`,
@@ -1475,11 +1475,29 @@ async function loadGamePrompts(ids) {
 }
 const HAND_PER_DAILY = 3, HAND_PER_QUICK = 5;
 async function wordCount() { try { return (await loadWords()).prompts.length; } catch { return 0; } }
+// Remember every prompt this device has played, so quick games only pick ones you haven't seen.
+// Once every hand-written (or word) prompt has been seen, that pool starts over.
+function seenSet() { return new Set(load("constellation-seen", [])); }
+function markSeen(ids) { const s = seenSet(); ids.forEach(id => s.add(normId(id))); save("constellation-seen", [...s]); }
+function pickUnseen(pool, n, seen, kind) {
+  let fresh = pool.filter(id => !seen.has(id));
+  if (fresh.length < n) {             // everything seen: forget this kind and start over
+    const keep = [...seen].filter(id => id[0] !== kind);
+    save("constellation-seen", keep); seen.clear(); keep.forEach(id => seen.add(id));
+    fresh = pool;
+  }
+  return shuffled(fresh.length, Math.random).slice(0, n).map(i => fresh[i]);
+}
 async function randomPromptIds() {
-  const n = await wordCount(), handN = n ? HAND_PER_QUICK : ROUNDS;
-  const hand = shuffled(PROMPTS.length, Math.random).slice(0, handN).map(i => "h" + i);
-  const words = [];
-  while (words.length < ROUNDS - handN) { const id = "x" + Math.floor(Math.random() * n); if (!words.includes(id)) words.push(id); }
+  const n = await wordCount(), handN = n ? HAND_PER_QUICK : ROUNDS, seen = seenSet();
+  const hand = pickUnseen(PROMPTS.map((_, i) => "h" + i), handN, seen, "h");
+  let words = [];
+  if (ROUNDS - handN > 0) {
+    for (let tries = 0; words.length < ROUNDS - handN && tries < 5000; tries++) {
+      const id = "x" + Math.floor(Math.random() * n);
+      if (!words.includes(id) && (!seen.has(id) || tries > 4000)) words.push(id);
+    }
+  }
   return shuffled(ROUNDS, Math.random).map(i => [...hand, ...words][i]);
 }
 // Daily = 3 hand-written + 7 word prompts. Word prompts walk words/prompts.json in order, 7 a day, so none
@@ -1803,6 +1821,7 @@ async function startGame(mode, prompts, extra = {}) {
   const data = await loadGamePrompts(prompts);
   loadingGame = false;
   game = { mode, prompts: prompts.map(normId), data, i: -1, results: [], total: 0, ...extra };
+  markSeen(game.prompts);
   await playIntro(mode);
   playRound(0);
 }

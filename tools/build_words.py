@@ -20,12 +20,28 @@ MIN, MAX = 200, 100000       # answers per prompt (no practical upper limit)
 RHYME_MIN = 40                # rhymes come from a pronouncing dictionary, so groups are smaller
 TARGET = 10000
 
+# Swear words and adult words are fine as answers; slurs and hate terms are not.
+# better_profanity's list mixes both, so allow the everyday swear/adult words and block the rest by exact word
+# (plus simple plural/verb forms). No substring blocking, so "analysis", "canal" or "Scunthorpe" are fine.
+ALLOW = set("""fuck fucks fucked fucker fuckers fucking motherfucker motherfuckers shit shits shitty shitting bullshit
+damn damned goddamn hell ass asses asshole assholes arse arsehole bitch bitches bitchy bastard bastards crap crappy
+piss pissed pissing dick dicks cock cocks pussy pussies tits titty titties boob boobs boobies penis penises vagina
+vaginas sex sexy sexual horny porn porno pornography dildo dildos vibrator vibrators condom condoms orgasm orgasms
+nude nudes naked butt butts booty wanker wank bollocks bugger twat cunt cunts prick pricks knob jizz cum cumming
+slut sluts whore whores hoe hoes thong lube erection boner balls ballsack nipple nipples buttocks anal anus rectum
+semen sperm testicle testicles scrotum clitoris clit masturbate masturbation stripper strippers hooker hookers
+weed stoned drunk hungover""".split())
 prof = {l.strip().lower() for l in open(os.path.join(os.path.dirname(better_profanity.__file__), "profanity_wordlist.txt")) if l.strip()}
-prof_roots = {p for p in prof if len(p) >= 4 and p.isalpha()}
+BLOCK = {w for w in prof if w not in ALLOW and w.isalpha()}
+def blocked(w):
+    if w in BLOCK: return True
+    for suf in ("s", "es", "ed", "ing", "er", "ers"):
+        if w.endswith(suf) and w[: -len(suf)] in BLOCK: return True
+    return False
 dictionary = get_english_words_set(["gcide"], lower=True, alpha=True) | get_english_words_set(["web2"], lower=True, alpha=True)
 
 def ok(w):
-    return 2 <= len(w) <= 20 and w.isalpha() and w.isascii() and w not in prof and not any(r in w for r in prof_roots)
+    return 2 <= len(w) <= 20 and w.isalpha() and w.isascii() and not blocked(w)
 
 # Every word that makes sense: the full dictionaries, plus everyday word forms (plurals, -ing, -ed, -er, -ly...)
 # that wordfreq sees in real text and whose stem is a dictionary word. Ordered most common first.
@@ -38,7 +54,7 @@ def stem_ok(w):
                 return True
     return False
 freq_words = [w for w in wordfreq.top_n_list("en", 400000) if ok(w) and wordfreq.zipf_frequency(w, "en") >= 1.5]
-keep = [w for w in freq_words if w in dictionary or stem_ok(w)]
+keep = [w for w in freq_words if w in dictionary or stem_ok(w) or w in ALLOW or wordfreq.zipf_frequency(w, "en") >= 3.0]   # common in real text counts too (selfie, emoji...)
 seen = set(keep)
 rest = sorted(w for w in dictionary if ok(w) and len(w) >= 3 and w not in seen)
 vocab = keep + rest
