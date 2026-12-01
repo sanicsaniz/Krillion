@@ -9,8 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0d0b14;
-    --panel: #17141f;
+    --bg: #0b0912;
+    --panel: rgba(23, 20, 31, .72);
     --line: #2b2638;
     --text: #f1edf7;
     --muted: #8f87a3;
@@ -19,135 +19,211 @@
     --t2: #f2b84b;   /* Sharp */
     --t3: #ff5fa2;   /* Deep cut */
     --bad: #ff6b6b;
+    --accent: #ff5fa2;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
   body {
-    background: radial-gradient(ellipse at 50% -10%, #251c3a 0%, var(--bg) 60%);
-    background-color: var(--bg);
-    color: var(--text);
+    background: var(--bg); color: var(--text);
     font-family: "Space Grotesk", system-ui, sans-serif;
-    display: flex; flex-direction: column;
     overflow: hidden;
   }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #bg { z-index: 0; }
+  #fx { z-index: 3; pointer-events: none; }
+  #flash { position: fixed; inset: 0; z-index: 4; pointer-events: none; background: #fff; opacity: 0; mix-blend-mode: screen; }
+  #app { position: relative; z-index: 2; height: 100%; display: flex; flex-direction: column; will-change: transform; }
+
   header {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 14px 20px; border-bottom: 1px solid var(--line);
+    padding: 14px 20px; border-bottom: 1px solid rgba(255,255,255,.06);
+    backdrop-filter: blur(6px); background: rgba(11, 9, 18, .35);
   }
-  .logo { font-weight: 700; letter-spacing: .18em; font-size: 18px; }
-  .logo span { color: var(--t3); }
+  .logo { font-weight: 700; letter-spacing: .18em; font-size: 18px; display: flex; }
+  .logo span { display: inline-block; animation: logoWave 4s ease-in-out infinite; animation-delay: calc(var(--i) * 90ms); }
+  .logo .c { color: var(--t3); text-shadow: 0 0 12px rgba(255, 95, 162, .6); }
+  @keyframes logoWave { 0%, 70%, 100% { transform: none; } 80% { transform: translateY(-4px); } 90% { transform: translateY(1px); } }
   .stats { display: flex; gap: 22px; font-size: 14px; color: var(--muted); }
-  .stats b { color: var(--text); font-size: 16px; margin-left: 6px; }
-  main {
-    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 16px; gap: 22px; overflow-y: auto;
-  }
-  .meta { color: var(--muted); font-size: 14px; letter-spacing: .08em; text-transform: uppercase; }
-  #prompt { font-size: clamp(28px, 5vw, 52px); font-weight: 700; text-align: center; margin: 0; max-width: 900px; line-height: 1.1; }
-  .row { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; justify-content: center; }
-  .strikes { display: flex; gap: 8px; }
-  .strike { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); }
-  .strike.on { background: var(--bad); border-color: var(--bad); }
-  .mult { font-size: 15px; color: var(--muted); }
-  .mult b { color: var(--t2); font-size: 18px; }
-  .slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; width: min(900px, 100%); }
-  .slot {
-    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
-    min-height: 82px; padding: 10px; display: flex; flex-direction: column; justify-content: center; align-items: center;
-    text-align: center; gap: 4px;
-  }
-  .slot .name { font-weight: 500; font-size: 16px; word-break: break-word; }
-  .slot .tier { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
-  .slot .pts { font-size: 13px; color: var(--muted); }
-  .slot.filled { animation: pop .25s ease-out; }
-  @keyframes pop { from { transform: scale(.9); opacity: .4; } to { transform: scale(1); opacity: 1; } }
-  .entry { width: min(620px, 100%); display: flex; gap: 10px; }
-  #guess {
-    flex: 1; font: inherit; font-size: 22px; color: var(--text);
-    background: var(--panel); border: 2px solid var(--line); border-radius: 12px; padding: 14px 18px; outline: none;
-  }
-  #guess:focus { border-color: var(--t3); }
-  #guess.shake { animation: shake .3s; border-color: var(--bad); }
-  @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
-  #msg { min-height: 24px; font-size: 16px; color: var(--muted); text-align: center; }
-  .keys { font-size: 13px; color: var(--muted); }
-  kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; font-family: inherit; color: var(--text); }
-  .legend { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; font-size: 13px; color: var(--muted); }
-  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+  .stats b { color: var(--text); font-size: 16px; margin-left: 6px; display: inline-block; font-variant-numeric: tabular-nums; }
+  .stats b.bump { animation: bump .5s cubic-bezier(.3, 1.6, .5, 1); }
+  @keyframes bump { 0% { transform: scale(1); } 40% { transform: scale(1.45); color: var(--accent); } 100% { transform: scale(1); } }
 
-  #end {
-    position: fixed; inset: 0; background: rgba(8, 6, 12, .82); display: none;
-    align-items: center; justify-content: center; padding: 16px;
+  main { flex: 1; position: relative; overflow: hidden; }
+  .view {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 16px; gap: 20px; overflow-y: auto;
   }
-  #end.show { display: flex; }
-  .card {
-    background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 28px;
-    width: min(620px, 100%); max-height: 100%; overflow-y: auto; text-align: center;
+  .hidden { display: none !important; }
+
+  /* ---------- stage (question) ---------- */
+  .meta { color: var(--muted); font-size: 14px; letter-spacing: .12em; text-transform: uppercase; animation: fadeUp .6s .1s both; }
+  #prompt {
+    font-size: clamp(30px, 6vw, 64px); font-weight: 700; text-align: center; margin: 0; max-width: 960px; line-height: 1.08;
+    perspective: 600px;
   }
-  .card h2 { margin: 0 0 4px; font-size: 16px; color: var(--muted); font-weight: 500; letter-spacing: .1em; text-transform: uppercase; }
-  .big { font-size: 64px; font-weight: 700; margin: 6px 0; }
-  .newbest { color: var(--t2); font-weight: 700; min-height: 22px; }
-  .missed { margin-top: 18px; text-align: left; }
-  .missed h3 { font-size: 14px; color: var(--muted); font-weight: 500; margin: 0 0 8px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chip { border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-size: 14px; }
-  .card .keys { margin-top: 20px; }
+  #prompt .w { display: inline-block; white-space: nowrap; }
+  #prompt .l {
+    display: inline-block; transform-origin: 50% 100%;
+    animation: letterIn .8s cubic-bezier(.2, .9, .25, 1.25) both;
+    animation-delay: calc(var(--i) * 26ms + 120ms);
+  }
+  @keyframes letterIn {
+    0% { opacity: 0; transform: translateY(48px) rotateX(-95deg) scale(.6); filter: blur(10px); color: var(--accent); }
+    60% { opacity: 1; filter: blur(0); }
+    100% { opacity: 1; transform: none; filter: blur(0); }
+  }
+  #stage.leaving #prompt .l { animation: letterOut .5s cubic-bezier(.6, 0, .9, .4) both; animation-delay: calc(var(--i) * 10ms); }
+  @keyframes letterOut { to { opacity: 0; transform: translateY(-60px) rotateX(90deg) scale(.4); filter: blur(8px); } }
+  #stage.leaving .meta, #stage.leaving .entry, #stage.leaving .keys, #stage.leaving #msg { animation: fadeOutDown .4s both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  @keyframes fadeOutDown { to { opacity: 0; transform: translateY(24px) scale(.96); filter: blur(4px); } }
+
+  .entry { width: min(640px, 100%); position: relative; animation: fadeUp .7s .35s both; }
+  .entry::before {
+    content: ""; position: absolute; inset: -2px; border-radius: 16px; z-index: -1;
+    background: conic-gradient(from var(--ang, 0deg), var(--t1), var(--t2), var(--t3), #7b5cff, var(--t1));
+    filter: blur(10px); opacity: .45; animation: spin 6s linear infinite;
+  }
+  @property --ang { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+  @keyframes spin { to { --ang: 360deg; } }
+  #guess {
+    width: 100%; font: inherit; font-size: 24px; color: var(--text);
+    background: rgba(18, 15, 26, .92); border: 2px solid var(--line); border-radius: 14px; padding: 16px 20px; outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  #guess:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(255, 95, 162, .12); }
+  #guess.shake { animation: shake .45s cubic-bezier(.36, .07, .19, .97); border-color: var(--bad); }
+  @keyframes shake { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(5px); } 30%, 50%, 70% { transform: translateX(-10px) rotate(-.5deg); } 40%, 60% { transform: translateX(10px) rotate(.5deg); } }
+  #msg { min-height: 24px; font-size: 16px; color: var(--muted); text-align: center; }
+  #msg.glitch { animation: glitch .4s steps(2) 2; }
+  .keys { font-size: 13px; color: var(--muted); text-align: center; animation: fadeUp .7s .5s both; }
+  kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; font-family: inherit; color: var(--text); background: rgba(0,0,0,.3); }
+
+  /* ---------- reveal ---------- */
+  #reveal { gap: 14px; }
+  #reveal.exit > * { animation: scatter .5s cubic-bezier(.6, 0, .9, .4) both; }
+  #reveal.exit > *:nth-child(odd) { --dx: -80px; }
+  #reveal.exit > *:nth-child(even) { --dx: 80px; }
+  @keyframes scatter { to { opacity: 0; transform: translate(var(--dx), -30px) scale(.8) rotate(calc(var(--dx) / 20 * 1deg)); filter: blur(8px); } }
+  .ring-wrap { position: relative; width: 220px; height: 220px; transition: transform .25s; }
+  .ring-wrap.pulse { animation: ringPulse .4s cubic-bezier(.3, 1.8, .5, 1); }
+  @keyframes ringPulse { 50% { transform: scale(1.08); } }
+  .ring-wrap svg { width: 100%; height: 100%; overflow: visible; }
+  .track { fill: none; stroke: rgba(255, 255, 255, .07); stroke-width: 14; }
+  .arc { fill: none; stroke-width: 14; stroke-linecap: round; filter: url(#glow); }
+  .tick { stroke: rgba(255, 255, 255, .12); stroke-width: 2; stroke-linecap: round; transition: stroke .15s; }
+  .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #pts { font-size: 52px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+  .pts-label { font-size: 12px; color: var(--muted); letter-spacing: .14em; text-transform: uppercase; margin-top: 4px; }
+  .orbit { position: absolute; inset: -14px; border-radius: 50%; border: 1px dashed rgba(255,255,255,.08); animation: spinR 18s linear infinite; }
+  .orbit::after { content: ""; position: absolute; top: -4px; left: 50%; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+  @keyframes spinR { to { transform: rotate(360deg); } }
+
+  .ans-name { font-size: clamp(26px, 5vw, 44px); font-weight: 700; text-align: center; min-height: 1.1em; perspective: 500px; }
+  .ans-name .l { display: inline-block; animation: dropIn .6s cubic-bezier(.2, 1.4, .4, 1) both; animation-delay: calc(var(--i) * 35ms); }
+  @keyframes dropIn { from { opacity: 0; transform: translateY(-50px) rotateZ(calc((var(--i) - 4) * 4deg)) scale(1.6); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+  .ans-name.glitch { animation: glitch .5s steps(2) 3; }
+  @keyframes glitch {
+    0% { text-shadow: 3px 0 #0ff, -3px 0 #f0f; transform: translate(0); }
+    25% { text-shadow: -4px 1px #0ff, 4px -1px #f0f; transform: translate(2px, -1px) skewX(-4deg); }
+    50% { text-shadow: 2px -2px #0ff, -2px 2px #f0f; transform: translate(-2px, 1px); clip-path: inset(10% 0 30% 0); }
+    75% { text-shadow: -3px 0 #0ff, 3px 0 #f0f; transform: translate(1px, 0) skewX(3deg); clip-path: none; }
+    100% { text-shadow: none; transform: none; }
+  }
+  .stamp {
+    min-height: 38px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; font-size: 18px;
+    padding: 6px 16px; border: 3px solid currentColor; border-radius: 8px; opacity: 0;
+  }
+  .stamp.in { animation: stampIn .55s cubic-bezier(.2, 1.6, .4, 1) both; }
+  @keyframes stampIn { 0% { opacity: 0; transform: scale(3.2) rotate(-18deg); filter: blur(6px); } 60% { opacity: 1; filter: none; } 100% { opacity: 1; transform: scale(1) rotate(-4deg); } }
+  .pct { font-size: 18px; color: var(--muted); min-height: 24px; text-align: center; }
+  .pct b { color: var(--text); }
+  .strip { position: relative; width: min(640px, 100%); height: 34px; }
+  .strip-bar { position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: linear-gradient(90deg, var(--t0), var(--t1), var(--t2), var(--t3)); opacity: .35; transform-origin: left; animation: grow .8s cubic-bezier(.2, .8, .2, 1) both; }
+  @keyframes grow { from { transform: scaleX(0); } }
+  .dot { position: absolute; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; opacity: 0; animation: dotIn .45s cubic-bezier(.2, 1.6, .4, 1) both; }
+  @keyframes dotIn { from { opacity: 0; transform: translateY(-22px) scale(0); } to { opacity: .85; transform: none; } }
+  .dot.you { width: 16px; height: 16px; margin: -8px 0 0 -8px; z-index: 2; opacity: 1; box-shadow: 0 0 0 3px #fff, 0 0 18px 4px currentColor; animation: dotIn .5s cubic-bezier(.2, 1.6, .4, 1) both, youPulse 1.4s ease-in-out infinite 1s; }
+  .dot.you::after { content: "you"; position: absolute; top: -22px; left: 50%; transform: translateX(-50%); font-size: 11px; color: #fff; letter-spacing: .1em; }
+  @keyframes youPulse { 50% { box-shadow: 0 0 0 3px #fff, 0 0 30px 10px currentColor; } }
+  .strip-labels { width: min(640px, 100%); display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); letter-spacing: .12em; text-transform: uppercase; margin-top: -8px; }
+  .rare-h { margin: 4px 0 0; font-size: 13px; color: var(--muted); font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 700px; }
+  .chip { border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 14px; background: var(--panel); animation: chipIn .5s cubic-bezier(.2, 1.4, .4, 1) both; animation-delay: calc(var(--i) * 70ms + 200ms); }
+  .chip small { color: var(--muted); margin-left: 6px; }
+  @keyframes chipIn { from { opacity: 0; transform: translateY(20px) scale(.6) rotate(-6deg); } }
+  .fade-late { animation: fadeUp .6s both; }
 
   @media (max-width: 640px) {
-    .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .stats { gap: 12px; font-size: 12px; }
     header { padding: 12px 16px; }
+    .ring-wrap { width: 170px; height: 170px; }
+    #pts { font-size: 44px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition: none !important; }
   }
 </style>
 </head>
 <body>
-<header>
-  <div class="logo">DEEP<span>CUT</span></div>
-  <div class="stats">
-    <div>Score<b id="score">0</b></div>
-    <div>Best<b id="best">0</b></div>
-    <div>Rounds<b id="rounds">0</b></div>
-  </div>
-</header>
-
-<main>
-  <div class="meta" id="meta"></div>
-  <h1 id="prompt"></h1>
-  <div class="row">
-    <div class="strikes" id="strikes"></div>
-    <div class="mult">Streak <b id="mult">×1</b></div>
-  </div>
-  <div class="slots" id="slots"></div>
-  <div class="entry">
-    <input id="guess" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type an answer…" aria-label="Your answer">
-  </div>
-  <div id="msg"></div>
-  <div class="legend">
-    <span><i style="background:var(--t0)"></i>Obvious 10</span>
-    <span><i style="background:var(--t1)"></i>Solid 25</span>
-    <span><i style="background:var(--t2)"></i>Sharp 50</span>
-    <span><i style="background:var(--t3)"></i>Deep cut 100</span>
-  </div>
-  <div class="keys"><kbd>Enter</kbd> submit · <kbd>Esc</kbd> give up · streak grows when each pick is as rare or rarer than the last</div>
-</main>
-
-<div id="end">
-  <div class="card">
-    <h2 id="endTitle">Round over</h2>
-    <div class="big" id="endScore">0</div>
-    <div class="newbest" id="newBest"></div>
-    <div class="slots" id="endSlots"></div>
-    <div class="missed">
-      <h3>Rare answers you missed</h3>
-      <div class="chips" id="missedChips"></div>
+<canvas id="bg"></canvas>
+<div id="app">
+  <header>
+    <div class="logo" aria-label="Deep Cut">
+      <span style="--i:0">D</span><span style="--i:1">E</span><span style="--i:2">E</span><span style="--i:3">P</span>
+      <span class="c" style="--i:4">C</span><span class="c" style="--i:5">U</span><span class="c" style="--i:6">T</span>
     </div>
-    <div class="keys"><kbd>Enter</kbd> next prompt</div>
-  </div>
+    <div class="stats">
+      <div>Score<b id="score">0</b></div>
+      <div>Best<b id="best">0</b></div>
+      <div>Rounds<b id="rounds">0</b></div>
+    </div>
+  </header>
+
+  <main>
+    <section id="stage" class="view">
+      <div class="meta" id="meta"></div>
+      <h1 id="prompt"></h1>
+      <div class="entry">
+        <input id="guess" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="One answer. Make it rare…" aria-label="Your answer">
+      </div>
+      <div id="msg" aria-live="polite"></div>
+      <div class="keys"><kbd>Enter</kbd> lock it in · <kbd>Esc</kbd> skip · wrong answers just let you try again</div>
+    </section>
+
+    <section id="reveal" class="view hidden" aria-live="polite">
+      <div class="ring-wrap" id="ringWrap">
+        <div class="orbit"></div>
+        <svg viewBox="0 0 240 240" aria-hidden="true">
+          <defs>
+            <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="5" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <g id="ticks"></g>
+          <circle class="track" cx="120" cy="120" r="96"/>
+          <circle id="arc" class="arc" cx="120" cy="120" r="96" transform="rotate(-90 120 120)"/>
+        </svg>
+        <div class="ring-center"><div id="pts">0</div><div class="pts-label">of 1000</div></div>
+      </div>
+      <div class="ans-name" id="ansName"></div>
+      <div class="stamp" id="stamp"></div>
+      <div class="pct" id="pct"></div>
+      <div class="strip" id="strip"></div>
+      <div class="strip-labels" id="stripLabels"><span>common</span><span>rare</span></div>
+      <h3 class="rare-h" id="rareH">Rarest answers</h3>
+      <div class="chips" id="rareChips"></div>
+      <div class="keys" id="nextKeys"><kbd>Enter</kbd> next prompt</div>
+    </section>
+  </main>
 </div>
+<canvas id="fx"></canvas>
+<div id="flash"></div>
 
 <script>
 // Each prompt: [question, obvious, solid, sharp, deep cut]
-// Answers are comma-separated; aliases for one answer are joined with "|".
+// Answers are comma-separated, roughly most-common first; aliases joined with "|".
 const PROMPTS = [
 ["Name a country in Africa",
 `Egypt,Nigeria,South Africa,Kenya,Morocco,Ethiopia,Ghana,Algeria,Libya,Somalia,Sudan`,
@@ -319,13 +395,15 @@ const PROMPTS = [
 ];
 
 const TIERS = [
-  { name: "Obvious",  pts: 10,  color: "var(--t0)" },
-  { name: "Solid",    pts: 25,  color: "var(--t1)" },
-  { name: "Sharp",    pts: 50,  color: "var(--t2)" },
-  { name: "Deep cut", pts: 100, color: "var(--t3)" },
+  { name: "Obvious",  color: "#9aa3b5", shake: 0 },
+  { name: "Solid",    color: "#5fd3a6", shake: 3 },
+  { name: "Sharp",    color: "#f2b84b", shake: 8 },
+  { name: "Deep cut", color: "#ff5fa2", shake: 18 },
 ];
-const PICKS = 5, MAX_STRIKES = 3;
+const BASE_ACCENT = [123, 92, 255];
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// ================= data + matching =================
 function norm(s) {
   let t = s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
     .replace(/&/g, " and ").replace(/\+/g, "plus").replace(/#/g, "sharp")
@@ -333,6 +411,7 @@ function norm(s) {
   t = t.replace(/^(the|a|an)\s+/, "");
   return t.replace(/[^a-z0-9]/g, "");
 }
+function tierOf(score) { return score >= 700 ? 3 : score >= 350 ? 2 : score >= 120 ? 1 : 0; }
 function singular(k) { return k.length > 3 && k.endsWith("s") ? k.slice(0, -1) : k; }
 
 function buildIndex(p) {
@@ -343,8 +422,7 @@ function buildIndex(p) {
     for (const entry of raw.split(",")) {
       const names = entry.split("|").map(x => x.trim()).filter(Boolean);
       if (!names.length) continue;
-      const key0 = norm(names[0]);
-      if (map.has(key0)) continue; // duplicate across tiers: first wins
+      if (map.has(norm(names[0]))) continue;
       const ans = { id: answers.length, name: names[0], tier };
       answers.push(ans);
       for (const n of names) {
@@ -356,159 +434,572 @@ function buildIndex(p) {
       }
     }
   }
+  // Per-answer rarity score: position in the list, curved so the rare end pays off.
+  const N = answers.length;
+  for (const a of answers) {
+    a.score = Math.max(1, Math.round(1000 * Math.pow((a.id + 1) / N, 2.2)));
+    a.pct = N > 1 ? Math.floor((a.id / (N - 1)) * 100) : 100;
+    a.tier = tierOf(a.score);  // label comes from the score, so 1000 is always a Deep cut
+  }
   return { q: p[0], answers, map };
 }
 
+// Damerau (optimal string alignment) distance with early exit: swapped letters count as one typo.
 function lev(a, b, max) {
   if (Math.abs(a.length - b.length) > max) return max + 1;
-  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  let pp = null, prev = Array.from({ length: b.length + 1 }, (_, i) => i);
   for (let i = 1; i <= a.length; i++) {
     const cur = [i];
     let rowMin = i;
     for (let j = 1; j <= b.length; j++) {
-      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-      if (cur[j] < rowMin) rowMin = cur[j];
+      let v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (pp && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, pp[j - 2] + 1);
+      cur[j] = v;
+      if (v < rowMin) rowMin = v;
     }
     if (rowMin > max) return max + 1;
-    prev = cur;
+    pp = prev; prev = cur;
   }
   return prev[b.length];
 }
 
+// Generous autocorrect: exact -> plural -> typo distance -> prefix -> contained name.
+function allowedTypos(len) { return len <= 3 ? 0 : len <= 4 ? 1 : len <= 7 ? 2 : len <= 11 ? 3 : 4; }
 function lookup(round, guess) {
   const k = norm(guess);
   if (!k) return null;
   const exact = round.map.get(k) || round.map.get(singular(k));
   if (exact) return { ans: exact, fuzzy: false };
-  if (k.length < 5) return null;
-  const max = k.length >= 9 ? 2 : 1;
-  let best = null, bestD = max + 1;
-  for (const [key, ans] of round.map) {
-    if (key.length < 4) continue;
-    const d = lev(k, key, max);
-    if (d < bestD) { bestD = d; best = ans; }
+
+  // 1. typos (scaled to word length)
+  const max = allowedTypos(k.length);
+  let best = null, bestD = max + 1, bestLen = 1e9;
+  if (max > 0) {
+    for (const [key, ans] of round.map) {
+      if (key.length < 3) continue;
+      const lim = Math.min(max, allowedTypos(key.length) + 1);
+      const d = lev(k, key, lim);
+      if (d > lim) continue;
+      const dl = Math.abs(key.length - k.length);
+      if (d < bestD || (d === bestD && dl < bestLen)) { bestD = d; best = ans; bestLen = dl; }
+    }
   }
-  return best ? { ans: best, fuzzy: true } : null;
+  if (best) return { ans: best, fuzzy: true };
+
+  // 2. partial answer: guess is the start of a name ("rhodesian" -> Rhodesian Ridgeback)
+  if (k.length >= 4) {
+    let pick = null, pickLen = 1e9;
+    for (const [key, ans] of round.map) {
+      if (key.startsWith(k) && key.length < pickLen) { pick = ans; pickLen = key.length; }
+    }
+    if (pick) return { ans: pick, fuzzy: true };
+  }
+
+  // 3. extra words: a name is inside the guess ("golden retriever dog")
+  if (k.length >= 5) {
+    let pick = null, pickLen = 0;
+    for (const [key, ans] of round.map) {
+      if (key.length >= 4 && key.length > pickLen && k.includes(key)) { pick = ans; pickLen = key.length; }
+    }
+    if (pick) return { ans: pick, fuzzy: true };
+  }
+  return null;
 }
 
-// ---- storage (best-effort) ----
+// ================= helpers =================
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, fastForward ? 0 : ms));
+const rand = (a, b) => a + Math.random() * (b - a);
+const ease = {
+  outCubic: t => 1 - Math.pow(1 - t, 3),
+  inOutCubic: t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
+  inOutQuint: t => t < .5 ? 16 * t ** 5 : 1 - Math.pow(-2 * t + 2, 5) / 2,
+};
+let fastForward = false;
+function tween(dur, fn, e = ease.outCubic) {
+  return new Promise(res => {
+    const start = performance.now();
+    function step(now) {
+      const t = fastForward ? 1 : Math.min(1, (now - start) / dur);
+      fn(e(t), t);
+      if (t < 1) requestAnimationFrame(step); else res();
+    }
+    requestAnimationFrame(step);
+  });
+}
+function hexToRgb(h) { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+function esc(s) { return s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function letters(text, startIdx = 0) {
+  let i = startIdx;
+  return text.split(" ").map(w => `<span class="w">${[...w].map(ch => `<span class="l" style="--i:${i++}">${esc(ch)}</span>`).join("")}</span>`).join(" ");
+}
 function load(key, fallback) { try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch { return fallback; } }
 function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch {} }
+function centerOf(el) { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, r }; }
 
-// ---- state ----
-const $ = id => document.getElementById(id);
-let total = load("deepcut-total", 0), best = load("deepcut-best", 0), rounds = load("deepcut-rounds", 0);
-let round, picks, strikes, mult, lastTier, roundScore, over, recent = [];
+// ================= canvases =================
+const bg = $("bg"), bctx = bg.getContext("2d");
+const fx = $("fx"), fctx = fx.getContext("2d");
+let W = 0, H = 0, DPR = 1;
+function resize() {
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = innerWidth; H = innerHeight;
+  for (const c of [bg, fx]) { c.width = W * DPR; c.height = H * DPR; }
+}
+addEventListener("resize", resize);
+resize();
+
+let energy = 0;                    // spikes on reveals, decays
+let accent = [...BASE_ACCENT], accentTarget = [...BASE_ACCENT];
+let gridSpeed = 1;
+const blobs = Array.from({ length: 5 }, (_, i) => ({
+  fx: rand(.00007, .00016), fy: rand(.00006, .00014), ph: rand(0, 6.28), r: rand(.32, .55),
+  col: [[91, 46, 166], [42, 60, 158], [20, 110, 140], null, [140, 40, 110]][i],
+}));
+const motes = Array.from({ length: reduceMotion ? 30 : 120 }, () => ({ x: Math.random(), y: Math.random(), z: Math.random(), tw: rand(0, 6.28) }));
+
+function drawBackground(t, dt) {
+  const c = bctx;
+  c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  c.globalCompositeOperation = "source-over";
+  c.fillStyle = "#0b0912";
+  c.fillRect(0, 0, W, H);
+  for (let k = 0; k < 3; k++) accent[k] += (accentTarget[k] - accent[k]) * 0.03;
+  const [ar, ag, ab] = accent.map(Math.round);
+
+  // flowing light blobs
+  c.globalCompositeOperation = "lighter";
+  for (const b of blobs) {
+    const x = W * (0.5 + 0.42 * Math.sin(t * b.fx + b.ph));
+    const y = H * (0.5 + 0.40 * Math.cos(t * b.fy + b.ph * 1.7));
+    const r = Math.max(W, H) * b.r * (1 + energy * 0.25);
+    const col = b.col || [ar, ag, ab];
+    const g = c.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(${col[0]},${col[1]},${col[2]},${0.16 + energy * 0.22})`);
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    c.fillStyle = g;
+    c.fillRect(0, 0, W, H);
+  }
+
+  // aurora ribbons
+  for (let k = 0; k < 3; k++) {
+    const baseY = H * (0.22 + k * 0.13);
+    for (const [lw, al] of [[110, 0.025], [50, 0.04], [12, 0.07]]) {
+      c.beginPath();
+      for (let x = -20; x <= W + 20; x += 18) {
+        const y = baseY + Math.sin(x * 0.0035 + t * 0.00035 * (k + 1)) * (50 + energy * 40)
+                        + Math.sin(x * 0.011 - t * 0.0007 + k) * 18;
+        x === -20 ? c.moveTo(x, y) : c.lineTo(x, y);
+      }
+      c.strokeStyle = `rgba(${ar},${ag},${ab},${al * (1 + energy * 2)})`;
+      c.lineWidth = lw;
+      c.stroke();
+    }
+  }
+
+  // perspective grid floor
+  const horizon = H * 0.68;
+  gridSpeed += ((1 + energy * 8) - gridSpeed) * 0.05;
+  c.lineWidth = 1;
+  const off = (t * 0.00025 * gridSpeed) % 1;
+  for (let i = 0; i < 18; i++) {
+    const z = (i + off) / 18;               // 0 = horizon, 1 = bottom
+    const y = horizon + (H - horizon) * z * z;
+    c.strokeStyle = `rgba(${ar},${ag},${ab},${0.02 + z * 0.12 * (1 + energy)})`;
+    c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke();
+  }
+  for (let i = -14; i <= 14; i++) {
+    const xb = W / 2 + i * (W / 10);
+    c.strokeStyle = `rgba(${ar},${ag},${ab},${0.05 + energy * 0.08})`;
+    c.beginPath(); c.moveTo(W / 2 + i * 6, horizon); c.lineTo(xb, H); c.stroke();
+  }
+  const fade = c.createLinearGradient(0, horizon - 10, 0, horizon + 60);
+  fade.addColorStop(0, "rgba(11,9,18,1)"); fade.addColorStop(1, "rgba(11,9,18,0)");
+  c.globalCompositeOperation = "source-over";
+  c.fillStyle = fade; c.fillRect(0, horizon - 10, W, 70);
+
+  // drifting motes with parallax
+  c.globalCompositeOperation = "lighter";
+  for (const m of motes) {
+    m.y -= (0.00002 + m.z * 0.00006) * dt * (1 + energy * 6);
+    m.x += Math.sin(t * 0.0003 + m.tw) * 0.00003 * dt;
+    if (m.y < -0.02) { m.y = 1.02; m.x = Math.random(); }
+    const a = (0.25 + 0.5 * Math.abs(Math.sin(t * 0.002 + m.tw))) * (0.4 + m.z * 0.6);
+    c.fillStyle = `rgba(${200 + ar / 5 | 0},${190 + ag / 6 | 0},255,${a})`;
+    c.beginPath(); c.arc(m.x * W, m.y * H, 0.6 + m.z * 1.8, 0, 6.283); c.fill();
+  }
+
+  // vignette
+  c.globalCompositeOperation = "source-over";
+  const v = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.max(W, H) * 0.8);
+  v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,0.55)");
+  c.fillStyle = v; c.fillRect(0, 0, W, H);
+}
+
+// ---------- particles ----------
+const parts = [];
+const MAX_PARTS = reduceMotion ? 200 : 2200;
+function add(p) { if (parts.length < MAX_PARTS) parts.push(p); }
+function burst(x, y, color, n, speed = 8, opts = {}) {
+  for (let i = 0; i < n; i++) {
+    const a = rand(0, Math.PI * 2), s = speed * rand(.25, 1);
+    add({ type: "spark", x, y, px: x, py: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0, max: rand(35, 80),
+          color, size: rand(1, 2.6), g: opts.g ?? 0.12, drag: opts.drag ?? 0.965 });
+  }
+}
+function confetti(x, y, n) {
+  const cols = TIERS.map(t => t.color).concat(["#7b5cff", "#ffffff"]);
+  for (let i = 0; i < n; i++) {
+    const a = rand(-Math.PI, 0), s = rand(6, 17);
+    add({ type: "conf", x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 3, life: 0, max: rand(110, 190),
+          color: cols[i % cols.length], w: rand(5, 10), h: rand(3, 6), rot: rand(0, 6.28), vr: rand(-.3, .3), wob: rand(0, 6.28) });
+  }
+}
+function ring(x, y, color, maxR, width = 4, delay = 0) { add({ type: "ring", x, y, color, r: 0, maxR, width, life: -delay, max: 45 }); }
+function ember(x, y, color) {
+  add({ type: "spark", x, y, px: x, py: y, vx: rand(-1.4, 1.4), vy: rand(-2.5, -.3), life: 0, max: rand(20, 40), color, size: rand(.8, 1.8), g: -0.02, drag: .97 });
+}
+function rocket(x, color) {
+  add({ type: "rocket", x, y: H + 10, px: x, py: H + 10, vx: rand(-1.2, 1.2), vy: rand(-17, -13), life: 0, max: 200, color });
+}
+function shatterText(el, color) {
+  const r = el.getBoundingClientRect();
+  for (let i = 0; i < 40; i++) {
+    const x = rand(r.left, r.right), y = rand(r.top, r.bottom);
+    add({ type: "spark", x, y, px: x, py: y, vx: rand(-3, 3), vy: rand(-5, 1), life: 0, max: rand(25, 50), color, size: rand(1, 2), g: .25, drag: .98 });
+  }
+}
+
+function drawParticles(dt) {
+  const c = fctx;
+  c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  c.globalCompositeOperation = "source-over";
+  c.clearRect(0, 0, W, H);
+  c.globalCompositeOperation = "lighter";
+  const k = Math.min(3, dt / 16.67);
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i];
+    p.life += k;
+    if (p.life < 0) continue;
+    const t = p.life / p.max;
+    if (t >= 1) { parts.splice(i, 1); continue; }
+    if (p.type === "spark") {
+      p.px = p.x; p.py = p.y;
+      p.vx *= Math.pow(p.drag, k); p.vy = p.vy * Math.pow(p.drag, k) + p.g * k;
+      p.x += p.vx * k; p.y += p.vy * k;
+      c.strokeStyle = p.color; c.globalAlpha = 1 - t; c.lineWidth = p.size * (1 - t * .5);
+      c.beginPath(); c.moveTo(p.px - p.vx * 1.5, p.py - p.vy * 1.5); c.lineTo(p.x, p.y); c.stroke();
+    } else if (p.type === "conf") {
+      c.globalCompositeOperation = "source-over";
+      p.vx *= Math.pow(.985, k); p.vy = p.vy * Math.pow(.985, k) + .22 * k;
+      p.wob += .1 * k; p.x += (p.vx + Math.sin(p.wob) * 1.2) * k; p.y += p.vy * k; p.rot += p.vr * k;
+      c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.scale(1, Math.cos(p.wob * 1.3));
+      c.globalAlpha = t > .8 ? (1 - t) * 5 : 1; c.fillStyle = p.color; c.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      c.restore();
+      c.globalCompositeOperation = "lighter";
+    } else if (p.type === "ring") {
+      p.r = p.maxR * ease.outCubic(t);
+      c.strokeStyle = p.color; c.globalAlpha = (1 - t) * .9; c.lineWidth = p.width * (1 - t) + .5;
+      c.beginPath(); c.arc(p.x, p.y, p.r, 0, 6.283); c.stroke();
+    } else if (p.type === "rocket") {
+      p.px = p.x; p.py = p.y; p.vy += .22 * k; p.x += p.vx * k; p.y += p.vy * k;
+      c.strokeStyle = p.color; c.globalAlpha = 1; c.lineWidth = 2.5;
+      c.beginPath(); c.moveTo(p.px, p.py + 10); c.lineTo(p.x, p.y); c.stroke();
+      if (Math.random() < .6) ember(p.x, p.y, "#ffd9a0");
+      if (p.vy >= -1) {
+        parts.splice(i, 1);
+        burst(p.x, p.y, p.color, 70, 9, { g: .07 });
+        burst(p.x, p.y, "#ffffff", 20, 5, { g: .05 });
+        ring(p.x, p.y, p.color, 120, 3);
+        shakeAmp = Math.max(shakeAmp, 5);
+      }
+    }
+  }
+  c.globalAlpha = 1;
+}
+
+// ---------- screen shake + main loop ----------
+let shakeAmp = 0;
+const app = $("app");
+let lastT = performance.now();
+function loop(now) {
+  const dt = Math.min(50, now - lastT); lastT = now;
+  energy *= Math.pow(0.985, dt / 16.67);
+  drawBackground(now, dt);
+  drawParticles(dt);
+  if (shakeAmp > 0.2 && !reduceMotion) {
+    const sx = rand(-1, 1) * shakeAmp, sy = rand(-1, 1) * shakeAmp, rot = rand(-1, 1) * shakeAmp * 0.04;
+    app.style.transform = `translate(${sx}px,${sy}px) rotate(${rot}deg)`;
+    shakeAmp *= Math.pow(0.88, dt / 16.67);
+  } else if (app.style.transform) { app.style.transform = ""; shakeAmp = 0; }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+function flash(strength = .6, dur = 350) {
+  const f = $("flash");
+  f.animate([{ opacity: strength }, { opacity: 0 }], { duration: dur, easing: "ease-out" });
+}
+function setAccent(hex) { accentTarget = hexToRgb(hex); document.documentElement.style.setProperty("--accent", hex); }
+
+// ================= game state =================
+let total = load("deepcut1-total", 0), best = load("deepcut1-best", 0), rounds = load("deepcut1-rounds", 0);
+let round = null, state = "input", recent = [];
+
+function setStat(id, value, animate) {
+  const el = $(id);
+  if (!animate) { el.textContent = value; return; }
+  const from = parseInt(el.textContent, 10) || 0;
+  el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump");
+  tween(900, e => { el.textContent = Math.round(from + (value - from) * e); });
+}
+function renderStats(animate) { setStat("score", total, animate); setStat("best", best, animate); setStat("rounds", rounds, animate); }
 
 function pickPrompt() {
   let i;
-  do { i = Math.floor(Math.random() * PROMPTS.length); } while (recent.includes(i) && recent.length < PROMPTS.length);
+  do { i = Math.floor(Math.random() * PROMPTS.length); } while (recent.includes(i));
   recent.push(i);
   if (recent.length > Math.min(10, PROMPTS.length - 1)) recent.shift();
   return i;
 }
 
-function newRound() {
+// ---- ring setup ----
+const CIRC = 2 * Math.PI * 96;
+const TICKS = 60;
+(function buildTicks() {
+  const g = $("ticks");
+  let html = "";
+  for (let i = 0; i < TICKS; i++) {
+    const a = (i / TICKS) * Math.PI * 2 - Math.PI / 2;
+    const r1 = 110, r2 = i % 5 === 0 ? 119 : 115;
+    html += `<line class="tick" x1="${120 + Math.cos(a) * r1}" y1="${120 + Math.sin(a) * r1}" x2="${120 + Math.cos(a) * r2}" y2="${120 + Math.sin(a) * r2}"/>`;
+  }
+  g.innerHTML = html;
+})();
+const tickEls = () => $("ticks").children;
+
+function tierForScore(score) { return tierOf(score); }
+
+async function newPrompt(first) {
+  state = "trans";
+  fastForward = false;
+  if (!first) {
+    const rv = $("reveal");
+    rv.classList.add("exit");
+    burst(W / 2, H / 2, `rgb(${accent.map(Math.round).join(",")})`, 40, 10, { g: 0 });
+    await sleep(480);
+    rv.classList.add("hidden"); rv.classList.remove("exit");
+  }
   round = buildIndex(PROMPTS[pickPrompt()]);
-  picks = []; strikes = 0; mult = 1; lastTier = -1; roundScore = 0; over = false;
-  $("prompt").textContent = round.q;
-  $("meta").textContent = `${round.answers.length} accepted answers · pick ${PICKS}`;
+  setAccent("#7b5cff");
+  const st = $("stage");
+  st.classList.remove("hidden", "leaving");
+  // restart CSS animations on the stage
+  for (const el of st.querySelectorAll(".meta,.entry,.keys")) { el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; }
+  $("prompt").innerHTML = letters(round.q);
+  $("meta").textContent = `${round.answers.length} accepted answers · one shot`;
   $("msg").textContent = "";
-  $("end").classList.remove("show");
-  $("guess").value = ""; $("guess").disabled = false; $("guess").focus();
-  render();
+  const g = $("guess");
+  g.value = ""; g.disabled = false; g.focus();
+  energy = Math.max(energy, .5);
+  state = "input";
 }
 
-function render() {
-  $("score").textContent = total;
-  $("best").textContent = best;
-  $("rounds").textContent = rounds;
-  $("mult").textContent = "×" + mult.toFixed(1).replace(/\.0$/, "");
-  $("strikes").innerHTML = Array.from({ length: MAX_STRIKES }, (_, i) => `<div class="strike${i < strikes ? " on" : ""}"></div>`).join("");
-  $("slots").innerHTML = slotHTML(true);
+// ---- typing sparks ----
+const measure = document.createElement("canvas").getContext("2d");
+function caretPoint() {
+  const g = $("guess"), r = g.getBoundingClientRect(), cs = getComputedStyle(g);
+  measure.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const w = measure.measureText(g.value.slice(0, g.selectionStart ?? g.value.length)).width;
+  return { x: Math.min(r.right - 16, r.left + parseFloat(cs.paddingLeft) + w - g.scrollLeft), y: r.top + r.height / 2 };
 }
-
-function slotHTML(animateLast) {
-  return Array.from({ length: PICKS }, (_, i) => {
-    const p = picks[i];
-    if (!p) return `<div class="slot"><div class="pts">${i + 1}</div></div>`;
-    const t = TIERS[p.ans.tier];
-    const cls = animateLast && i === picks.length - 1 ? "slot filled" : "slot";
-    return `<div class="${cls}" style="border-color:${t.color}">
-      <div class="name">${esc(p.ans.name)}</div>
-      <div class="tier" style="color:${t.color}">${t.name}</div>
-      <div class="pts">+${p.pts}</div></div>`;
-  }).join("");
-}
-
-function esc(s) { return s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
-
-function flash(text, color) { const m = $("msg"); m.textContent = text; m.style.color = color || "var(--muted)"; }
-function shake() { const g = $("guess"); g.classList.remove("shake"); void g.offsetWidth; g.classList.add("shake"); }
+$("guess").addEventListener("input", () => {
+  if (state !== "input") return;
+  const p = caretPoint();
+  for (let i = 0; i < 5; i++) ember(p.x, p.y, ["#7b5cff", "#ff5fa2", "#5fd3a6"][i % 3]);
+  energy = Math.min(1, energy + .03);
+});
 $("guess").addEventListener("animationend", () => $("guess").classList.remove("shake"));
 
+function wrong(text) {
+  const g = $("guess");
+  g.classList.remove("shake"); void g.offsetWidth; g.classList.add("shake");
+  const m = $("msg");
+  m.textContent = text; m.style.color = "var(--bad)";
+  m.classList.remove("glitch"); void m.offsetWidth; m.classList.add("glitch");
+  const c = centerOf(g);
+  for (let i = 0; i < 30; i++) {
+    const x = rand(c.r.left, c.r.right), y = c.r.bottom;
+    add({ type: "spark", x, y, px: x, py: y, vx: rand(-1, 1), vy: rand(0, 2), life: 0, max: rand(25, 45), color: "#ff6b6b", size: rand(1, 2), g: .2, drag: .98 });
+  }
+  shakeAmp = Math.max(shakeAmp, 4);
+}
+
 function submit() {
-  if (over) return;
-  const g = $("guess").value.trim();
-  if (!g) return;
-  $("guess").value = "";
-  const hit = lookup(round, g);
-  if (!hit) {
-    strikes++; shake();
-    flash(`“${g}” isn't on the list. Strike ${strikes} of ${MAX_STRIKES}.`, "var(--bad)");
-    render();
-    if (strikes >= MAX_STRIKES) endRound();
-    return;
-  }
-  if (picks.some(p => p.ans.id === hit.ans.id)) {
-    shake(); flash(`Already used ${hit.ans.name}.`);
-    return;
-  }
-  const tier = hit.ans.tier;
-  if (lastTier >= 0) mult = tier >= lastTier ? mult + 0.5 : 1;
-  lastTier = tier;
-  const pts = Math.round(TIERS[tier].pts * mult);
-  picks.push({ ans: hit.ans, pts });
-  roundScore += pts;
-  const note = hit.fuzzy ? ` (read as ${hit.ans.name})` : "";
-  flash(`${TIERS[tier].name}! +${pts}${note}`, TIERS[tier].color);
-  render();
-  if (picks.length >= PICKS) endRound();
+  const g = $("guess");
+  const text = g.value.trim();
+  if (!text) return;
+  const hit = lookup(round, text);
+  if (!hit) { g.value = ""; wrong(`“${text}” isn't on the list. Try again.`); return; }
+  reveal(hit);
 }
 
-function endRound() {
-  over = true;
-  $("guess").disabled = true;
-  total += roundScore; rounds++;
-  const isBest = roundScore > best && roundScore > 0;
-  if (isBest) best = roundScore;
-  save("deepcut-total", total); save("deepcut-best", best); save("deepcut-rounds", rounds);
-  render();
-  $("endTitle").textContent = picks.length >= PICKS ? "Round complete" : "Out of strikes";
-  $("endScore").textContent = roundScore;
-  $("newBest").textContent = isBest ? "New best round!" : "";
-  $("endSlots").innerHTML = slotHTML(false);
-  const used = new Set(picks.map(p => p.ans.id));
-  let pool = round.answers.filter(a => !used.has(a.id) && a.tier === 3);
-  if (pool.length < 8) pool = pool.concat(round.answers.filter(a => !used.has(a.id) && a.tier === 2));
-  pool = pool.sort(() => Math.random() - 0.5).slice(0, 10);
-  $("missedChips").innerHTML = pool.map(a => `<span class="chip" style="border-color:${TIERS[a.tier].color}">${esc(a.name)}</span>`).join("");
-  $("end").classList.add("show");
+// ================= the reveal sequence =================
+async function reveal(hit) {
+  state = "reveal";
+  fastForward = false;
+  const ans = hit ? hit.ans : null;
+  const g = $("guess");
+  g.disabled = true;
+
+  // 1. collapse the question
+  const gc = centerOf(g);
+  burst(gc.x, gc.y, "#ffffff", 30, 6, { g: 0 });
+  $("stage").classList.add("leaving");
+  await sleep(520);
+  $("stage").classList.add("hidden");
+
+  // 2. set up reveal view
+  const rv = $("reveal");
+  const arc = $("arc"), pts = $("pts"), stamp = $("stamp"), name = $("ansName");
+  arc.style.strokeDasharray = CIRC; arc.style.strokeDashoffset = CIRC; arc.style.stroke = TIERS[0].color;
+  for (const t of tickEls()) t.style.stroke = "";
+  pts.textContent = "0"; pts.style.color = "";
+  stamp.className = "stamp"; stamp.textContent = ""; stamp.style.color = "";
+  for (const id of ["pct", "strip", "stripLabels", "rareH", "rareChips", "nextKeys"]) $(id).style.visibility = "hidden";
+  $("pct").innerHTML = ""; $("strip").innerHTML = ""; $("rareChips").innerHTML = "";
+  name.className = "ans-name";
+  name.innerHTML = ans ? letters(ans.name) : letters("Skipped");
+  if (hit && hit.fuzzy) name.title = `Read as ${ans.name}`;
+  rv.classList.remove("hidden");
+  for (const el of rv.children) { el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; }
+
+  await sleep(ans ? 650 : 300);
+
+  const score = ans ? ans.score : 0;
+  const finalTier = ans ? ans.tier : 0;
+
+  // 3. suspense climb
+  if (ans) {
+    const wrap = $("ringWrap");
+    const ticks = tickEls();
+    const dur = 900 + 2100 * Math.pow(score / 1000, .8);
+    let lastTier = 0, lastTick = -1;
+    await tween(dur, (e) => {
+      const val = score * e;
+      const frac = val / 1000;
+      arc.style.strokeDashoffset = CIRC * (1 - frac);
+      pts.textContent = Math.round(val);
+      const tier = tierForScore(val);
+      const col = TIERS[tier].color;
+      arc.style.stroke = col; pts.style.color = col;
+      const tickN = Math.floor(frac * TICKS);
+      for (let i = lastTick + 1; i <= tickN && i < TICKS; i++) ticks[i].style.stroke = col;
+      lastTick = Math.max(lastTick, tickN);
+      // embers at the arc tip
+      const rc = wrap.getBoundingClientRect(), s = rc.width / 240;
+      const ang = frac * Math.PI * 2 - Math.PI / 2;
+      const tx = rc.left + (120 + Math.cos(ang) * 96) * s, ty = rc.top + (120 + Math.sin(ang) * 96) * s;
+      if (!fastForward) for (let i = 0; i < 2 + tier; i++) ember(tx, ty, col);
+      energy = Math.min(1.2, energy + 0.01 + tier * 0.004);
+      if (tier !== lastTier) {
+        lastTier = tier;
+        setAccent(col);
+        wrap.classList.remove("pulse"); void wrap.offsetWidth; wrap.classList.add("pulse");
+        burst(tx, ty, col, 25 + tier * 10, 6);
+        ring(tx, ty, col, 60, 3);
+        flash(.12 + tier * .05, 250);
+        shakeAmp = Math.max(shakeAmp, 2 + tier * 2);
+      }
+    }, ease.inOutQuint);
+  }
+
+  // 4. impact
+  const T = TIERS[finalTier];
+  setAccent(ans ? T.color : "#7b5cff");
+  const rc = centerOf($("ringWrap"));
+  if (ans) {
+    stamp.textContent = T.name; stamp.style.color = T.color;
+    void stamp.offsetWidth; stamp.classList.add("in");
+    energy = 1 + finalTier * .4;
+    shakeAmp = Math.max(shakeAmp, T.shake);
+    flash(.25 + finalTier * .15, 300 + finalTier * 100);
+    burst(rc.x, rc.y, T.color, 50 + finalTier * 70, 7 + finalTier * 3);
+    burst(rc.x, rc.y, "#ffffff", 20 + finalTier * 15, 5);
+    for (let i = 0; i <= finalTier; i++) ring(rc.x, rc.y, T.color, 140 + i * 80, 5 - i, i * 6);
+    if (finalTier >= 2) confetti(rc.x, rc.y, finalTier === 3 ? 220 : 90);
+    if (finalTier === 3) {
+      name.classList.add("glitch");
+      shatterText(name, T.color);
+      for (let i = 0; i < 5; i++) setTimeout(() => rocket(rand(W * .15, W * .85), TIERS[1 + (i % 3)].color), 250 + i * 260);
+      setTimeout(() => { flash(.35, 500); shakeAmp = Math.max(shakeAmp, 10); }, 900);
+    }
+    total += score; rounds++;
+    if (score > best) best = score;
+    save("deepcut1-total", total); save("deepcut1-best", best); save("deepcut1-rounds", rounds);
+    renderStats(true);
+  }
+
+  await sleep(ans ? 650 : 100);
+
+  // 5. ranking
+  const pct = $("pct");
+  pct.style.visibility = "visible";
+  pct.classList.remove("fade-late"); void pct.offsetWidth; pct.classList.add("fade-late");
+  if (ans) {
+    pct.innerHTML = `Rarer than <b>${ans.pct}%</b> of the other ${round.answers.length - 1} answers` + (hit.fuzzy ? ` · read as <b>${esc(ans.name)}</b>` : "");
+  } else {
+    pct.innerHTML = `No points this time. Here's what was out there.`;
+  }
+
+  const strip = $("strip");
+  strip.style.visibility = "visible"; $("stripLabels").style.visibility = "visible";
+  const N = round.answers.length;
+  const step = Math.min(14, 1400 / N);
+  let html = `<div class="strip-bar"></div>`;
+  for (const a of round.answers) {
+    const left = N > 1 ? (a.id / (N - 1)) * 100 : 50;
+    const you = ans && a.id === ans.id;
+    const jitter = you ? 0 : ((a.id * 7919) % 11 - 5);
+    html += `<div class="dot${you ? " you" : ""}" style="left:${left}%;top:calc(50% + ${jitter}px);background:${TIERS[a.tier].color};color:${TIERS[a.tier].color};animation-delay:${(a.id * step) | 0}ms${you ? `,${1000 + (a.id * step) | 0}ms` : ""}"></div>`;
+  }
+  strip.innerHTML = html;
+
+  await sleep(Math.min(900, N * step * .6));
+
+  // 6. rarest answers
+  $("rareH").style.visibility = "visible";
+  $("rareH").classList.remove("fade-late"); void $("rareH").offsetWidth; $("rareH").classList.add("fade-late");
+  const rare = round.answers.filter(a => !ans || a.id !== ans.id).slice(-8).reverse();
+  const chips = $("rareChips");
+  chips.style.visibility = "visible";
+  chips.innerHTML = rare.map((a, i) => `<span class="chip" style="--i:${i};border-color:${TIERS[a.tier].color}">${esc(a.name)}<small>${a.score}</small></span>`).join("");
+
+  await sleep(300);
+  $("nextKeys").style.visibility = "visible";
+  $("nextKeys").classList.remove("fade-late"); void $("nextKeys").offsetWidth; $("nextKeys").classList.add("fade-late");
+  fastForward = false;
+  state = "done";
 }
 
+// ================= input =================
 document.addEventListener("keydown", e => {
   if (e.key === "Enter") {
     e.preventDefault();
-    if (over) newRound(); else submit();
+    if (state === "input") submit();
+    else if (state === "reveal") fastForward = true;
+    else if (state === "done") newPrompt(false);
   } else if (e.key === "Escape") {
     e.preventDefault();
-    if (!over) { flash("Gave up."); endRound(); }
-  } else if (!over && document.activeElement !== $("guess") && e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
+    if (state === "input") reveal(null);
+    else if (state === "reveal") fastForward = true;
+  } else if (state === "input" && document.activeElement !== $("guess") && e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
     $("guess").focus();
   }
 });
 
-newRound();
+renderStats(false);
+newPrompt(true);
 </script>
 </body>
 </html>
