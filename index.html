@@ -1885,7 +1885,6 @@ async function reveal(hit, reason) {
   name.className = "ans-name";
   name.innerHTML = letters(ans ? ans.name : reason === "timeout" ? "Time's up" : "Skipped");
   await go("reveal", { exit: false });
-  if (game.mode === "daily") { const m = $("dailyMap"), l = $("dailyMapLbl"); $("reveal").prepend(l); $("reveal").prepend(m); updateDailyMap(true); }
   $("stage").classList.remove("leaving");
   await sleep(ans ? 250 : 120);
 
@@ -1946,7 +1945,6 @@ async function reveal(hit, reason) {
     void stamp.offsetWidth; stamp.classList.add("in");
   }
   setHeader(modeLabel(), `${game.i + 1}/${ROUNDS}`, game.total, score > 0);
-  if (game.mode === "daily") { $("dailyMap").classList.remove("hidden"); }
   await sleep(ans ? 250 : 80);
 
   // 5. ranking strip
@@ -2054,7 +2052,7 @@ async function toggleAllAnswers(btn, r) {
 }
 function emojiLine(results) { return results.map(r => r && r.ans ? TIERS[tierOf(r.ans.score)].emoji : "⬛").join(""); }
 function shareText(g) {
-  return `Constellation Daily #${dailyNumber(g.dateKey)} · ${constellationFor(g.dateKey).name}\n${g.total}/${ROUNDS * 1000}\n${emojiLine(g.results)}\n${location.origin}${location.pathname}`;
+  return `Constellation Daily #${dailyNumber(g.dateKey)}\n${g.total}/${ROUNDS * 1000}\n${emojiLine(g.results)}\n${location.origin}${location.pathname}`;
 }
 async function showEndSingle(g, fromMenu) {
   state = "end";
@@ -2066,8 +2064,7 @@ async function showEndSingle(g, fromMenu) {
   $("endEmojis").textContent = emojiLine(g.results);
   $("podium").classList.add("hidden");
   const isDaily = g.mode === "daily";
-  $("endMap").classList.toggle("hidden", !isDaily); $("endCName").classList.toggle("hidden", !isDaily);
-  if (isDaily) { $("endMap").innerHTML = ""; $("endCName").textContent = ""; }
+  $("endMap").classList.add("hidden"); $("endCName").classList.add("hidden");
   $("endBoard").classList.add("hidden");
   renderRoundList(g.results);
   const btns = $("endBtns");
@@ -2081,12 +2078,6 @@ async function showEndSingle(g, fromMenu) {
   $("endScore").textContent = "0";
   await go("end");
   setAccent(g.total >= 5000 ? "#e05cff" : g.total >= 2500 ? "#ffd36e" : "#5ad1e6");
-  if (isDaily) {
-    drawStarMap($("endMap"), g.dateKey, g.results, { slow: true });
-    const r = $("endMap").getBoundingClientRect(), { pts, name } = constellationFor(g.dateKey);
-    pts.forEach(([x, y], i) => { const res = g.results[i]; if (res && res.ans) setTimeout(() => { burst(r.left + x / 100 * r.width, r.top + y / 60 * r.height, TIERS[tierOf(res.ans.score)].color, 12, 3, { g: 0 }); }, 100 + i * 100); });
-    setTimeout(() => { $("endCName").textContent = `✦ You lit ${name} ✦`; }, 100 + ROUNDS * 100);
-  }
   await tween(800, e => { $("endScore").textContent = Math.round(g.total * e); });
   if (!fromMenu) {
     const c = centerOf($("endScore"));
@@ -2645,21 +2636,7 @@ async function playIntro(mode) {
   if (reduceMotion) return;
   state = "intro";
   if (mode === "daily") {
-    const n = dailyNumber(game.dateKey), { name } = constellationFor(game.dateKey);
-    setAccent("#ffd36e");
-    const svg = `<svg class="smap intro-map" id="introMap" viewBox="0 0 100 60"></svg>`;
-    const p = showIntro(`<div class="intro-k">Tonight's sky · ${game.dateKey}</div><div class="intro-t">${[..."DAILY #" + n].map((c, i) => `<span class="l" style="--i:${i}">${c === " " ? "&nbsp;" : esc(c)}</span>`).join("")}</div>${svg}<div class="intro-s">Light all 10 stars of <b>${esc(name)}</b></div>`, 1500);
-    await wait(30);
-    if ($("introMap")) {
-      const { pts } = constellationFor(game.dateKey);
-      $("introMap").innerHTML = pts.map(([x, y], i) => `<circle class="halo" cx="${x}" cy="${y}" r="1.6" fill="#ffd36e" style="animation-delay:${i * .12}s"/><circle class="lit" style="--d:${(.2 + i * .05).toFixed(2)}s" cx="${x}" cy="${y}" r=".75" fill="#fff"/>`).join("") +
-        pts.slice(1).map(([x2, y2], i) => { const [x1, y1] = pts[i]; return `<line class="ghost" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }).join("");
-      const r = $("introMap").getBoundingClientRect();
-      pts.forEach(([x, y], i) => setTimeout(() => burst(r.left + x / 100 * r.width, r.top + y / 60 * r.height, "#ffd36e", 6, 2.5, { g: 0 }), 200 + i * 50));
-    }
-    warpTarget = .35;
-    await p;
-    warpTarget = 0;
+    warpTarget = 1; await wait(260); warpTarget = 0;
   } else if (mode === "multi") {
     const avs = MP.players.map((pl, i) => `<span class="av" style="--i:${i};background:${AV_COLORS[i % AV_COLORS.length]};color:${AV_COLORS[i % AV_COLORS.length]}"><b style="color:#0d0618">${esc((pl.name[0] || "?").toUpperCase())}</b></span>`).join("");
     warpTarget = .6;
@@ -2676,14 +2653,7 @@ async function playIntro(mode) {
 const PROMPT_FX = ["", "fx-rain", "fx-swirl", "fx-type", "fx-zoom"];
 function promptFxFor(i) { return game && game.mode === "daily" ? PROMPT_FX[(i + dailyNumber(game.dateKey)) % PROMPT_FX.length] : PROMPT_FX[Math.floor(Math.random() * PROMPT_FX.length)]; }
 
-function updateDailyMap(animateLast) {
-  const show = game && game.mode === "daily";
-  $("dailyMap").classList.toggle("hidden", !show); $("dailyMapLbl").classList.toggle("hidden", !show);
-  if (!show) return;
-  const res = game.results.slice(0, game.i + (animateLast ? 1 : 0));
-  drawStarMap($("dailyMap"), game.dateKey, res, { animateFrom: animateLast ? game.i : 99, current: animateLast ? -1 : game.i });
-  $("dailyMapLbl").textContent = `${constellationFor(game.dateKey).name} · ${res.filter(r => r && r.ans).length}/${ROUNDS}`;
-}
+function updateDailyMap() { $("dailyMap").classList.add("hidden"); $("dailyMapLbl").classList.add("hidden"); }
 
 // ---- multiplayer: live "locked in" row ----
 MP.locked = new Set();
