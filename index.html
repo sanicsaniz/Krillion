@@ -1336,13 +1336,39 @@ function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = 
 function shuffled(n, rng) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function todayKey() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
 function dailyNumber(key) { const [y, m, d] = key.split("-").map(Number); return Math.floor((Date.UTC(y, m - 1, d) - Date.UTC(2026, 11, 1)) / 864e5) + 1; }
-// ---- prompt store: every prompt is hand-written in PROMPTS above ----
+// ---- prompt store ----
+// "h<n>": hand-written prompt n in PROMPTS above.
+// "x<n>": word prompt n from words/prompts.json, answered from the dictionary in words/dict.txt
+//         (most common word first, which sets the starting rarity). Built by tools/build_words.py.
 const normId = id => typeof id === "number" ? "h" + id : String(id);
+let wordData = null;
+function loadWords() {
+  if (!wordData) wordData = (async () => {
+    const [d, p, r] = await Promise.all(["words/dict.txt", "words/prompts.json", "words/rhymes.json"].map(u => fetch(u).then(res => { if (!res.ok) throw new Error(u); return u.endsWith(".txt") ? res.text() : res.json(); })));
+    return { dict: d.split("\n"), prompts: p, rhymes: r };
+  })().catch(e => { wordData = null; throw e; });
+  return wordData;
+}
+const UP = x => `“${x.toUpperCase()}”`;
+function wordPrompt(W, [type, arg]) {
+  let q, test;
+  if (type === "s") { q = `Name a word that starts with ${UP(arg)}`; test = w => w.startsWith(arg); }
+  else if (type === "e") { q = `Name a word that ends in ${UP("-" + arg)}`; test = w => w.endsWith(arg); }
+  else if (type === "c") { q = `Name a word with ${UP(arg)} in it`; test = w => w.includes(arg); }
+  else if (type === "se") { q = `Name a word that starts with ${UP(arg[0])} and ends with ${UP(arg[1])}`; test = w => w[0] === arg[0] && w.endsWith(arg[1]); }
+  else if (type === "l") { const n = parseInt(arg), L = arg.replace(/^\d+/, ""); q = `Name a ${n}-letter word starting with ${UP(L)}`; test = w => w.length === n && w.startsWith(L); }
+  else if (type === "le") { const n = parseInt(arg), E = arg.replace(/^\d+/, ""); q = `Name a ${n}-letter word ending in ${UP("-" + E)}`; test = w => w.length === n && w.endsWith(E); }
+  else if (type === "r") {
+    const g = W.rhymes.g[W.rhymes.t[arg]] || [];
+    return { q: `Name a word that rhymes with ${UP(arg)}`, a: g.filter(w => w !== arg), k: "" };
+  }
+  return { q, a: W.dict.filter(test).slice(0, 1500), k: "" };
+}
 async function getPrompt(id) {
   id = normId(id);
-  const p = id[0] === "h" ? PROMPTS[+id.slice(1)] : null;
-  if (!p) throw new Error("missing prompt " + id);
-  return p;
+  if (id[0] === "h") { const p = PROMPTS[+id.slice(1)]; if (!p) throw new Error("missing " + id); return p; }
+  if (id[0] === "x") { const W = await loadWords(); const spec = W.prompts[+id.slice(1)]; if (!spec) throw new Error("missing " + id); return wordPrompt(W, spec); }
+  throw new Error("unknown prompt " + id);
 }
 async function loadGamePrompts(ids) {
   const used = new Set(ids);
@@ -1351,9 +1377,17 @@ async function loadGamePrompts(ids) {
     catch { let h; do { h = "h" + Math.floor(Math.random() * PROMPTS.length); } while (used.has(h)); used.add(h); return PROMPTS[+h.slice(1)]; }
   }));
 }
-async function randomPromptIds() { return shuffled(PROMPTS.length, Math.random).slice(0, ROUNDS).map(i => "h" + i); }
-// The daily walks a fixed schedule: prompts are shuffled in blocks of 100 (in the order they were added),
-// 10 a day, so no prompt repeats until every one has been used. Add new prompts at the END of PROMPTS.
+const HAND_PER_DAILY = 3, HAND_PER_QUICK = 5;
+async function wordCount() { try { return (await loadWords()).prompts.length; } catch { return 0; } }
+async function randomPromptIds() {
+  const n = await wordCount(), handN = n ? HAND_PER_QUICK : ROUNDS;
+  const hand = shuffled(PROMPTS.length, Math.random).slice(0, handN).map(i => "h" + i);
+  const words = [];
+  while (words.length < ROUNDS - handN) { const id = "x" + Math.floor(Math.random() * n); if (!words.includes(id)) words.push(id); }
+  return shuffled(ROUNDS, Math.random).map(i => [...hand, ...words][i]);
+}
+// Daily = 3 hand-written + 7 word prompts. Word prompts walk words/prompts.json in order, 7 a day, so none
+// repeats for about 1,400 days. Hand-written ones walk a fixed schedule in blocks of 100 (add new ones at the END).
 const SCHEDULE_BLOCK = 100;
 function dailySchedule() {
   const order = [];
@@ -1364,9 +1398,15 @@ function dailySchedule() {
   return order;
 }
 async function dailyPrompts(key) {
-  const o = dailySchedule(), start = ((dailyNumber(key) - 1) * ROUNDS) % o.length;
-  return Array.from({ length: ROUNDS }, (_, k) => o[(start + k) % o.length]);
+  const day = dailyNumber(key) - 1, n = await wordCount();
+  const handN = n ? HAND_PER_DAILY : ROUNDS, wordN = ROUNDS - handN;
+  const o = dailySchedule();
+  const hand = Array.from({ length: handN }, (_, k) => o[(day * handN + k) % o.length]);
+  const words = Array.from({ length: wordN }, (_, k) => "x" + ((day * wordN + k) % Math.max(1, n)));
+  const mix = shuffled(ROUNDS, mulberry32(hashStr("daily-mix-" + key)));
+  return mix.map(i => [...hand, ...words][i]);
 }
+loadWords().catch(() => {});   // warm up in the background
 
 // ================= viewport (phone keyboard) =================
 let maxVH = 0;
@@ -2003,10 +2043,10 @@ async function toggleAllAnswers(btn, r) {
   if (btn.nextElementSibling && btn.nextElementSibling.classList.contains("rall")) return;
   const R = applyCounts(buildIndex(src), countCache.get(toPromptObj(src).q));
   const mine = r.ans ? norm(r.ans.name) : null;
-  const all = [...R.answers].reverse();
+  const all = [...R.answers].reverse().slice(0, 400);
   const div = document.createElement("div");
   div.className = "rall";
-  div.innerHTML = `<div class="rall-h">${all.length} answers, rarest first</div>` + all.map((a, i) =>
+  div.innerHTML = `<div class="rall-h">${R.answers.length} answers${R.answers.length > all.length ? `, showing the ${all.length} rarest` : ", rarest first"}</div>` + all.map((a, i) =>
     `<span class="chip${mine && norm(a.name) === mine ? " mine" : ""}" style="--i:${Math.min(i, 60)};border-color:${TIERS[a.tier].color}">${esc(a.name)}<small>${a.score}</small></span>`).join("");
   btn.after(div);
   btn.classList.add("open"); btn.setAttribute("aria-expanded", "true");
