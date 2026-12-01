@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#0d0618">
 <title>Constellation</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3ClinearGradient id='lgBg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238a4dff'/%3E%3Cstop offset='.55' stop-color='%23e05cff'/%3E%3Cstop offset='1' stop-color='%23ff9a5c'/%3E%3C/linearGradient%3E%3CradialGradient id='lgStar'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.5' stop-color='%23ffe9a8'/%3E%3Cstop offset='1' stop-color='%23ffd36e'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='16' fill='url(%23lgBg)'/%3E%3Cg stroke='%23fff' stroke-opacity='.75' stroke-width='1.6' stroke-linecap='round' fill='none'%3E%3Cpath d='M12 46 L22 36 L30 40 L40 22 L52 16'/%3E%3Cpath d='M40 22 L48 34'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='12' cy='46' r='2.4'/%3E%3Ccircle cx='22' cy='36' r='2'/%3E%3Ccircle cx='30' cy='40' r='2.2'/%3E%3Ccircle cx='52' cy='16' r='2.4'/%3E%3Ccircle cx='48' cy='34' r='1.8'/%3E%3C/g%3E%3Cpath d='M40 12 L42.6 19.4 L50 22 L42.6 24.6 L40 32 L37.4 24.6 L30 22 L37.4 19.4 Z' fill='url(%23lgStar)'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 2 L39 25 L62 32 L39 39 L32 62 L25 39 L2 32 L25 25 Z' fill='%23ffd36e'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
@@ -61,7 +61,7 @@
   #stage > #dailyMap + #dailyMapLbl + .meta { margin-top: auto; }
   .view > :last-child { margin-bottom: auto; }
   .hidden { display: none !important; }
-  .view.exit > * { animation: scatter .38s cubic-bezier(.6, 0, .9, .4) both !important; }
+  .view.exit > * { animation: scatter .22s cubic-bezier(.6, 0, .9, .4) both !important; }
   .view.exit > *:nth-child(odd) { --dx: -70px; }
   .view.exit > *:nth-child(even) { --dx: 70px; }
   @keyframes scatter { to { opacity: 0; transform: translate(var(--dx), -24px) scale(.85); filter: blur(8px); } }
@@ -130,15 +130,15 @@
   .meta { color: var(--muted); font-size: 14px; letter-spacing: .12em; text-transform: uppercase; animation: fadeUp .6s .1s both; text-align: center; }
   #prompt { font-size: clamp(28px, 6vw, 64px); font-weight: 700; text-align: center; margin: 0; max-width: 960px; line-height: 1.08; perspective: 600px; }
   .w { display: inline-block; white-space: nowrap; }
-  #prompt .l { display: inline-block; transform-origin: 50% 100%; animation: letterIn .8s cubic-bezier(.2, .9, .25, 1.25) both; animation-delay: calc(var(--i) * 26ms + 120ms); }
+  #prompt .l { display: inline-block; transform-origin: 50% 100%; animation: letterIn .5s cubic-bezier(.2, .9, .25, 1.25) both; animation-delay: calc(var(--i) * 12ms + 40ms); }
   @keyframes letterIn {
     0% { opacity: 0; transform: translateY(48px) rotateX(-95deg) scale(.6); filter: blur(10px); color: var(--accent); }
     60% { opacity: 1; filter: blur(0); }
     100% { opacity: 1; transform: none; filter: blur(0); }
   }
-  #stage.leaving #prompt .l { animation: letterOut .5s cubic-bezier(.6, 0, .9, .4) both; animation-delay: calc(var(--i) * 10ms); }
+  #stage.leaving #prompt .l { animation: letterOut .25s cubic-bezier(.6, 0, .9, .4) both; animation-delay: calc(var(--i) * 10ms); }
   @keyframes letterOut { to { opacity: 0; transform: translateY(-60px) rotateX(90deg) scale(.4); filter: blur(8px); } }
-  #stage.leaving > :not(#prompt) { animation: fadeOutDown .4s both !important; }
+  #stage.leaving > :not(#prompt) { animation: fadeOutDown .22s both !important; }
 
   .timer { width: min(640px, 100%); display: flex; align-items: center; gap: 12px; animation: fadeUp .6s .25s both; }
   .timebar { flex: 1; height: 8px; border-radius: 4px; background: rgba(255,255,255,.08); overflow: hidden; }
@@ -189,7 +189,7 @@
   .orbit::after { content: ""; position: absolute; top: -4px; left: 50%; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
   @keyframes spinR { to { transform: rotate(360deg); } }
   .ans-name { font-size: clamp(26px, 5vw, 44px); font-weight: 700; text-align: center; min-height: 1.1em; perspective: 500px; }
-  .ans-name .l { display: inline-block; animation: dropIn .6s cubic-bezier(.2, 1.4, .4, 1) both; animation-delay: calc(var(--i) * 35ms); }
+  .ans-name .l { display: inline-block; animation: dropIn .4s cubic-bezier(.2, 1.4, .4, 1) both; animation-delay: calc(var(--i) * 12ms); }
   @keyframes dropIn { from { opacity: 0; transform: translateY(-50px) rotateZ(calc((var(--i) - 4) * 4deg)) scale(1.6); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
   .ans-name.glitch { animation: glitch .5s steps(2) 3; }
   @keyframes glitch {
@@ -215,7 +215,7 @@
   .strip-labels { width: min(640px, 100%); display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); letter-spacing: .12em; text-transform: uppercase; margin-top: -8px; }
   .rare-h { margin: 4px 0 0; font-size: 13px; color: var(--muted); font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 700px; }
-  .chip { border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 14px; background: var(--panel); animation: chipIn .5s cubic-bezier(.2, 1.4, .4, 1) both; animation-delay: calc(var(--i) * 70ms + 200ms); }
+  .chip { border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; font-size: 14px; background: var(--panel); animation: chipIn .35s cubic-bezier(.2, 1.4, .4, 1) both; animation-delay: calc(var(--i) * 25ms); }
   .chip small { color: var(--muted); margin-left: 6px; }
   @keyframes chipIn { from { opacity: 0; transform: translateY(20px) scale(.6) rotate(-6deg); } }
   .fade-late { animation: fadeUp .6s both; }
@@ -274,17 +274,17 @@
   /* ---------- intro overlays (daily title card, multiplayer countdown) ---------- */
   #intro { position: fixed; inset: 0; z-index: 5; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: radial-gradient(ellipse at center, rgba(34, 12, 60, .9), rgba(13, 6, 24, .98)); cursor: pointer; padding: 16px; text-align: center; }
   #intro.show { display: flex; animation: introIn .35s ease-out both; }
-  #intro.out { animation: introOut .45s ease-in both; }
+  #intro.out { animation: introOut .25s ease-in both; }
   @keyframes introIn { from { opacity: 0; } }
   @keyframes introOut { to { opacity: 0; transform: scale(1.15); filter: blur(8px); } }
   .intro-k { font-size: 13px; letter-spacing: .3em; color: var(--muted); text-transform: uppercase; animation: fadeUp .6s .1s both; }
   .intro-t { font-size: clamp(44px, 12vw, 110px); font-weight: 700; letter-spacing: .06em; line-height: 1; perspective: 600px; }
-  .intro-t .l { display: inline-block; animation: converge 1s cubic-bezier(.2, .9, .2, 1.1) both; animation-delay: calc(var(--i) * 45ms); }
+  .intro-t .l { display: inline-block; animation: converge .6s cubic-bezier(.2, .9, .2, 1.1) both; animation-delay: calc(var(--i) * 20ms); }
   @keyframes converge { from { opacity: 0; transform: translate(calc((var(--i) - 3) * 60px), calc((var(--i) % 2 * 2 - 1) * 120px)) scale(.3) rotate(calc((var(--i) - 3) * 25deg)); filter: blur(10px); } }
-  .intro-s { color: var(--muted); font-size: 16px; animation: fadeUp .6s 1.4s both; }
+  .intro-s { color: var(--muted); font-size: 16px; animation: fadeUp .4s .5s both; }
   .intro-s b { color: var(--t2); }
   .intro-map { width: min(520px, 92vw); height: auto; overflow: visible; }
-  .count-n { font-size: clamp(120px, 34vw, 260px); font-weight: 700; line-height: 1; background: linear-gradient(135deg, #fff, var(--t2), var(--t3)); -webkit-background-clip: text; background-clip: text; color: transparent; animation: countPop .9s cubic-bezier(.2, .9, .2, 1) both; }
+  .count-n { font-size: clamp(120px, 34vw, 260px); font-weight: 700; line-height: 1; background: linear-gradient(135deg, #fff, var(--t2), var(--t3)); -webkit-background-clip: text; background-clip: text; color: transparent; animation: countPop .5s cubic-bezier(.2, .9, .2, 1) both; }
   @keyframes countPop { 0% { opacity: 0; transform: scale(3.2) rotate(-8deg); filter: blur(14px); } 35% { opacity: 1; transform: scale(1); filter: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: scale(.6); } }
   .intro-avs { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
   .intro-avs .av { animation: cometIn .7s cubic-bezier(.2, 1.3, .4, 1) both; animation-delay: calc(var(--i) * 110ms + 200ms); }
@@ -327,33 +327,33 @@
   .mprow .pp.in::after { content: "✓"; position: absolute; top: -4px; right: 6px; width: 16px; height: 16px; border-radius: 50%; background: var(--t1); color: #0d0618; font-size: 11px; font-weight: 700; display: grid; place-items: center; animation: lockPop .5s .1s both cubic-bezier(.2, 1.8, .4, 1); }
   .mprow .pp span.nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 64px; }
   @keyframes lockPop { 0% { transform: scale(.6); } 60% { transform: scale(1.35); } 100% { transform: scale(1); } }
-  .brow { position: relative; overflow: hidden; animation: raceIn .7s cubic-bezier(.2, 1.1, .3, 1) both !important; animation-delay: calc(var(--i) * 130ms) !important; }
+  .brow { position: relative; overflow: hidden; animation: raceIn .45s cubic-bezier(.2, 1.1, .3, 1) both !important; animation-delay: calc(var(--i) * 60ms) !important; }
   @keyframes raceIn { from { opacity: 0; transform: translateX(110%) skewX(-12deg); } 70% { transform: translateX(-2%) skewX(2deg); } }
-  .brow .bar { position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); background: linear-gradient(90deg, transparent, var(--c)); opacity: .22; transform-origin: left; animation: barGrow 1.1s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * 130ms + .35s); z-index: 0; }
+  .brow .bar { position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); background: linear-gradient(90deg, transparent, var(--c)); opacity: .22; transform-origin: left; animation: barGrow .6s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * 60ms + .15s); z-index: 0; }
   .brow .bar::after { content: ""; position: absolute; right: -3px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--c); box-shadow: 0 0 12px 3px var(--c); }
   .brow > span { position: relative; z-index: 1; }
   @keyframes barGrow { from { transform: scaleX(0); } }
   .brow.head { animation: none !important; }
   .podium3 { display: flex; align-items: flex-end; justify-content: center; gap: 10px; width: min(460px, 100%); height: 220px; margin-bottom: 6px; }
   .pod { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; }
-  .pod .col { width: 100%; border-radius: 12px 12px 4px 4px; background: linear-gradient(180deg, var(--c), rgba(255,255,255,.04)); display: flex; align-items: flex-start; justify-content: center; padding-top: 8px; font-weight: 700; font-size: 26px; color: #0d0618; transform-origin: bottom; animation: rise 1s cubic-bezier(.2, 1.3, .4, 1) both; animation-delay: var(--d); box-shadow: 0 0 30px -6px var(--c); }
+  .pod .col { width: 100%; border-radius: 12px 12px 4px 4px; background: linear-gradient(180deg, var(--c), rgba(255,255,255,.04)); display: flex; align-items: flex-start; justify-content: center; padding-top: 8px; font-weight: 700; font-size: 26px; color: #0d0618; transform-origin: bottom; animation: rise .6s cubic-bezier(.2, 1.3, .4, 1) both; animation-delay: var(--d); box-shadow: 0 0 30px -6px var(--c); }
   @keyframes rise { from { transform: scaleY(0); } }
   .pod .who { font-weight: 700; font-size: 15px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; animation: fadeUp .5s both; animation-delay: calc(var(--d) + .6s); }
   .pod .pts2 { color: var(--muted); font-size: 13px; animation: fadeUp .5s both; animation-delay: calc(var(--d) + .7s); }
-  .pod .crown { font-size: 34px; animation: crownDrop 1s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(var(--d) + 1s); }
+  .pod .crown { font-size: 34px; animation: crownDrop .6s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(var(--d) + .5s); }
   @keyframes crownDrop { from { opacity: 0; transform: translateY(-160px) rotate(-30deg); } }
 
   /* ---------- prompt entrance variants ---------- */
-  #prompt.fx-rain .l { animation: rainIn .9s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: calc(var(--i) * 40ms + 100ms); }
+  #prompt.fx-rain .l { animation: rainIn .55s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: calc(var(--i) * 14ms + 40ms); }
   @keyframes rainIn { from { opacity: 0; transform: translateY(-70vh) scaleY(2.2); filter: blur(3px); color: var(--t2); } 70% { transform: translateY(6px) scaleY(.85); } }
-  #prompt.fx-swirl .l { animation: swirlIn 1s cubic-bezier(.2, .9, .3, 1) both; animation-delay: calc(var(--i) * 22ms + 100ms); }
+  #prompt.fx-swirl .l { animation: swirlIn .55s cubic-bezier(.2, .9, .3, 1) both; animation-delay: calc(var(--i) * 10ms + 40ms); }
   @keyframes swirlIn { from { opacity: 0; transform: rotate(calc(var(--i) * 40deg + 180deg)) translate(160px) scale(.2); filter: blur(6px); color: var(--t3); } }
-  #prompt.fx-type .l { animation: typeIn .01s steps(1) both; animation-delay: calc(var(--i) * 45ms + 150ms); }
+  #prompt.fx-type .l { animation: typeIn .01s steps(1) both; animation-delay: calc(var(--i) * 16ms + 40ms); }
   #prompt.fx-type .l:last-child::after { content: ""; }
   @keyframes typeIn { from { opacity: 0; } }
   #prompt.fx-type::after { content: "▍"; color: var(--t2); animation: blink .8s steps(1) infinite; margin-left: 2px; }
   @keyframes blink { 50% { opacity: 0; } }
-  #prompt.fx-zoom .l { animation: zoomIn .8s cubic-bezier(.2, .9, .3, 1.2) both; animation-delay: calc(var(--i) * 18ms + 100ms); }
+  #prompt.fx-zoom .l { animation: zoomIn .5s cubic-bezier(.2, .9, .3, 1.2) both; animation-delay: calc(var(--i) * 8ms + 40ms); }
   @keyframes zoomIn { from { opacity: 0; transform: translateZ(400px) scale(4); filter: blur(12px); } }
 
   /* ---------- logo + colourful front page ---------- */
@@ -364,9 +364,10 @@
   .title .biglogo { display: block; margin: 0 auto 10px; width: clamp(70px, 16vw, 110px); animation: floaty 5s ease-in-out infinite; }
   .title .biglogo .lgo { width: 100%; height: auto; margin: 0; filter: drop-shadow(0 0 24px rgba(224, 92, 255, .7)); }
   @keyframes floaty { 50% { transform: translateY(-8px) rotate(-4deg); } }
-  .rainbow { background: linear-gradient(90deg, #ffd36e, #ff9a5c, #ff5fd2, #a66bff, #5ad1e6, #7ee08a, #ffd36e); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 6s linear infinite; filter: drop-shadow(0 0 18px rgba(224, 92, 255, .35)); }
-  .rainbow .l { color: transparent !important; }
-  @keyframes shimmer { to { background-position: 300% 0; } }
+  .rainbow { filter: drop-shadow(0 0 18px rgba(224, 92, 255, .35)); }
+  .title .rainbow .l { background: linear-gradient(90deg, #ffd36e, #ff9a5c, #ff5fd2, #a66bff, #5ad1e6, #7ee08a, #ffd36e); background-size: 700% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: letterIn .7s cubic-bezier(.2, .9, .25, 1.25) both, shimmer 7s linear infinite; animation-delay: calc(var(--i) * 40ms), calc(var(--i) * -.45s); }
+  @keyframes shimmer { from { background-position: 0 0; } to { background-position: 700% 0; } }
   #menu { overflow-x: hidden; }
   #menu .sky { position: absolute; inset: 0; pointer-events: none; overflow: hidden; margin: 0; }
   .planet { position: absolute; border-radius: 50%; opacity: .85; animation: drift var(--t, 18s) ease-in-out infinite alternate; }
@@ -430,7 +431,7 @@
 <div id="app">
   <header>
     <button class="logo" id="logo" aria-label="Constellation, back to menu">
-      <svg class="lgo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a4dff"/><stop offset=".55" stop-color="#e05cff"/><stop offset="1" stop-color="#ff9a5c"/></linearGradient><radialGradient id="lgStar"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#ffe9a8"/><stop offset="1" stop-color="#ffd36e"/></radialGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="url(#lgBg)"/><g stroke="#fff" stroke-opacity=".75" stroke-width="1.6" stroke-linecap="round" fill="none"><path d="M12 46 L22 36 L30 40 L40 22 L52 16"/><path d="M40 22 L48 34"/></g><g fill="#fff"><circle cx="12" cy="46" r="2.4"/><circle cx="22" cy="36" r="2"/><circle cx="30" cy="40" r="2.2"/><circle cx="52" cy="16" r="2.4"/><circle cx="48" cy="34" r="1.8"/></g><path class="lgo-star" d="M40 12 L42.6 19.4 L50 22 L42.6 24.6 L40 32 L37.4 24.6 L30 22 L37.4 19.4 Z" fill="url(#lgStar)"/></svg><span style="--i:0">C</span><span style="--i:1">O</span><span style="--i:2">N</span><span style="--i:3">S</span><span style="--i:4">T</span><span style="--i:5">E</span><span style="--i:6">L</span><span style="--i:7">L</span><span style="--i:8">A</span><span style="--i:9">T</span><span style="--i:10">I</span><span style="--i:11">O</span><span style="--i:12">N</span>
+      <span class="c">✦</span><span style="--i:0">C</span><span style="--i:1">O</span><span style="--i:2">N</span><span style="--i:3">S</span><span style="--i:4">T</span><span style="--i:5">E</span><span style="--i:6">L</span><span style="--i:7">L</span><span style="--i:8">A</span><span style="--i:9">T</span><span style="--i:10">I</span><span style="--i:11">O</span><span style="--i:12">N</span>
     </button>
     <div class="hinfo" id="hinfo"></div>
     <div class="stats">
@@ -1595,7 +1596,7 @@ let currentView = null;
 async function go(name, { exit = true } = {}) {
   if (currentView && currentView !== name) {
     const el = $(currentView);
-    if (exit) { el.classList.add("exit"); await wait(380); }
+    if (exit) { el.classList.add("exit"); await wait(220); }
     el.classList.add("hidden"); el.classList.remove("exit", "leaving");
   }
   const n = $(name);
@@ -1627,7 +1628,7 @@ function showMenu() {
   game = null;
   state = "menu";
   setAccent("#a66bff");
-  $("menuTitle").innerHTML = `<span class="biglogo">${document.querySelector("#logo .lgo").outerHTML}</span>` + `<span class="rainbow">${[..."CONSTELLATION"].map((c, i) => `<span class="l" style="--i:${i}">${c}</span>`).join("")}</span>`;
+  $("menuTitle").innerHTML = `<span class="star">✦</span>` + `<span class="rainbow">${[..."CONSTELLATION"].map((c, i) => `<span class="l" style="--i:${i}">${c}</span>`).join("")}</span>`;
   const key = todayKey(), done = load("deepcut-daily-" + key, null);
   $("mDailyDesc").textContent = done ? `Done for today. Come back tomorrow for #${dailyNumber(key) + 1}` : `Daily #${dailyNumber(key)}: same 10 prompts for everyone`;
   $("mDailyBadge").innerHTML = done ? `today<b>${done.total}</b>` : "";
@@ -1828,7 +1829,7 @@ async function reveal(hit, reason) {
   // 1. collapse the question
   if (!g.classList.contains("hidden")) { const gc = centerOf(g); burst(gc.x, gc.y, "#ffffff", 30, 6, { g: 0 }); }
   $("stage").classList.add("leaving");
-  await wait(500);
+  await wait(260);
 
   // 2. set up
   const arc = $("arc"), pts = $("pts"), stamp = $("stamp"), name = $("ansName");
@@ -1846,12 +1847,12 @@ async function reveal(hit, reason) {
   await go("reveal", { exit: false });
   if (game.mode === "daily") { const m = $("dailyMap"), l = $("dailyMapLbl"); $("reveal").prepend(l); $("reveal").prepend(m); updateDailyMap(true); }
   $("stage").classList.remove("leaving");
-  await sleep(ans ? 600 : 300);
+  await sleep(ans ? 250 : 120);
 
   // 3. suspense climb
   if (ans) {
     const wrap = $("ringWrap");
-    const dur = 900 + 2100 * Math.pow(score / 1000, .8);
+    const dur = 450 + 900 * Math.pow(score / 1000, .8);
     let lastTier = 0, lastTick = -1;
     await tween(dur, (e) => {
       const val = score * e, frac = val / 1000;
@@ -1906,7 +1907,7 @@ async function reveal(hit, reason) {
   }
   setHeader(modeLabel(), `${game.i + 1}/${ROUNDS}`, game.total, score > 0);
   if (game.mode === "daily") { $("dailyMap").classList.remove("hidden"); }
-  await sleep(ans ? 600 : 150);
+  await sleep(ans ? 250 : 80);
 
   // 5. ranking strip
   const pct = $("pct");
@@ -1917,7 +1918,7 @@ async function reveal(hit, reason) {
     : (reason === "timeout" ? "Out of time. Here's what was out there." : "No points this time. Here's what was out there.");
   const strip = $("strip");
   strip.style.visibility = "visible"; $("stripLabels").style.visibility = "visible";
-  const N = round.answers.length, step = Math.min(14, 1400 / N);
+  const N = round.answers.length, step = Math.min(6, 500 / N);
   let html = `<div class="strip-bar"></div>`;
   for (const a of round.answers) {
     const left = N > 1 ? (a.id / (N - 1)) * 100 : 50;
@@ -1927,7 +1928,7 @@ async function reveal(hit, reason) {
     html += `<div class="dot${you ? " you" : ""}" style="left:${left}%;top:calc(50% + ${jitter}px);background:${TIERS[a.tier].color};color:${TIERS[a.tier].color};animation-delay:${delay}ms${you ? `,${1000 + delay}ms` : ""}"></div>`;
   }
   strip.innerHTML = html;
-  await sleep(Math.min(800, N * step * .5));
+  await sleep(Math.min(300, N * step * .25));
 
   // 6. rarest answers (or the multiplayer board)
   if (game.mode === "multi") {
@@ -1940,7 +1941,7 @@ async function reveal(hit, reason) {
     $("rareChips").style.visibility = "visible";
     $("rareChips").innerHTML = rare.map((a, i) => `<span class="chip" style="--i:${i};border-color:${TIERS[a.tier].color}">${esc(a.name)}<small>${a.score}</small></span>`).join("");
   }
-  await sleep(250);
+  await sleep(80);
   fastForward = false;
   state = "done";
   updateNextBar();
@@ -2043,10 +2044,10 @@ async function showEndSingle(g, fromMenu) {
   if (isDaily) {
     drawStarMap($("endMap"), g.dateKey, g.results, { slow: true });
     const r = $("endMap").getBoundingClientRect(), { pts, name } = constellationFor(g.dateKey);
-    pts.forEach(([x, y], i) => { const res = g.results[i]; if (res && res.ans) setTimeout(() => { burst(r.left + x / 100 * r.width, r.top + y / 60 * r.height, TIERS[tierOf(res.ans.score)].color, 12, 3, { g: 0 }); }, 200 + i * 320); });
-    setTimeout(() => { $("endCName").textContent = `✦ You lit ${name} ✦`; }, 200 + ROUNDS * 320);
+    pts.forEach(([x, y], i) => { const res = g.results[i]; if (res && res.ans) setTimeout(() => { burst(r.left + x / 100 * r.width, r.top + y / 60 * r.height, TIERS[tierOf(res.ans.score)].color, 12, 3, { g: 0 }); }, 100 + i * 100); });
+    setTimeout(() => { $("endCName").textContent = `✦ You lit ${name} ✦`; }, 100 + ROUNDS * 100);
   }
-  await tween(1600, e => { $("endScore").textContent = Math.round(g.total * e); });
+  await tween(800, e => { $("endScore").textContent = Math.round(g.total * e); });
   if (!fromMenu) {
     const c = centerOf($("endScore"));
     burst(c.x, c.y, "#ffd36e", 80, 10); ring(c.x, c.y, "#e05cff", 260, 5);
@@ -2322,7 +2323,7 @@ async function showEndMulti(rows) {
   $("endScore").textContent = "0";
   await go("end");
   setAccent(me === 0 ? "#ffd36e" : "#a66bff");
-  await tween(1400, e => { $("endScore").textContent = Math.round(myTotal * e); });
+  await tween(800, e => { $("endScore").textContent = Math.round(myTotal * e); });
   const c = centerOf($("endScore"));
   burst(c.x, c.y, "#ffd36e", 80, 10); ring(c.x, c.y, "#e05cff", 260, 5);
   if (me === 0) { confetti(c.x, c.y, 220); for (let i = 0; i < 4; i++) setTimeout(() => rocket(rand(W * .15, W * .85), TIERS[TOP - (i % 3)].color), 200 + i * 250); }
@@ -2574,7 +2575,7 @@ function drawStarMap(svg, key, results, { animateFrom = 0, current = -1, slow = 
   for (let i = 1; i < pts.length; i++) {
     const [x1, y1] = pts[i - 1], [x2, y2] = pts[i], len = Math.hypot(x2 - x1, y2 - y1).toFixed(1);
     const lit = results[i] !== undefined && results[i - 1] !== undefined;
-    const d = slow ? (i * .32).toFixed(2) : 0;
+    const d = slow ? (i * .1).toFixed(2) : 0;
     html += lit
       ? `<line class="${i >= animateFrom ? "draw" : ""}" style="--len:${len};--d:${d}s" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`
       : `<line class="ghost" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
@@ -2583,7 +2584,7 @@ function drawStarMap(svg, key, results, { animateFrom = 0, current = -1, slow = 
     const r = results[i];
     if (r === undefined) { html += `<circle class="st${i === current ? " now" : ""}" cx="${x}" cy="${y}" r="${i === current ? 1.3 : 1}"/>`; return; }
     const sc = r && r.ans ? r.ans.score : 0, col = r && r.ans ? TIERS[tierOf(sc)].color : "#5a4a7a", rad = r && r.ans ? .9 + sc / 900 : .7;
-    const d = slow ? (i * .32 + .2).toFixed(2) : 0;
+    const d = slow ? (i * .1 + .1).toFixed(2) : 0;
     if (r && r.ans) html += `<circle class="halo" cx="${x}" cy="${y}" r="${(rad * 1.7).toFixed(2)}" fill="${col}"/>`;
     html += `<circle class="${i >= animateFrom ? "lit" : ""}" style="--d:${d}s" cx="${x}" cy="${y}" r="${rad}" fill="${col}"/>`;
   });
@@ -2597,7 +2598,7 @@ async function showIntro(html, ms) {
   el.innerHTML = html; el.classList.remove("out"); el.classList.add("show");
   el.onclick = () => introSkip && introSkip();
   await introWait(ms);
-  el.classList.add("out"); await wait(420);
+  el.classList.add("out"); await wait(250);
   el.classList.remove("show", "out"); el.innerHTML = ""; introSkip = null;
 }
 async function playIntro(mode) {
@@ -2607,14 +2608,14 @@ async function playIntro(mode) {
     const n = dailyNumber(game.dateKey), { name } = constellationFor(game.dateKey);
     setAccent("#ffd36e");
     const svg = `<svg class="smap intro-map" id="introMap" viewBox="0 0 100 60"></svg>`;
-    const p = showIntro(`<div class="intro-k">Tonight's sky · ${game.dateKey}</div><div class="intro-t">${[..."DAILY #" + n].map((c, i) => `<span class="l" style="--i:${i}">${c === " " ? "&nbsp;" : esc(c)}</span>`).join("")}</div>${svg}<div class="intro-s">Light all 10 stars of <b>${esc(name)}</b></div>`, 3200);
+    const p = showIntro(`<div class="intro-k">Tonight's sky · ${game.dateKey}</div><div class="intro-t">${[..."DAILY #" + n].map((c, i) => `<span class="l" style="--i:${i}">${c === " " ? "&nbsp;" : esc(c)}</span>`).join("")}</div>${svg}<div class="intro-s">Light all 10 stars of <b>${esc(name)}</b></div>`, 1500);
     await wait(30);
     if ($("introMap")) {
       const { pts } = constellationFor(game.dateKey);
-      $("introMap").innerHTML = pts.map(([x, y], i) => `<circle class="halo" cx="${x}" cy="${y}" r="1.6" fill="#ffd36e" style="animation-delay:${i * .12}s"/><circle class="lit" style="--d:${(.5 + i * .12).toFixed(2)}s" cx="${x}" cy="${y}" r=".75" fill="#fff"/>`).join("") +
+      $("introMap").innerHTML = pts.map(([x, y], i) => `<circle class="halo" cx="${x}" cy="${y}" r="1.6" fill="#ffd36e" style="animation-delay:${i * .12}s"/><circle class="lit" style="--d:${(.2 + i * .05).toFixed(2)}s" cx="${x}" cy="${y}" r=".75" fill="#fff"/>`).join("") +
         pts.slice(1).map(([x2, y2], i) => { const [x1, y1] = pts[i]; return `<line class="ghost" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }).join("");
       const r = $("introMap").getBoundingClientRect();
-      pts.forEach(([x, y], i) => setTimeout(() => burst(r.left + x / 100 * r.width, r.top + y / 60 * r.height, "#ffd36e", 6, 2.5, { g: 0 }), 500 + i * 120));
+      pts.forEach(([x, y], i) => setTimeout(() => burst(r.left + x / 100 * r.width, r.top + y / 60 * r.height, "#ffd36e", 6, 2.5, { g: 0 }), 200 + i * 50));
     }
     warpTarget = .35;
     await p;
@@ -2623,12 +2624,12 @@ async function playIntro(mode) {
     const avs = MP.players.map((pl, i) => `<span class="av" style="--i:${i};background:${AV_COLORS[i % AV_COLORS.length]};color:${AV_COLORS[i % AV_COLORS.length]}"><b style="color:#0d0618">${esc((pl.name[0] || "?").toUpperCase())}</b></span>`).join("");
     warpTarget = .6;
     for (const n of ["3", "2", "1"]) {
-      await showIntro(`<div class="intro-k">Room ${esc(MP.code)} · ${MP.players.length} players</div><div class="count-n">${n}</div><div class="intro-avs">${avs}</div>`, 650);
+      await showIntro(`<div class="intro-k">Room ${esc(MP.code)} · ${MP.players.length} players</div><div class="count-n">${n}</div><div class="intro-avs">${avs}</div>`, 420);
       burst(W / 2, H / 2, TIERS[5 - +n].color, 30, 9, { g: 0 }); shakeAmp = Math.max(shakeAmp, 3);
     }
-    warpTarget = 1; flash(.35, 350); await wait(450); warpTarget = 0;
+    warpTarget = 1; flash(.35, 250); await wait(250); warpTarget = 0;
   } else {
-    warpTarget = 1; await wait(520); warpTarget = 0;
+    warpTarget = 1; await wait(260); warpTarget = 0;
   }
 }
 
@@ -2686,7 +2687,7 @@ function renderPodium(rows) {
   const order = [1, 0, 2].filter(i => top[i]);
   const max = Math.max(1, top[0].total);
   pd.innerHTML = order.map(i => {
-    const r = top[i], h = [100, 72, 52][i], d = [1.0, .5, .2][i], col = ["#ffd36e", "#c9c3e6", "#ff9a5c"][i];
+    const r = top[i], h = [100, 72, 52][i], d = [.4, .2, 0][i], col = ["#ffd36e", "#c9c3e6", "#ff9a5c"][i];
     return `<div class="pod" style="--d:${d}s;--c:${col}">${i === 0 ? '<div class="crown">👑</div>' : ""}<div class="who">${esc(r.name)}</div><div class="pts2">${r.total.toLocaleString()}</div><div class="col" style="height:${h}%">${i + 1}</div></div>`;
   }).join("");
   setTimeout(() => { const c = centerOf(pd); confetti(c.x, c.r.top + 40, 80); }, 1700);
