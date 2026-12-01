@@ -1,36 +1,514 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Krillion</title>
-  <style>
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #000;
-    }
-    iframe {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      height: 100dvh;
-      border: 0;
-      display: block;
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deep Cut</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0b14;
+    --panel: #17141f;
+    --line: #2b2638;
+    --text: #f1edf7;
+    --muted: #8f87a3;
+    --t0: #9aa3b5;   /* Obvious */
+    --t1: #5fd3a6;   /* Solid */
+    --t2: #f2b84b;   /* Sharp */
+    --t3: #ff5fa2;   /* Deep cut */
+    --bad: #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: radial-gradient(ellipse at 50% -10%, #251c3a 0%, var(--bg) 60%);
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: "Space Grotesk", system-ui, sans-serif;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px; border-bottom: 1px solid var(--line);
+  }
+  .logo { font-weight: 700; letter-spacing: .18em; font-size: 18px; }
+  .logo span { color: var(--t3); }
+  .stats { display: flex; gap: 22px; font-size: 14px; color: var(--muted); }
+  .stats b { color: var(--text); font-size: 16px; margin-left: 6px; }
+  main {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 16px; gap: 22px; overflow-y: auto;
+  }
+  .meta { color: var(--muted); font-size: 14px; letter-spacing: .08em; text-transform: uppercase; }
+  #prompt { font-size: clamp(28px, 5vw, 52px); font-weight: 700; text-align: center; margin: 0; max-width: 900px; line-height: 1.1; }
+  .row { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; justify-content: center; }
+  .strikes { display: flex; gap: 8px; }
+  .strike { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); }
+  .strike.on { background: var(--bad); border-color: var(--bad); }
+  .mult { font-size: 15px; color: var(--muted); }
+  .mult b { color: var(--t2); font-size: 18px; }
+  .slots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; width: min(900px, 100%); }
+  .slot {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    min-height: 82px; padding: 10px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center; gap: 4px;
+  }
+  .slot .name { font-weight: 500; font-size: 16px; word-break: break-word; }
+  .slot .tier { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+  .slot .pts { font-size: 13px; color: var(--muted); }
+  .slot.filled { animation: pop .25s ease-out; }
+  @keyframes pop { from { transform: scale(.9); opacity: .4; } to { transform: scale(1); opacity: 1; } }
+  .entry { width: min(620px, 100%); display: flex; gap: 10px; }
+  #guess {
+    flex: 1; font: inherit; font-size: 22px; color: var(--text);
+    background: var(--panel); border: 2px solid var(--line); border-radius: 12px; padding: 14px 18px; outline: none;
+  }
+  #guess:focus { border-color: var(--t3); }
+  #guess.shake { animation: shake .3s; border-color: var(--bad); }
+  @keyframes shake { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+  #msg { min-height: 24px; font-size: 16px; color: var(--muted); text-align: center; }
+  .keys { font-size: 13px; color: var(--muted); }
+  kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; font-family: inherit; color: var(--text); }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; font-size: 13px; color: var(--muted); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: middle; }
+
+  #end {
+    position: fixed; inset: 0; background: rgba(8, 6, 12, .82); display: none;
+    align-items: center; justify-content: center; padding: 16px;
+  }
+  #end.show { display: flex; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 28px;
+    width: min(620px, 100%); max-height: 100%; overflow-y: auto; text-align: center;
+  }
+  .card h2 { margin: 0 0 4px; font-size: 16px; color: var(--muted); font-weight: 500; letter-spacing: .1em; text-transform: uppercase; }
+  .big { font-size: 64px; font-weight: 700; margin: 6px 0; }
+  .newbest { color: var(--t2); font-weight: 700; min-height: 22px; }
+  .missed { margin-top: 18px; text-align: left; }
+  .missed h3 { font-size: 14px; color: var(--muted); font-weight: 500; margin: 0 0 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-size: 14px; }
+  .card .keys { margin-top: 20px; }
+
+  @media (max-width: 640px) {
+    .slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stats { gap: 12px; font-size: 12px; }
+    header { padding: 12px 16px; }
+  }
+</style>
 </head>
 <body>
-  <!-- Embeds the live game from krillion.io. -->
-  <iframe
-    src="https://krillion.io/"
-    title="Krillion"
-    allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write; pointer-lock"
-    allowfullscreen
-  ></iframe>
+<header>
+  <div class="logo">DEEP<span>CUT</span></div>
+  <div class="stats">
+    <div>Score<b id="score">0</b></div>
+    <div>Best<b id="best">0</b></div>
+    <div>Rounds<b id="rounds">0</b></div>
+  </div>
+</header>
+
+<main>
+  <div class="meta" id="meta"></div>
+  <h1 id="prompt"></h1>
+  <div class="row">
+    <div class="strikes" id="strikes"></div>
+    <div class="mult">Streak <b id="mult">×1</b></div>
+  </div>
+  <div class="slots" id="slots"></div>
+  <div class="entry">
+    <input id="guess" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type an answer…" aria-label="Your answer">
+  </div>
+  <div id="msg"></div>
+  <div class="legend">
+    <span><i style="background:var(--t0)"></i>Obvious 10</span>
+    <span><i style="background:var(--t1)"></i>Solid 25</span>
+    <span><i style="background:var(--t2)"></i>Sharp 50</span>
+    <span><i style="background:var(--t3)"></i>Deep cut 100</span>
+  </div>
+  <div class="keys"><kbd>Enter</kbd> submit · <kbd>Esc</kbd> give up · streak grows when each pick is as rare or rarer than the last</div>
+</main>
+
+<div id="end">
+  <div class="card">
+    <h2 id="endTitle">Round over</h2>
+    <div class="big" id="endScore">0</div>
+    <div class="newbest" id="newBest"></div>
+    <div class="slots" id="endSlots"></div>
+    <div class="missed">
+      <h3>Rare answers you missed</h3>
+      <div class="chips" id="missedChips"></div>
+    </div>
+    <div class="keys"><kbd>Enter</kbd> next prompt</div>
+  </div>
+</div>
+
+<script>
+// Each prompt: [question, obvious, solid, sharp, deep cut]
+// Answers are comma-separated; aliases for one answer are joined with "|".
+const PROMPTS = [
+["Name a country in Africa",
+`Egypt,Nigeria,South Africa,Kenya,Morocco,Ethiopia,Ghana,Algeria,Libya,Somalia,Sudan`,
+`Tanzania,Uganda,Zimbabwe,Congo|Republic of the Congo,Democratic Republic of the Congo|DRC|DR Congo,Tunisia,Senegal,Cameroon,Angola,Mozambique,Madagascar,Rwanda,Ivory Coast|Cote d'Ivoire,Zambia,Mali,Namibia,Botswana,South Sudan`,
+`Niger,Chad,Mauritania,Burkina Faso,Benin,Togo,Sierra Leone,Liberia,Guinea,Gabon,Malawi,Eritrea,Lesotho,Eswatini|Swaziland,Gambia,Burundi,Djibouti,Central African Republic|CAR,Mauritius,Cape Verde|Cabo Verde`,
+`Guinea-Bissau,Equatorial Guinea,Comoros,Seychelles,Sao Tome and Principe`],
+
+["Name a country in Europe",
+`France,Germany,Italy,Spain,United Kingdom|UK|Britain|Great Britain,Portugal,Greece,Russia,Ireland,Netherlands|Holland,Sweden,Norway,Poland,Switzerland`,
+`Belgium,Austria,Denmark,Finland,Ukraine,Iceland,Czech Republic|Czechia,Hungary,Romania,Croatia,Turkey|Turkiye,Serbia,Bulgaria`,
+`Slovakia,Slovenia,Estonia,Latvia,Lithuania,Belarus,Moldova,Albania,Bosnia and Herzegovina|Bosnia,North Macedonia|Macedonia,Montenegro,Kosovo,Luxembourg,Malta,Cyprus,Monaco,Vatican City|Vatican|Holy See`,
+`Andorra,Liechtenstein,San Marino`],
+
+["Name a country in Asia",
+`China,Japan,India,South Korea|Korea,North Korea,Russia,Thailand,Vietnam,Indonesia,Philippines,Pakistan,Iran,Iraq,Saudi Arabia,Israel,Afghanistan,Turkey|Turkiye`,
+`Malaysia,Singapore,Bangladesh,Nepal,Sri Lanka,Mongolia,Cambodia,Myanmar|Burma,Syria,Jordan,Lebanon,Qatar,United Arab Emirates|UAE,Kazakhstan,Taiwan,Yemen,Kuwait`,
+`Laos,Bhutan,Maldives,Oman,Bahrain,Uzbekistan,Kyrgyzstan,Tajikistan,Turkmenistan,Brunei,Georgia,Armenia,Azerbaijan,Palestine,Cyprus`,
+`Timor-Leste|East Timor`],
+
+["Name a US state",
+`California,Texas,Florida,New York,Alaska,Hawaii,Washington,Ohio,Georgia,Arizona,Nevada,Colorado`,
+`Illinois,Michigan,Pennsylvania,New Jersey,Massachusetts,Virginia,North Carolina,Oregon,Utah,Louisiana,Tennessee,Kentucky,Alabama,Minnesota,Wisconsin,Indiana,Missouri,Oklahoma,Kansas,Maine,Vermont,Iowa,South Carolina,Maryland,Connecticut,New Mexico,Mississippi`,
+`Arkansas,Nebraska,Idaho,Montana,Wyoming,North Dakota,South Dakota,West Virginia,New Hampshire,Rhode Island,Delaware`,
+``],
+
+["Name a chemical element",
+`Hydrogen,Oxygen,Carbon,Nitrogen,Helium,Gold,Silver,Iron,Copper,Sodium,Calcium,Aluminum|Aluminium,Lead,Uranium`,
+`Neon,Chlorine,Potassium,Magnesium,Zinc,Platinum,Mercury,Lithium,Sulfur|Sulphur,Phosphorus,Silicon,Tin,Nickel,Fluorine,Iodine,Argon,Titanium,Plutonium,Radon,Radium,Cobalt,Chromium,Tungsten,Boron`,
+`Beryllium,Krypton,Xenon,Manganese,Bromine,Arsenic,Selenium,Barium,Cesium|Caesium,Strontium,Bismuth,Cadmium,Palladium,Antimony,Vanadium,Gallium,Germanium,Iridium,Osmium,Polonium,Francium,Thorium,Americium,Einsteinium,Nobelium,Molybdenum,Zirconium,Scandium,Rubidium,Tellurium`,
+`Hafnium,Rhenium,Rhodium,Ruthenium,Technetium,Niobium,Tantalum,Yttrium,Lanthanum,Cerium,Praseodymium,Neodymium,Promethium,Samarium,Europium,Gadolinium,Terbium,Dysprosium,Holmium,Erbium,Thulium,Ytterbium,Lutetium,Indium,Thallium,Astatine,Actinium,Protactinium,Neptunium,Curium,Berkelium,Californium,Fermium,Mendelevium,Lawrencium,Rutherfordium,Dubnium,Seaborgium,Bohrium,Hassium,Meitnerium,Darmstadtium,Roentgenium,Copernicium,Nihonium,Flerovium,Moscovium,Livermorium,Tennessine,Oganesson`],
+
+["Name a sea creature",
+`Shark,Whale,Dolphin,Octopus,Jellyfish,Starfish|Sea star,Crab,Lobster,Shrimp|Prawn,Seal,Turtle|Sea turtle,Clownfish,Squid,Tuna`,
+`Orca|Killer whale,Seahorse,Stingray|Ray,Manta ray|Manta,Sea urchin|Urchin,Eel,Walrus,Sea lion,Sea otter|Otter,Swordfish,Barracuda,Pufferfish|Blowfish,Coral,Sea anemone|Anemone,Krill,Plankton,Oyster,Clam,Mussel,Narwhal,Beluga,Manatee,Hammerhead|Hammerhead shark,Great white|Great white shark,Blue whale,Humpback whale|Humpback,Marlin,Cod,Salmon,Sardine,Anchovy`,
+`Cuttlefish,Nautilus,Sea cucumber,Nudibranch|Sea slug,Lionfish,Anglerfish,Moray eel|Moray,Dugong,Sunfish|Mola mola|Mola,Flounder,Halibut,Sea sponge|Sponge,Barnacle,Scallop,Conch,Hermit crab,Horseshoe crab,Grouper,Wrasse,Parrotfish,Triggerfish,Leafy sea dragon|Sea dragon,Box jellyfish,Portuguese man o war|Man o war,Sperm whale,Bottlenose dolphin,Whale shark,Tiger shark,Mako shark|Mako,Remora,Pipefish,Coelacanth`,
+`Vaquita,Blobfish,Gulper eel,Viperfish,Frilled shark,Goblin shark,Sea pig,Siphonophore,Pyrosome,Hagfish,Lamprey,Oarfish,Sea butterfly|Pteropod,Copepod,Giant isopod|Isopod,Chimaera|Ratfish,Sarcastic fringehead,Wobbegong,Sea angel,Mantis shrimp,Dumbo octopus,Vampire squid,Colossal squid,Giant squid,Greenland shark`],
+
+["Name a fruit",
+`Apple,Banana,Orange,Grape,Strawberry,Watermelon,Pineapple,Mango,Peach,Pear,Cherry,Lemon,Blueberry`,
+`Kiwi,Lime,Raspberry,Blackberry,Plum,Coconut,Papaya,Cantaloupe,Honeydew,Grapefruit,Pomegranate,Apricot,Avocado,Fig,Nectarine,Cranberry,Tangerine|Mandarin|Clementine,Tomato,Passion fruit,Dragon fruit|Pitaya,Guava`,
+`Lychee|Litchi,Persimmon,Kumquat,Quince,Gooseberry,Elderberry,Mulberry,Date,Starfruit|Carambola,Jackfruit,Durian,Plantain,Boysenberry,Currant|Blackcurrant|Redcurrant,Olive,Lingonberry,Huckleberry,Tamarind,Longan,Rambutan,Mangosteen,Loquat,Yuzu,Feijoa,Cherimoya|Custard apple,Soursop|Guanabana,Pawpaw,Ugli fruit,Pomelo,Cloudberry`,
+`Salak|Snake fruit,Jabuticaba,Rambai,Bilberry,Medlar,Sapodilla,Mamey|Mamey sapote,Ackee,Cupuacu,Miracle fruit|Miracle berry,Buddha's hand,Kiwano|Horned melon,Marula,Santol,Langsat,Physalis|Ground cherry|Cape gooseberry,Acerola,Naranjilla,Black sapote,Breadfruit`],
+
+["Name a vegetable",
+`Carrot,Potato,Broccoli,Lettuce,Onion,Tomato,Corn,Cucumber,Bell pepper|Pepper,Spinach,Pea|Peas,Celery`,
+`Cabbage,Cauliflower,Garlic,Zucchini|Courgette,Eggplant|Aubergine,Kale,Mushroom,Asparagus,Green beans|Beans,Sweet potato,Pumpkin,Radish,Beet|Beetroot,Brussels sprouts,Squash,Artichoke,Leek`,
+`Turnip,Parsnip,Okra,Bok choy|Pak choi,Arugula|Rocket,Fennel,Endive,Radicchio,Watercress,Rutabaga|Swede,Kohlrabi,Swiss chard|Chard,Collard greens|Collards,Shallot,Scallion|Green onion|Spring onion,Jicama,Yam,Taro,Daikon,Edamame,Chickpea,Lentil,Butternut squash`,
+`Salsify,Celeriac,Sunchoke|Jerusalem artichoke,Cardoon,Romanesco,Fiddlehead,Mizuna,Tatsoi,Burdock,Lotus root,Chayote,Bitter melon|Bitter gourd,Malanga,Cassava|Yuca,Ramps,Samphire,Purslane,Sorrel`],
+
+["Name a dog breed",
+`Labrador|Labrador Retriever|Lab,Golden Retriever,German Shepherd,Poodle,Bulldog,Beagle,Chihuahua,Pug,Husky|Siberian Husky,Rottweiler,Dachshund,Pit bull|Pitbull`,
+`Boxer,Corgi,Shih Tzu,Yorkshire Terrier|Yorkie,Great Dane,Doberman|Dobermann,French Bulldog|Frenchie,Border Collie,Dalmatian,Greyhound,Pomeranian,Maltese,Collie,Saint Bernard|St Bernard,Bernese Mountain Dog,Cocker Spaniel,Australian Shepherd,Shiba Inu,Akita,Chow Chow,Mastiff,Bloodhound,Jack Russell Terrier|Jack Russell,Schnauzer,Bichon Frise,Samoyed,Cavalier King Charles Spaniel`,
+`Basset Hound,Whippet,Weimaraner,Vizsla,Newfoundland,Alaskan Malamute|Malamute,Shetland Sheepdog|Sheltie,Papillon,Pekingese,Lhasa Apso,Bull Terrier,Boston Terrier,Rhodesian Ridgeback,Great Pyrenees,Irish Wolfhound,Afghan Hound,Shar Pei,Cane Corso,Belgian Malinois|Malinois,Springer Spaniel,Pointer,Irish Setter|Setter,Basenji,Scottish Terrier|Scottie,West Highland White Terrier|Westie,Havanese,Keeshond,Saluki,Borzoi,Bullmastiff,Airedale Terrier|Airedale,Staffordshire Bull Terrier|Staffy`,
+`Xoloitzcuintli|Xolo,Komondor,Puli,Otterhound,Lagotto Romagnolo,Azawakh,Mudi,Bergamasco,Catahoula,Norwegian Lundehund,Peruvian Inca Orchid,Sloughi,Kooikerhondje,Dandie Dinmont Terrier,Sealyham Terrier,Chinook,Thai Ridgeback,Tibetan Mastiff,Leonberger,Briard,Plott Hound,Treeing Walker Coonhound,Bedlington Terrier,Affenpinscher,Schipperke`],
+
+["Name a moon in our solar system",
+`The Moon|Moon|Luna,Titan,Europa,Io`,
+`Ganymede,Callisto,Phobos,Deimos,Enceladus,Triton,Charon`,
+`Mimas,Tethys,Dione,Rhea,Iapetus,Hyperion,Miranda,Ariel,Umbriel,Titania,Oberon,Nereid,Phoebe,Amalthea`,
+`Janus,Epimetheus,Pandora,Prometheus,Pan,Atlas,Himalia,Thebe,Metis,Adrastea,Puck,Proteus,Larissa,Nix,Hydra,Kerberos,Styx,Dysnomia,Hi'iaka,Namaka,Caliban,Sycorax,Cordelia,Ophelia,Elara,Pasiphae,Sinope,Carme,Ananke,Lysithea,Leda,Helene,Calypso,Telesto,Galatea,Despina,Thalassa,Naiad,Vanth,Weywot`],
+
+["Name a musical instrument",
+`Piano,Guitar,Drums|Drum,Violin,Trumpet,Flute,Saxophone|Sax`,
+`Cello,Clarinet,Trombone,Harp,Bass|Bass guitar|Double bass,Ukulele,Harmonica,Tuba,French horn|Horn,Xylophone,Banjo,Accordion,Viola,Oboe,Organ,Tambourine,Keyboard|Synthesizer|Synth,Triangle,Recorder,Bagpipes`,
+`Bassoon,Piccolo,Mandolin,Sitar,Marimba,Glockenspiel,Cymbals|Cymbal,Bongos,Congas,Didgeridoo,Harpsichord,Lute,Steel drum|Steel pan,Kazoo,Cornet,Euphonium,Timpani,Djembe,Castanets,Ocarina,Theremin,Lyre,Zither,Vibraphone,Bugle,Melodica,Cajon,Tabla`,
+`Hurdy-gurdy,Sackbut,Shamisen,Koto,Erhu,Kalimba|Thumb piano|Mbira,Balalaika,Bouzouki,Dulcimer,Oud,Shakuhachi,Celesta,Clavichord,Contrabassoon,Sarrusophone,Ophicleide,Serpent,Crumhorn,Theorbo,Gamelan,Handpan|Hang,Duduk,Kora,Guzheng,Pipa,Bandoneon,Concertina,Flugelhorn,Sousaphone,Mellophone,Glass harmonica,Ondes Martenot,Waterphone,Nyckelharpa,Charango`],
+
+["Name a capital city",
+`London,Paris,Washington|Washington DC,Tokyo,Beijing,Moscow,Rome,Berlin,Madrid,Ottawa,Canberra,Cairo,Mexico City`,
+`Athens,Dublin,Lisbon,Amsterdam,Brussels,Vienna,Stockholm,Oslo,Copenhagen,Helsinki,Warsaw,Prague,Budapest,Seoul,New Delhi|Delhi,Bangkok,Buenos Aires,Brasilia,Lima,Santiago,Bogota,Havana,Nairobi,Ankara,Tehran,Baghdad,Kabul,Jerusalem,Riyadh,Islamabad,Manila,Hanoi,Jakarta,Kyiv|Kiev,Wellington,Bern,Reykjavik,Pretoria,Caracas`,
+`Montevideo,Quito,La Paz,Sucre,Asuncion,Kingston,Panama City,San Jose,Managua,Tegucigalpa,Guatemala City,San Salvador,Santo Domingo,Port-au-Prince,Rabat,Algiers,Tunis,Tripoli,Khartoum,Addis Ababa,Kampala,Kigali,Dodoma,Lusaka,Harare,Luanda,Kinshasa,Abuja,Accra,Dakar,Bamako,Amman,Beirut,Damascus,Doha,Abu Dhabi,Muscat,Kuwait City,Kathmandu,Dhaka,Colombo,Ulaanbaatar|Ulan Bator,Taipei,Kuala Lumpur,Singapore,Phnom Penh,Vientiane,Bucharest,Sofia,Belgrade,Zagreb,Ljubljana,Bratislava,Vilnius,Riga,Tallinn,Minsk,Chisinau,Tbilisi,Yerevan,Baku,Astana,Tashkent,Valletta,Nicosia,Luxembourg,Monaco,Tirana,Sarajevo,Skopje,Podgorica,Pristina`,
+`Ouagadougou,Nouakchott,Niamey,N'Djamena,Bangui,Yaounde,Libreville,Malabo,Brazzaville,Lilongwe,Maputo,Gaborone,Windhoek,Maseru,Mbabane,Antananarivo,Moroni,Victoria,Port Louis,Djibouti,Asmara,Mogadishu,Juba,Freetown,Monrovia,Conakry,Bissau,Banjul,Praia,Lome,Porto-Novo,Sao Tome,Gitega,Dushanbe,Bishkek,Ashgabat,Thimphu,Male,Naypyidaw,Dili,Bandar Seri Begawan,Port Moresby,Honiara,Suva,Apia,Nuku'alofa,Funafuti,Tarawa,Majuro,Palikir,Ngerulmud,Port Vila,Paramaribo,Georgetown,Nassau,Bridgetown,Castries,Roseau,Basseterre,Kingstown,St John's,Belmopan,Andorra la Vella,Vaduz,San Marino,Yamoussoukro`],
+
+["Name a Shakespeare play",
+`Romeo and Juliet,Hamlet,Macbeth,Othello,King Lear,A Midsummer Night's Dream|Midsummer Night's Dream`,
+`The Tempest,Julius Caesar,Much Ado About Nothing,Twelfth Night,The Merchant of Venice,The Taming of the Shrew,As You Like It,Richard III,Henry V,Antony and Cleopatra`,
+`The Comedy of Errors,The Winter's Tale,Titus Andronicus,Coriolanus,Measure for Measure,All's Well That Ends Well,The Merry Wives of Windsor,Henry IV,Richard II,King John,Henry VI,Henry VIII,Love's Labour's Lost,Troilus and Cressida,Cymbeline,Pericles,The Two Gentlemen of Verona,Timon of Athens`,
+`The Two Noble Kinsmen,Edward III,Cardenio`],
+
+["Name a figure from Greek mythology",
+`Zeus,Hercules|Heracles,Poseidon,Hades,Athena,Apollo,Aphrodite,Medusa`,
+`Hera,Ares,Artemis,Hermes,Dionysus,Hephaestus,Demeter,Persephone,Achilles,Perseus,Odysseus,Pegasus,Cerberus,Minotaur,Kronos|Cronus,Prometheus,Pandora,Narcissus,Icarus,Jason,Theseus,Helen|Helen of Troy,Atlas,Gaia,Eros`,
+`Hestia,Nike,Hecate,Pan,Uranus|Ouranos,Rhea,Nemesis,Hypnos,Thanatos,Morpheus,Helios,Selene,Eos,Iris,Hebe,Tyche,Asclepius,Orpheus,Eurydice,Ariadne,Daedalus,Sisyphus,Tantalus,Midas,Oedipus,Agamemnon,Hector,Paris,Ajax,Chiron,Hydra,Cyclops|Polyphemus,Charybdis,Scylla,Typhon,Echo,Calypso,Circe,Penelope,Medea,Bellerophon,Atalanta,Antigone,Cassandra,Leda,Europa,Io,Adonis,Ganymede,Hyperion,Oceanus,Themis,Mnemosyne,Erebus,Nyx,Chaos,Tartarus`,
+`Eileithyia,Harmonia,Phobos,Deimos,Enyo,Nereus,Proteus,Triton,Thetis,Amphitrite,Aeolus,Boreas,Zephyrus,Notus,Eurus,Hyacinthus,Arachne,Niobe,Tiresias,Philoctetes,Laocoon,Meleager,Pelops,Atreus,Iphigenia,Electra,Orestes,Clytemnestra,Briseis,Patroclus,Diomedes,Nestor,Telemachus,Alcestis,Danae,Semele,Callisto,Endymion,Ixion,Lamia,Empusa,Charon,Geryon,Orthrus,Ladon,Phaethon,Psyche,Metis,Styx,Hesperides,Erinyes|Furies,Moirai|Fates,Muses,Pleiades,Coeus,Crius,Iapetus,Phoebe,Tethys,Theia,Epimetheus,Hemera,Aether,Pontus`],
+
+["Name a cheese",
+`Cheddar,Mozzarella,Parmesan|Parmigiano Reggiano,Swiss,Brie,American,Feta,Gouda`,
+`Camembert,Blue cheese|Blue,Gorgonzola,Ricotta,Provolone,Monterey Jack|Jack|Pepper Jack,Colby,Cream cheese,Cottage cheese,Goat cheese|Chevre,Mascarpone,Gruyere,Roquefort,Stilton,Edam,Havarti,Muenster|Munster,Emmental|Emmentaler,Halloumi,Pecorino|Pecorino Romano,Burrata,Manchego,Paneer`,
+`Asiago,Fontina,Jarlsberg,Wensleydale,Red Leicester|Leicester,Double Gloucester|Gloucester,Limburger,Raclette,Taleggio,Comte,Reblochon,Port Salut,Boursin,Queso fresco,Cotija,Oaxaca,Colby Jack,Grana Padano,Neufchatel,Fromage blanc,Quark,Labneh,Caciocavallo,Scamorza,Leerdammer,Tilsit`,
+`Epoisses,Casu marzu,Mimolette,Vacherin|Vacherin Mont d'Or,Morbier,Tete de Moine,Brunost|Gjetost,Stinking Bishop,Cabrales,Idiazabal,Mahon,Roncal,Torta del Casar,Valdeon,Ossau-Iraty,Saint-Nectaire,Cantal,Salers,Langres,Pont-l'Eveque,Livarot,Banon,Crottin de Chavignol|Crottin,Valencay,Caerphilly,Lancashire,Cheshire,Shropshire Blue,Stichelton,Appenzeller,Sbrinz,Fiore Sardo,Bitto,Castelmagno,Ragusano,Kefalotyri,Graviera,Mizithra,Sulguni,Chhena,Bryndza,Oscypek,Kashkaval`],
+
+["Name a bird",
+`Eagle,Owl,Pigeon,Parrot,Penguin,Chicken,Duck,Robin,Crow,Hawk,Flamingo,Seagull|Gull,Ostrich,Peacock|Peafowl,Swan,Turkey,Sparrow,Hummingbird`,
+`Blue jay|Jay,Cardinal,Falcon,Vulture,Pelican,Woodpecker,Goose,Toucan,Emu,Heron,Stork,Raven,Magpie,Finch,Canary,Kingfisher,Crane,Swallow,Starling,Dove,Bald eagle,Kiwi,Parakeet|Budgie|Budgerigar,Cockatoo,Macaw,Puffin,Albatross,Condor,Quail,Pheasant,Osprey,Mockingbird,Oriole,Bluebird,Wren,Nightingale,Lark,Loon`,
+`Cassowary,Rhea,Kookaburra,Hornbill,Ibis,Egret,Spoonbill|Roseate spoonbill,Cormorant,Gannet,Booby|Blue-footed booby,Frigatebird,Tern,Sandpiper,Plover,Killdeer,Avocet,Curlew,Snipe,Woodcock,Grouse,Ptarmigan,Partridge,Guinea fowl,Kestrel,Harrier,Kite,Buzzard,Secretary bird,Roadrunner,Cuckoo,Nuthatch,Chickadee,Titmouse|Tit,Warbler,Thrush,Blackbird,Grackle,Cowbird,Tanager,Bunting,Grosbeak,Waxwing|Cedar waxwing,Shrike,Swift,Nighthawk,Whip-poor-will,Lyrebird,Bird of paradise,Lovebird,Cockatiel,Lorikeet,Kea,Kakapo,Dodo,Mallard,Teal,Merganser,Coot,Moorhen,Bittern`,
+`Shoebill,Hoatzin,Potoo,Frogmouth,Oilbird,Kagu,Sunbittern,Seriema,Hamerkop,Jabiru,Marabou,Takahe,Weka,Bowerbird,Quetzal,Motmot,Jacamar,Puffbird,Trogon,Barbet,Tinamou,Screamer,Sungrebe,Finfoot,Turaco,Mousebird,Hoopoe,Wallcreeper,Dipper,Pitta,Broadbill,Manakin,Cotinga,Umbrellabird,Bellbird,Antpitta,Tapaculo,Ovenbird,Jacana,Pratincole,Skua,Phalarope,Dowitcher,Godwit,Turnstone,Bustard,Sandgrouse,Nene,Smew,Gadwall,Garganey`],
+
+["Name a dinosaur or prehistoric reptile",
+`Tyrannosaurus|T rex|Tyrannosaurus rex|Trex,Triceratops,Velociraptor|Raptor,Stegosaurus,Brachiosaurus,Pterodactyl|Pterodactylus`,
+`Spinosaurus,Ankylosaurus,Diplodocus,Brontosaurus,Apatosaurus,Allosaurus,Parasaurolophus,Iguanodon,Pachycephalosaurus,Dilophosaurus,Gallimimus,Pteranodon,Mosasaurus,Plesiosaurus|Plesiosaur,Compsognathus,Archaeopteryx,Carnotaurus,Giganotosaurus`,
+`Utahraptor,Deinonychus,Oviraptor,Therizinosaurus,Baryonyx,Argentinosaurus,Megalosaurus,Edmontosaurus,Maiasaura,Protoceratops,Styracosaurus,Microraptor,Quetzalcoatlus,Dimetrodon,Ichthyosaurus|Ichthyosaur,Corythosaurus,Lambeosaurus,Troodon,Coelophysis,Ceratosaurus,Suchomimus,Albertosaurus,Gorgosaurus,Daspletosaurus,Tarbosaurus,Kentrosaurus,Camarasaurus,Sauropelta,Euoplocephalus,Ouranosaurus,Plateosaurus,Elasmosaurus,Liopleurodon,Dreadnoughtus,Patagotitan,Mamenchisaurus,Nodosaurus,Herrerasaurus,Eoraptor,Sinosauropteryx,Yutyrannus,Carcharodontosaurus,Acrocanthosaurus,Majungasaurus,Torosaurus,Psittacosaurus`,
+`Nigersaurus,Amargasaurus,Stygimoloch,Dracorex,Mononykus,Deinocheirus,Halszkaraptor,Masiakasaurus,Irritator,Concavenator,Pegomastax,Kosmoceratops,Regaliceratops,Sinornithosaurus,Anchiornis,Epidexipteryx,Yi qi,Borealopelta,Zuul,Minmi,Leaellynasaura,Muttaburrasaurus,Australovenator,Austroraptor,Buitreraptor,Shuvuuia,Gigantoraptor,Citipati,Tsintaosaurus,Olorotitan,Saurolophus,Hypsilophodon,Heterodontosaurus,Scelidosaurus,Scutellosaurus,Lesothosaurus,Thecodontosaurus,Massospondylus,Supersaurus,Sauroposeidon,Brachytrachelopan,Hatzegopteryx,Tupandactylus,Dsungaripterus,Rhamphorhynchus,Nothosaurus,Tanystropheus,Placodus,Shonisaurus`],
+
+["Name a bone in the human body",
+`Skull|Cranium,Femur|Thigh bone,Rib|Ribs,Spine|Vertebra|Vertebrae|Backbone,Jaw|Jawbone|Mandible,Pelvis|Hip bone,Clavicle|Collarbone`,
+`Tibia|Shinbone,Fibula,Humerus,Radius,Ulna,Sternum|Breastbone,Patella|Kneecap,Scapula|Shoulder blade,Coccyx|Tailbone,Sacrum,Phalanges|Phalanx,Metacarpals|Metacarpal,Metatarsals|Metatarsal,Carpals|Carpal,Tarsals|Tarsal,Maxilla,Hyoid`,
+`Ilium,Ischium,Pubis,Calcaneus|Heel bone,Talus|Ankle bone,Scaphoid,Lunate,Atlas,Axis,Stapes|Stirrup,Incus|Anvil,Malleus|Hammer,Occipital,Parietal,Frontal,Temporal,Sphenoid,Ethmoid,Zygomatic|Cheekbone,Nasal,Lacrimal,Vomer,Palatine,Cuboid,Navicular,Cuneiform`,
+`Trapezium,Trapezoid,Capitate,Hamate,Pisiform,Triquetrum,Inferior nasal concha|Concha|Turbinate,Xiphoid process|Xiphoid,Manubrium,Sesamoid,Fabella`],
+
+["Name a herb or spice",
+`Black pepper|Pepper,Cinnamon,Basil,Oregano,Garlic,Ginger,Paprika,Parsley,Rosemary,Thyme,Mint,Chili powder|Chili`,
+`Cumin,Turmeric,Nutmeg,Clove|Cloves,Cilantro|Coriander,Dill,Sage,Bay leaf|Bay,Curry powder|Curry,Cayenne,Vanilla,Allspice,Cardamom,Saffron,Chives,Mustard seed|Mustard,Sesame,Lemongrass,Fennel,Tarragon,Marjoram`,
+`Star anise,Anise|Aniseed,Fenugreek,Sumac,Caraway,Celery seed,Juniper|Juniper berries,Mace,Garam masala,Za'atar,Herbes de Provence,Five spice|Chinese five spice,Chervil,Lavender,Borage,Szechuan pepper|Sichuan pepper,Wasabi,Horseradish,Galangal,Makrut lime|Kaffir lime|Lime leaves,Curry leaves,Nigella|Black seed|Kalonji,Poppy seed,Annatto|Achiote,Pink peppercorn,White pepper,Ras el hanout,Berbere,Baharat,Togarashi|Shichimi,Shiso|Perilla`,
+`Mahlab,Grains of paradise,Cubeb,Mastic,Long pepper,Ajwain,Amchur|Amchoor,Asafoetida|Hing,Rau ram|Vietnamese coriander,Culantro,Hyssop,File|Sassafras,Angelica,Woodruff,Lovage,Epazote,Savory`],
+
+["Name a programming language",
+`Python,JavaScript|JS,Java,C,C++|cpp,HTML,CSS,C#|C sharp`,
+`Ruby,PHP,Swift,Go|Golang,Rust,Kotlin,TypeScript|TS,SQL,R,Scratch,Lua,Perl,Bash|Shell,MATLAB,Visual Basic|VB|VB.NET,Assembly|ASM,Dart`,
+`Haskell,Scala,Fortran,COBOL,Lisp|Common Lisp,Pascal,Delphi,Objective-C,Julia,Elixir,Erlang,Clojure,F#,OCaml,Groovy,Prolog,Ada,Racket,Scheme,Smalltalk,PowerShell,BASIC,Zig,Nim,Crystal,Solidity,Elm,Raku,Tcl,Awk,Logo`,
+`APL,Forth,Malbolge,Befunge,Whitespace,Simula,ALGOL,PL/I,Modula-2,Oberon,Eiffel,Idris,Agda,Coq,Lean,Hack,Haxe,Vala,Pony,Rebol,Io,Factor,J,K,Q,Chapel,Mercury,ABAP,RPG,SNOBOL,Icon,Occam,Joy,Unison,Gleam,Odin,Mojo,Carbon,V`],
+
+["Name a sport played with a ball",
+`Soccer|Football,Basketball,Baseball,American football,Tennis,Golf,Volleyball`,
+`Rugby,Cricket,Hockey|Field hockey,Bowling,Table tennis|Ping pong,Softball,Dodgeball,Handball,Water polo,Lacrosse,Squash,Racquetball,Pool|Billiards,Snooker,Kickball,Polo,Netball,Pickleball,Beach volleyball,Bocce`,
+`Croquet,Hurling,Gaelic football,Australian rules football|Aussie rules|AFL,Futsal,Korfball,Petanque|Boules,Lawn bowls,Teqball,Padel,Wallyball,Rounders,Floorball,Bandy,Four square,Tetherball,Spikeball|Roundnet,Paddleball,Skee-ball,Goalball`,
+`Sepak takraw,Jai alai,Tchoukball,Stoolball,Fives,Pelota,Cycle ball,Calcio storico,Eton wall game,Shinty,Camogie,Pesapallo,Chinlone,Bossaball,Kin-ball,Underwater rugby,Real tennis,Rackets,Knattleikr,Cuju,Elephant polo,Bicycle polo,Canoe polo,Horseball`],
+
+["Name a pasta shape",
+`Spaghetti,Macaroni,Penne,Lasagna|Lasagne,Ravioli,Fettuccine|Fettucine,Linguine`,
+`Rigatoni,Fusilli,Farfalle|Bow tie,Tortellini,Rotini,Ziti,Orzo,Angel hair|Capellini,Gnocchi,Tagliatelle,Manicotti,Cannelloni,Shells|Conchiglie,Vermicelli,Pappardelle,Bucatini,Orecchiette,Ditalini,Elbow`,
+`Cavatappi,Gemelli,Radiatori,Campanelle,Paccheri,Strozzapreti,Trofie,Cavatelli,Agnolotti,Cappelletti,Mafaldine|Mafalda,Rotelle|Wagon wheels,Stelline,Acini di pepe,Anelli,Fregola,Pastina,Tortiglioni,Calamarata,Mezzi rigatoni,Garganelli,Fideo|Fideos,Lumache,Spaghettini,Perciatelli,Tortelloni,Sacchetti,Gigli,Casarecce`,
+`Pici,Bigoli,Malloreddus,Lorighittas,Corzetti,Su filindeu,Busiate,Lagane,Scialatielli,Strangozzi,Umbricelli,Testaroli,Pizzoccheri,Cencioni,Lombrichelli,Maltagliati,Quadrefiore,Mandilli,Foglie d'ulivo,Fazzoletti,Culurgiones,Cappellacci,Caramelle,Fagottini,Mezzelune,Sorprese,Lanterne,Ruote,Creste di gallo,Torchio,Fiori,Trenette`],
+
+["Name a cat breed",
+`Siamese,Persian,Maine Coon,Sphynx,Bengal,Ragdoll`,
+`British Shorthair,Scottish Fold,Russian Blue,Abyssinian,Siberian,Birman,Norwegian Forest Cat|Norwegian Forest,Devon Rex,Cornish Rex,American Shorthair,Himalayan,Exotic Shorthair,Burmese,Savannah,Manx,Munchkin,Tonkinese,Oriental Shorthair|Oriental,Turkish Angora|Angora,Turkish Van`,
+`Balinese,Somali,Egyptian Mau,Ocicat,Chartreux,Bombay,Havana Brown,Selkirk Rex,LaPerm,Japanese Bobtail,American Curl,Singapura,Korat,Snowshoe,Ragamuffin,Toyger,Nebelung,Pixie-bob,American Bobtail,Burmilla,Peterbald,Donskoy|Don Sphynx,Lykoi,Chausie,Cymric,Javanese,Colorpoint Shorthair`,
+`Sokoke,Khao Manee,Kurilian Bobtail,Thai,Ojos Azules,Serengeti,Highlander,Minskin,Bambino,Dwelf,Elf cat,Ukrainian Levkoy,Australian Mist,Aegean,Arabian Mau,Brazilian Shorthair,California Spangled,Cheetoh,Cyprus,German Rex,Kanaani,Mekong Bobtail,Minuet|Napoleon,Raas,Sam Sawet,Suphalak,Tennessee Rex,York Chocolate`],
+
+["Name a constellation",
+`Orion,Ursa Major|Great Bear|Big Dipper,Ursa Minor|Little Bear|Little Dipper,Cassiopeia,Scorpius|Scorpio,Leo,Gemini,Taurus,Aries,Cancer,Virgo,Libra,Sagittarius,Capricornus|Capricorn,Aquarius,Pisces`,
+`Andromeda,Pegasus,Perseus,Draco,Cygnus,Lyra,Aquila,Hercules,Canis Major,Canis Minor,Centaurus,Crux|Southern Cross,Ophiuchus,Cepheus,Bootes,Hydra,Phoenix,Lupus,Auriga`,
+`Corona Borealis,Corona Australis,Delphinus,Vulpecula,Sagitta,Lepus,Monoceros,Columba,Eridanus,Cetus,Pavo,Grus,Tucana,Carina,Vela,Puppis,Ara,Triangulum,Lynx,Coma Berenices,Canes Venatici,Serpens,Scutum,Corvus,Crater,Piscis Austrinus`,
+`Antlia,Pyxis,Caelum,Pictor,Horologium,Reticulum,Mensa,Octans,Apus,Circinus,Norma,Telescopium,Microscopium,Sculptor,Fornax,Volans,Indus,Triangulum Australe,Equuleus,Sextans,Lacerta,Leo Minor,Camelopardalis,Musca,Chamaeleon,Hydrus,Dorado`],
+
+["Name a type of tree",
+`Oak,Pine,Maple,Palm,Apple,Birch,Willow|Weeping willow,Cherry,Redwood,Fir`,
+`Spruce,Cedar,Elm,Ash,Beech,Cypress,Sequoia,Aspen,Poplar,Magnolia,Dogwood,Walnut,Chestnut,Hickory,Sycamore,Eucalyptus,Baobab,Banyan,Juniper,Hemlock,Holly,Olive,Orange,Lemon,Mahogany,Teak,Cottonwood,Larch,Yew,Linden|Lime,Alder,Acacia`,
+`Hawthorn,Rowan|Mountain ash,Hazel,Hornbeam,Sweetgum,Tulip tree|Tulip poplar,Catalpa,Locust|Black locust|Honey locust,Mulberry,Persimmon,Pecan,Butternut,Buckeye|Horse chestnut,Sassafras,Tamarack,Ginkgo|Gingko,Kapok,Ebony,Rosewood,Balsa,Sandalwood,Jacaranda,Mimosa,Mangrove,Joshua tree,Dragon tree|Dragon's blood tree,Monkey puzzle,Cork oak,Bristlecone pine,Douglas fir,Paperbark,Ironwood,Rubber tree,Tamarind,Neem,Bodhi|Peepal|Sacred fig,Fig,Plane|London plane,Box elder,Redbud,Crabapple,Pawpaw,Osage orange`,
+`Dawn redwood,Wollemi pine,Tupelo|Black gum,Sourwood,Silverbell,Yellowwood,Kentucky coffeetree,Hophornbeam,Madrone|Madrona|Arbutus,Lignum vitae,Lacebark,Umbrella pine,Cryptomeria|Sugi,Kauri,Totara,Rimu,Pohutukawa,Jarrah,Karri,Boab,Marula,Mopane,Wingnut,Zelkova,Katsura,Stewartia,Franklinia,Tree of heaven|Ailanthus,Paulownia,Sweetbay,Pond cypress,Bald cypress,Atlas cedar,Deodar,Cedar of Lebanon,Araucaria,Podocarpus,Alerce,Ceiba,Guanacaste,Lancewood,Snakewood,Wenge,Zebrawood,Purpleheart,Bubinga`],
+
+["Name a currency (past or present)",
+`Dollar|US dollar,Euro,Pound|Pound sterling|British pound,Yen,Peso,Rupee`,
+`Yuan|Renminbi|RMB,Ruble|Rouble,Franc|Swiss franc,Won,Real,Rand,Krona|Krone,Lira,Dinar,Dirham,Shekel,Baht,Rupiah,Ringgit,Riyal|Rial,Zloty,Forint,Koruna,Naira,Shilling`,
+`Dong,Kip,Riel,Kyat,Taka,Afghani,Tenge,Som,Manat,Lari,Hryvnia,Leu,Lev,Kuna,Mark|Deutsche Mark,Guilder,Drachma,Peseta,Escudo,Quetzal,Cordoba,Colon,Bolivar,Sol,Boliviano,Guarani,Cedi,Kwacha,Birr`,
+`Nakfa,Dalasi,Leone,Ariary,Loti,Lilangeni,Ouguiya,Ngultrum,Rufiyaa,Pa'anga,Tala,Vatu,Kina,Somoni,Gourde,Balboa,Lempira,Dram,Denar,Kwanza,Metical,Tugrik|Togrog,Pula,Sestertius,Denarius,Ducat,Florin,Doubloon,Thaler,Groat,Farthing`],
+
+["Name an insect",
+`Ant,Bee|Honeybee,Butterfly,Fly|Housefly,Mosquito,Beetle,Ladybug|Ladybird,Grasshopper,Cockroach|Roach,Wasp,Dragonfly,Moth`,
+`Cricket,Firefly|Lightning bug,Termite,Flea,Louse|Lice,Bumblebee,Hornet,Praying mantis|Mantis,Caterpillar,Stick insect|Walking stick,Cicada,Gnat,Aphid,Weevil,Earwig,Silverfish,Locust,Yellowjacket,Monarch butterfly|Monarch,Horsefly,Fruit fly,Bed bug,Stink bug,Water strider,Dung beetle|Scarab`,
+`Katydid,Lacewing,Damselfly,Mayfly,Caddisfly,Stonefly,Leafhopper,Treehopper,Planthopper,Thrips,Mealybug,Scale insect,Whitefly,Sawfly,Ichneumon wasp,Cicada killer,Tarantula hawk,Velvet ant,Hercules beetle,Goliath beetle,Stag beetle,Rhinoceros beetle,Click beetle,Bombardier beetle,Tiger beetle,Firebrat,Crane fly,Botfly,Tsetse fly,Hoverfly,Midge,Mole cricket,Leaf insect,Antlion,Dobsonfly|Hellgrammite,Snakefly,Assassin bug,Water boatman,Backswimmer,Giant water bug,Kissing bug,Boxelder bug,Mud dauber,Carpenter bee,Leafcutter ant,Army ant,Bullet ant,Fire ant`,
+`Webspinner,Angel insect|Zorapteran,Rock crawler|Grylloblattid,Heel walker|Gladiator,Scorpionfly,Fishfly,Alderfly,Owlfly,Mantidfly,Twisted-wing parasite|Strepsiptera,Booklouse,Barklouse,Bristletail,Pygmy mole cricket,Weta,Jerusalem cricket|Potato bug,Wheel bug,Thornbug,Lanternfly,Spittlebug|Froghopper,Robber fly,Bee fly,Snipe fly,Fairyfly,Fig wasp,Emerald cockroach wasp,Orchid mantis,Devil's flower mantis,Atlas moth,Luna moth,Hummingbird hawk-moth,Death's-head hawkmoth,Bagworm,Glowworm,Cuckoo wasp`],
+
+["Name a unit of measurement",
+`Meter|Metre,Inch,Foot|Feet,Mile,Kilogram,Pound,Gram,Second,Minute,Hour,Liter|Litre,Gallon,Centimeter|Centimetre,Kilometer|Kilometre,Yard,Ounce,Degree,Ton|Tonne`,
+`Millimeter|Millimetre,Milliliter|Millilitre,Pint,Quart,Cup,Tablespoon,Teaspoon,Acre,Watt,Volt,Ampere|Amp,Celsius,Fahrenheit,Kelvin,Calorie,Joule,Newton,Byte,Bit,Megabyte,Gigabyte,Hertz,Decibel,Knot,Horsepower,Light year,Hectare,Fluid ounce,Week,Day,Year,Decade,Century,Millennium,Stone`,
+`Mole,Candela,Pascal,Ohm,Coulomb,Farad,Henry,Tesla,Weber,Siemens,Lumen,Lux,Becquerel,Gray,Sievert,Katal,Radian,Steradian,Parsec,Astronomical unit|AU,Angstrom,Micron|Micrometer,Nanometer,Furlong,Fathom,Nautical mile,League,Rod,Chain,Hand,Carat|Karat,Grain,Dram,Bushel,Peck,Barrel,Hogshead,Gill,Bar,Atmosphere,Torr,BTU,Erg,Dyne,Electronvolt,Kilowatt hour,Therm,Rankine,Mach,Fortnight`,
+`Smoot,Barn,Shed,Jiffy,Mickey,Cubit,Span,Ell,Perch,Pole,Rood,Minim,Scruple,Pennyweight,Slug,Poundal,Stokes,Poise,Gauss,Maxwell,Oersted,Gilbert,Debye,Rem,Rad,Roentgen,Curie,Rutherford,Jansky,Sverdrup,Dobson,Shake,Planck length,Firkin,Kilderkin,Butt,Tun,Noggin,Jigger,Dash,Pinch,Smidgen,Verst,Shaku,Tsubo,Pood,Catty|Jin,Tael,Picul,Mil|Thou,Twip,Pica,Point,Em,Bel,Neper,Kip`],
+];
+
+const TIERS = [
+  { name: "Obvious",  pts: 10,  color: "var(--t0)" },
+  { name: "Solid",    pts: 25,  color: "var(--t1)" },
+  { name: "Sharp",    pts: 50,  color: "var(--t2)" },
+  { name: "Deep cut", pts: 100, color: "var(--t3)" },
+];
+const PICKS = 5, MAX_STRIKES = 3;
+
+function norm(s) {
+  let t = s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .replace(/&/g, " and ").replace(/\+/g, "plus").replace(/#/g, "sharp")
+    .replace(/['’]/g, "").trim();
+  t = t.replace(/^(the|a|an)\s+/, "");
+  return t.replace(/[^a-z0-9]/g, "");
+}
+function singular(k) { return k.length > 3 && k.endsWith("s") ? k.slice(0, -1) : k; }
+
+function buildIndex(p) {
+  const answers = [], map = new Map();
+  for (let tier = 0; tier < 4; tier++) {
+    const raw = p[tier + 1].trim();
+    if (!raw) continue;
+    for (const entry of raw.split(",")) {
+      const names = entry.split("|").map(x => x.trim()).filter(Boolean);
+      if (!names.length) continue;
+      const key0 = norm(names[0]);
+      if (map.has(key0)) continue; // duplicate across tiers: first wins
+      const ans = { id: answers.length, name: names[0], tier };
+      answers.push(ans);
+      for (const n of names) {
+        const k = norm(n);
+        if (!k) continue;
+        if (!map.has(k)) map.set(k, ans);
+        const s = singular(k);
+        if (!map.has(s)) map.set(s, ans);
+      }
+    }
+  }
+  return { q: p[0], answers, map };
+}
+
+function lev(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    let rowMin = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (cur[j] < rowMin) rowMin = cur[j];
+    }
+    if (rowMin > max) return max + 1;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+function lookup(round, guess) {
+  const k = norm(guess);
+  if (!k) return null;
+  const exact = round.map.get(k) || round.map.get(singular(k));
+  if (exact) return { ans: exact, fuzzy: false };
+  if (k.length < 5) return null;
+  const max = k.length >= 9 ? 2 : 1;
+  let best = null, bestD = max + 1;
+  for (const [key, ans] of round.map) {
+    if (key.length < 4) continue;
+    const d = lev(k, key, max);
+    if (d < bestD) { bestD = d; best = ans; }
+  }
+  return best ? { ans: best, fuzzy: true } : null;
+}
+
+// ---- storage (best-effort) ----
+function load(key, fallback) { try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch { return fallback; } }
+function save(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch {} }
+
+// ---- state ----
+const $ = id => document.getElementById(id);
+let total = load("deepcut-total", 0), best = load("deepcut-best", 0), rounds = load("deepcut-rounds", 0);
+let round, picks, strikes, mult, lastTier, roundScore, over, recent = [];
+
+function pickPrompt() {
+  let i;
+  do { i = Math.floor(Math.random() * PROMPTS.length); } while (recent.includes(i) && recent.length < PROMPTS.length);
+  recent.push(i);
+  if (recent.length > Math.min(10, PROMPTS.length - 1)) recent.shift();
+  return i;
+}
+
+function newRound() {
+  round = buildIndex(PROMPTS[pickPrompt()]);
+  picks = []; strikes = 0; mult = 1; lastTier = -1; roundScore = 0; over = false;
+  $("prompt").textContent = round.q;
+  $("meta").textContent = `${round.answers.length} accepted answers · pick ${PICKS}`;
+  $("msg").textContent = "";
+  $("end").classList.remove("show");
+  $("guess").value = ""; $("guess").disabled = false; $("guess").focus();
+  render();
+}
+
+function render() {
+  $("score").textContent = total;
+  $("best").textContent = best;
+  $("rounds").textContent = rounds;
+  $("mult").textContent = "×" + mult.toFixed(1).replace(/\.0$/, "");
+  $("strikes").innerHTML = Array.from({ length: MAX_STRIKES }, (_, i) => `<div class="strike${i < strikes ? " on" : ""}"></div>`).join("");
+  $("slots").innerHTML = slotHTML(true);
+}
+
+function slotHTML(animateLast) {
+  return Array.from({ length: PICKS }, (_, i) => {
+    const p = picks[i];
+    if (!p) return `<div class="slot"><div class="pts">${i + 1}</div></div>`;
+    const t = TIERS[p.ans.tier];
+    const cls = animateLast && i === picks.length - 1 ? "slot filled" : "slot";
+    return `<div class="${cls}" style="border-color:${t.color}">
+      <div class="name">${esc(p.ans.name)}</div>
+      <div class="tier" style="color:${t.color}">${t.name}</div>
+      <div class="pts">+${p.pts}</div></div>`;
+  }).join("");
+}
+
+function esc(s) { return s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+function flash(text, color) { const m = $("msg"); m.textContent = text; m.style.color = color || "var(--muted)"; }
+function shake() { const g = $("guess"); g.classList.remove("shake"); void g.offsetWidth; g.classList.add("shake"); }
+$("guess").addEventListener("animationend", () => $("guess").classList.remove("shake"));
+
+function submit() {
+  if (over) return;
+  const g = $("guess").value.trim();
+  if (!g) return;
+  $("guess").value = "";
+  const hit = lookup(round, g);
+  if (!hit) {
+    strikes++; shake();
+    flash(`“${g}” isn't on the list. Strike ${strikes} of ${MAX_STRIKES}.`, "var(--bad)");
+    render();
+    if (strikes >= MAX_STRIKES) endRound();
+    return;
+  }
+  if (picks.some(p => p.ans.id === hit.ans.id)) {
+    shake(); flash(`Already used ${hit.ans.name}.`);
+    return;
+  }
+  const tier = hit.ans.tier;
+  if (lastTier >= 0) mult = tier >= lastTier ? mult + 0.5 : 1;
+  lastTier = tier;
+  const pts = Math.round(TIERS[tier].pts * mult);
+  picks.push({ ans: hit.ans, pts });
+  roundScore += pts;
+  const note = hit.fuzzy ? ` (read as ${hit.ans.name})` : "";
+  flash(`${TIERS[tier].name}! +${pts}${note}`, TIERS[tier].color);
+  render();
+  if (picks.length >= PICKS) endRound();
+}
+
+function endRound() {
+  over = true;
+  $("guess").disabled = true;
+  total += roundScore; rounds++;
+  const isBest = roundScore > best && roundScore > 0;
+  if (isBest) best = roundScore;
+  save("deepcut-total", total); save("deepcut-best", best); save("deepcut-rounds", rounds);
+  render();
+  $("endTitle").textContent = picks.length >= PICKS ? "Round complete" : "Out of strikes";
+  $("endScore").textContent = roundScore;
+  $("newBest").textContent = isBest ? "New best round!" : "";
+  $("endSlots").innerHTML = slotHTML(false);
+  const used = new Set(picks.map(p => p.ans.id));
+  let pool = round.answers.filter(a => !used.has(a.id) && a.tier === 3);
+  if (pool.length < 8) pool = pool.concat(round.answers.filter(a => !used.has(a.id) && a.tier === 2));
+  pool = pool.sort(() => Math.random() - 0.5).slice(0, 10);
+  $("missedChips").innerHTML = pool.map(a => `<span class="chip" style="border-color:${TIERS[a.tier].color}">${esc(a.name)}</span>`).join("");
+  $("end").classList.add("show");
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    if (over) newRound(); else submit();
+  } else if (e.key === "Escape") {
+    e.preventDefault();
+    if (!over) { flash("Gave up."); endRound(); }
+  } else if (!over && document.activeElement !== $("guess") && e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
+    $("guess").focus();
+  }
+});
+
+newRound();
+</script>
 </body>
 </html>
