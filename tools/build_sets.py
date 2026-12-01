@@ -112,6 +112,20 @@ SETS = {
     "Name a currency (past or present)": inst("Q8142", 2),
     "Name a constellation": inst("Q8928", sub=False),
     "Name a cartoon character": inst("Q15711870", 3),
+    # broad krillion-style prompts (also stored in sets/ directly)
+    "Name a river": inst("Q4022", 4), "Name a mountain": inst("Q8502", 4), "Name an island": inst("Q23442", 5), "Name a lake": inst("Q23397", 5),
+    "Name a volcano": inst("Q8072", 2), "Name a desert": inst("Q8514", 2), "Name a waterfall": inst("Q34038", 2),
+    "Name a city in the United States": inst("Q1093829", 6, sub=False), "Name a university or college": inst("Q3918", 8),
+    "Name an airline": inst("Q46970", 4), "Name a newspaper": inst("Q11032", 6), "Name a magazine": inst("Q41298", 6),
+    "Name a disease or illness": inst("Q12136", 8), "Name a star (not the Sun)": inst("Q523", 6), "Name a galaxy": inst("Q318", 3),
+    "Name a spacecraft or space mission": inst("Q40218", 4), "Name a religion": inst("Q9174", 4),
+    "Name a philosopher": job(["Q4964182"], 12), "Name a poet": job(["Q49757"], 12), "Name a writer or author": job(["Q36180"], 25),
+    "Name a politician": job(["Q82955"], 45), "Name a king, queen or emperor": job(["Q116"], 12),
+    "Name a famous battle": inst("Q178561", 6), "Name a war": inst("Q198", 6), "Name an album": inst("Q482994", 6, sub=False),
+    "Name a famous painting": inst("Q3305213", 6, sub=False), "Name a horse breed": inst("Q1160573", sub=False),
+    "Name a girl's name": inst("Q11879590", 3, sub=False), "Name a boy's name": inst("Q12308941", 3, sub=False),
+    "Name a mushroom": taxon("Q764"), "Name a font or typeface": inst("Q17451", 2),
+    "Name a soccer club": inst("Q476028", 12, sub=False), "Name a stadium": inst("Q483110", 6),
 }
 # merged prompts reuse the sets of their parts
 MERGED = {
