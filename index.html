@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#0d0618">
 <title>Constellation</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3ClinearGradient id='lgBg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238a4dff'/%3E%3Cstop offset='.55' stop-color='%23e05cff'/%3E%3Cstop offset='1' stop-color='%23ff9a5c'/%3E%3C/linearGradient%3E%3CradialGradient id='lgStar'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.5' stop-color='%23ffe9a8'/%3E%3Cstop offset='1' stop-color='%23ffd36e'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='16' fill='url(%23lgBg)'/%3E%3Cg stroke='%23fff' stroke-opacity='.75' stroke-width='1.6' stroke-linecap='round' fill='none'%3E%3Cpath d='M12 46 L22 36 L30 40 L40 22 L52 16'/%3E%3Cpath d='M40 22 L48 34'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='12' cy='46' r='2.4'/%3E%3Ccircle cx='22' cy='36' r='2'/%3E%3Ccircle cx='30' cy='40' r='2.2'/%3E%3Ccircle cx='52' cy='16' r='2.4'/%3E%3Ccircle cx='48' cy='34' r='1.8'/%3E%3C/g%3E%3Cpath d='M40 12 L42.6 19.4 L50 22 L42.6 24.6 L40 32 L37.4 24.6 L30 22 L37.4 19.4 Z' fill='url(%23lgStar)'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
@@ -354,6 +355,39 @@
   @keyframes blink { 50% { opacity: 0; } }
   #prompt.fx-zoom .l { animation: zoomIn .8s cubic-bezier(.2, .9, .3, 1.2) both; animation-delay: calc(var(--i) * 18ms + 100ms); }
   @keyframes zoomIn { from { opacity: 0; transform: translateZ(400px) scale(4); filter: blur(12px); } }
+
+  /* ---------- logo + colourful front page ---------- */
+  .lgo { width: 26px; height: 26px; margin-right: 10px; flex: none; filter: drop-shadow(0 0 8px rgba(224, 92, 255, .6)); }
+  .lgo-star { transform-box: fill-box; transform-origin: center; animation: twinkle 3s ease-in-out infinite; }
+  @keyframes twinkle { 50% { transform: scale(1.25) rotate(20deg); } }
+  .logo { align-items: center; }
+  .title .biglogo { display: block; margin: 0 auto 10px; width: clamp(70px, 16vw, 110px); animation: floaty 5s ease-in-out infinite; }
+  .title .biglogo .lgo { width: 100%; height: auto; margin: 0; filter: drop-shadow(0 0 24px rgba(224, 92, 255, .7)); }
+  @keyframes floaty { 50% { transform: translateY(-8px) rotate(-4deg); } }
+  .rainbow { background: linear-gradient(90deg, #ffd36e, #ff9a5c, #ff5fd2, #a66bff, #5ad1e6, #7ee08a, #ffd36e); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 6s linear infinite; filter: drop-shadow(0 0 18px rgba(224, 92, 255, .35)); }
+  .rainbow .l { color: transparent !important; }
+  @keyframes shimmer { to { background-position: 300% 0; } }
+  #menu { overflow-x: hidden; }
+  #menu .sky { position: absolute; inset: 0; pointer-events: none; overflow: hidden; margin: 0; }
+  .planet { position: absolute; border-radius: 50%; opacity: .85; animation: drift var(--t, 18s) ease-in-out infinite alternate; }
+  .planet.p1 { width: 90px; height: 90px; left: 6%; top: 14%; background: radial-gradient(circle at 30% 30%, #ffe9a8, #ff9a5c 55%, #8a2d5a); box-shadow: 0 0 40px rgba(255, 154, 92, .5); --t: 16s; }
+  .planet.p2 { width: 54px; height: 54px; right: 9%; top: 22%; background: radial-gradient(circle at 30% 30%, #c9f7ff, #5ad1e6 55%, #1d4f7a); box-shadow: 0 0 30px rgba(90, 209, 230, .5); --t: 13s; }
+  .planet.p3 { width: 130px; height: 130px; right: -30px; bottom: 12%; background: radial-gradient(circle at 30% 30%, #ffd1f5, #ff5fd2 50%, #5a1a6e); box-shadow: 0 0 60px rgba(255, 95, 210, .45); --t: 22s; }
+  .planet.p3::after { content: ""; position: absolute; left: -30%; right: -30%; top: 44%; height: 14%; border-radius: 50%; border: 3px solid rgba(255, 211, 110, .7); transform: rotate(-18deg); }
+  .planet.p4 { width: 34px; height: 34px; left: 14%; bottom: 18%; background: radial-gradient(circle at 30% 30%, #e1ffd6, #7ee08a 55%, #1f6b3a); box-shadow: 0 0 22px rgba(126, 224, 138, .5); --t: 11s; }
+  .planet.p5 { width: 22px; height: 22px; left: 46%; top: 6%; background: radial-gradient(circle at 30% 30%, #fff, #a66bff 60%, #3b1a7a); box-shadow: 0 0 18px rgba(166, 107, 255, .6); --t: 9s; }
+  @keyframes drift { to { transform: translate(18px, -22px) rotate(25deg); } }
+  .shoot { position: absolute; width: 140px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgba(255,255,255,0), #fff); opacity: 0; transform: rotate(-24deg); animation: shoot var(--t, 7s) ease-in infinite; animation-delay: var(--d, 0s); }
+  .shoot::after { content: ""; position: absolute; right: -2px; top: -2px; width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 3px var(--c, #ffd36e); }
+  .shoot.s1 { top: 8%; left: 60%; --d: .5s; --c: #ffd36e; } .shoot.s2 { top: 30%; left: 10%; --d: 3s; --t: 9s; --c: #5ad1e6; }
+  .shoot.s3 { top: 55%; left: 70%; --d: 5.5s; --t: 8s; --c: #ff5fd2; } .shoot.s4 { top: 70%; left: 30%; --d: 7s; --t: 10s; --c: #7ee08a; }
+  @keyframes shoot { 0% { opacity: 0; transform: rotate(-24deg) translateX(-160px); } 6% { opacity: 1; } 18% { opacity: 0; transform: rotate(-24deg) translateX(260px); } 100% { opacity: 0; transform: rotate(-24deg) translateX(260px); } }
+  #menu > :not(.sky) { position: relative; z-index: 1; }
+  .mode { border-color: color-mix(in srgb, var(--mc) 45%, transparent); background: linear-gradient(135deg, color-mix(in srgb, var(--mc) 22%, transparent), rgba(26, 14, 44, .6) 70%); box-shadow: 0 0 0 1px color-mix(in srgb, var(--mc) 20%, transparent), 0 8px 30px -10px var(--mc); }
+  .mode:hover { border-color: var(--mc); box-shadow: 0 0 0 1px var(--mc), 0 10px 40px -6px var(--mc); transform: translateY(-2px) scale(1.01); }
+  .mode .ico { background: color-mix(in srgb, var(--mc) 30%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mc) 60%, transparent); }
+  .mode .mt { color: var(--mc); }
+  .mode .md { color: color-mix(in srgb, var(--mc) 35%, #d8cdee); }
   #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(120px); z-index: 5; background: var(--panel); border: 1px solid var(--line); padding: 12px 18px; border-radius: 12px; transition: transform .35s cubic-bezier(.2, 1.4, .4, 1); backdrop-filter: blur(8px); max-width: calc(100% - 32px); text-align: center; }
   #toast.show { transform: translateX(-50%) translateY(0); }
 
@@ -396,7 +430,7 @@
 <div id="app">
   <header>
     <button class="logo" id="logo" aria-label="Constellation, back to menu">
-      <span class="c">✦</span><span style="--i:0">C</span><span style="--i:1">O</span><span style="--i:2">N</span><span style="--i:3">S</span><span style="--i:4">T</span><span style="--i:5">E</span><span style="--i:6">L</span><span style="--i:7">L</span><span style="--i:8">A</span><span style="--i:9">T</span><span style="--i:10">I</span><span style="--i:11">O</span><span style="--i:12">N</span>
+      <svg class="lgo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a4dff"/><stop offset=".55" stop-color="#e05cff"/><stop offset="1" stop-color="#ff9a5c"/></linearGradient><radialGradient id="lgStar"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#ffe9a8"/><stop offset="1" stop-color="#ffd36e"/></radialGradient></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="url(#lgBg)"/><g stroke="#fff" stroke-opacity=".75" stroke-width="1.6" stroke-linecap="round" fill="none"><path d="M12 46 L22 36 L30 40 L40 22 L52 16"/><path d="M40 22 L48 34"/></g><g fill="#fff"><circle cx="12" cy="46" r="2.4"/><circle cx="22" cy="36" r="2"/><circle cx="30" cy="40" r="2.2"/><circle cx="52" cy="16" r="2.4"/><circle cx="48" cy="34" r="1.8"/></g><path class="lgo-star" d="M40 12 L42.6 19.4 L50 22 L42.6 24.6 L40 32 L37.4 24.6 L30 22 L37.4 19.4 Z" fill="url(#lgStar)"/></svg><span style="--i:0">C</span><span style="--i:1">O</span><span style="--i:2">N</span><span style="--i:3">S</span><span style="--i:4">T</span><span style="--i:5">E</span><span style="--i:6">L</span><span style="--i:7">L</span><span style="--i:8">A</span><span style="--i:9">T</span><span style="--i:10">I</span><span style="--i:11">O</span><span style="--i:12">N</span>
     </button>
     <div class="hinfo" id="hinfo"></div>
     <div class="stats">
@@ -408,12 +442,16 @@
   <main>
     <!-- MENU -->
     <section id="menu" class="view hidden">
+      <div class="sky" aria-hidden="true">
+        <i class="planet p1"></i><i class="planet p2"></i><i class="planet p3"></i><i class="planet p4"></i><i class="planet p5"></i>
+        <i class="shoot s1"></i><i class="shoot s2"></i><i class="shoot s3"></i><i class="shoot s4"></i>
+      </div>
       <h1 class="title" id="menuTitle"></h1>
       <p class="tagline">Name something everyone knows and score nothing. Name something only a few players think of and score big. Rarity comes from what real players answer. 10 rounds, 30 seconds each, one answer per round.</p>
-      <button class="btn mode" id="mDaily"><span class="ico">📅</span><span class="mt">Daily</span><span class="md" id="mDailyDesc">Same 10 prompts for everyone today</span><span class="badge" id="mDailyBadge"></span></button>
-      <button class="btn mode" id="mQuick"><span class="ico">⚡</span><span class="mt">Quick game</span><span class="md">10 random prompts, play as often as you like</span><span class="badge" id="mQuickBadge"></span></button>
-      <button class="btn mode" id="mMulti"><span class="ico">👥</span><span class="mt">Multiplayer</span><span class="md">Make a room, share the code, play live with friends</span><span class="badge"></span></button>
-      <button class="btn mode" id="mBoard"><span class="ico">🏆</span><span class="mt">Leaderboards</span><span class="md">Today's daily, best games, total points, supernovas</span><span class="badge"></span></button>
+      <button class="btn mode" id="mDaily" style="--mc:#ffd36e"><span class="ico">📅</span><span class="mt">Daily</span><span class="md" id="mDailyDesc">Same 10 prompts for everyone today</span><span class="badge" id="mDailyBadge"></span></button>
+      <button class="btn mode" id="mQuick" style="--mc:#5ad1e6"><span class="ico">⚡</span><span class="mt">Quick game</span><span class="md">10 random prompts, play as often as you like</span><span class="badge" id="mQuickBadge"></span></button>
+      <button class="btn mode" id="mMulti" style="--mc:#ff5fd2"><span class="ico">👥</span><span class="mt">Multiplayer</span><span class="md">Make a room, share the code, play live with friends</span><span class="badge"></span></button>
+      <button class="btn mode" id="mBoard" style="--mc:#7ee08a"><span class="ico">🏆</span><span class="mt">Leaderboards</span><span class="md">Today's daily, best games, total points, supernovas</span><span class="badge"></span></button>
       <div class="acct" id="acctLine"></div>
       <div class="small keys desk"><kbd>1</kbd> Daily · <kbd>2</kbd> Quick · <kbd>3</kbd> Multiplayer · <kbd>4</kbd> Leaderboards</div>
     </section>
@@ -774,7 +812,331 @@ const PROMPTS = [
 `McDonald's|McDonalds,Burger King,KFC|Kentucky Fried Chicken,Subway,Taco Bell,Wendy's|Wendys,Pizza Hut,Domino's|Dominos,Starbucks,Chick-fil-A`,
 `Dunkin'|Dunkin|Dunkin Donuts,Popeyes,Arby's|Arbys,Sonic,Five Guys,Chipotle,Panda Express,Jack in the Box,Papa John's|Papa Johns,Little Caesars,Dairy Queen,In-N-Out|In-N-Out Burger,Shake Shack,Whataburger,Carl's Jr.|Carls Jr,Hardee's|Hardees,White Castle,Culver's|Culvers,Wingstop,Panera|Panera Bread,Jimmy John's|Jimmy Johns,Del Taco,Quiznos,Long John Silver's,Krispy Kreme,Tim Hortons`,
 `Raising Cane's|Raising Canes,Zaxby's|Zaxbys,Bojangles,Church's Chicken|Churchs,El Pollo Loco,Checkers,Rally's,Krystal,Steak 'n Shake,Freddy's,Smashburger,Jersey Mike's,Firehouse Subs,Potbelly,Qdoba,Moe's|Moes,Taco John's,Taco Cabana,Noodles & Company,Pret A Manger|Pret,Greggs,Nando's|Nandos,Wimpy,Hesburger,Jollibee,MOS Burger,Lotteria,Max,Red Rooster,Hungry Jack's,Harvey's,A&W,Mary Brown's,Pollo Tropical,Captain D's,Wienerschnitzel,Portillo's,Cook Out,Biscuitville`,
-`Burgerville,Skyline Chili,Gold Star Chili,Tudor's Biscuit World,Runza,Lion's Choice,Dick's Drive-In,Bob's Big Boy,Pal's Sudden Service,Rax,Burger Chef,Sandy's,Chicken Delight,Henry's Hamburgers,Gino's Hamburgers,Arthur Treacher's,Roy Rogers,Nathan's Famous,Carvel,Tastee-Freez,Lee's Famous Recipe,Golden Chick,Bush's Chicken,Chicken Express,Telepizza,Quick,Kotipizza,Pollo Campero,Chowking,Mang Inasal,Yoshinoya,Sukiya,Matsuya,CoCo Ichibanya,Freshness Burger,Dicos,Kungfu,Chester's,Galito's,Steers,Debonairs,Chicken Licken,Spur`]
+`Burgerville,Skyline Chili,Gold Star Chili,Tudor's Biscuit World,Runza,Lion's Choice,Dick's Drive-In,Bob's Big Boy,Pal's Sudden Service,Rax,Burger Chef,Sandy's,Chicken Delight,Henry's Hamburgers,Gino's Hamburgers,Arthur Treacher's,Roy Rogers,Nathan's Famous,Carvel,Tastee-Freez,Lee's Famous Recipe,Golden Chick,Bush's Chicken,Chicken Express,Telepizza,Quick,Kotipizza,Pollo Campero,Chowking,Mang Inasal,Yoshinoya,Sukiya,Matsuya,CoCo Ichibanya,Freshness Burger,Dicos,Kungfu,Chester's,Galito's,Steers,Debonairs,Chicken Licken,Spur`],
+
+["Name a pizza topping",
+`Pepperoni,Cheese|Mozzarella,Mushroom|Mushrooms,Sausage,Onion|Onions,Pepper|Peppers|Green pepper|Bell pepper,Olive|Olives|Black olives,Ham,Bacon,Pineapple,Tomato|Tomatoes`,
+`Chicken,Spinach,Jalapeño|Jalapeno|Jalapenos,Anchovy|Anchovies,Beef|Ground beef,Basil,Garlic,Salami,Meatball|Meatballs,BBQ chicken,Feta,Parmesan,Ricotta,Red onion,Sun-dried tomato,Artichoke,Broccoli,Corn|Sweetcorn,Prosciutto,Buffalo chicken`,
+`Arugula|Rocket,Goat cheese,Gorgonzola,Capers,Shrimp|Prawns,Tuna,Egg,Eggplant|Aubergine,Zucchini|Courgette,Banana peppers,Pesto,Hot honey,Chorizo,Pancetta,Capicola,Truffle,Fig,Pear,Potato,Kale,Roasted red pepper,Hot sauce,Ranch,Clams,Calamari`,
+`Nduja,Soppressata,Speck,Mortadella,Burrata,Taleggio,Fontina,Provolone,Smoked salmon,Caviar,Kimchi,Sauerkraut,Paneer,Tikka chicken,Duck,Lamb,Halloumi,Brussels sprouts,Butternut squash,Cauliflower,Walnuts,Pine nuts,Mussels,Crab,Lobster,Peaches,Apple,Mango,Taco meat,Mac and cheese,Pickles`],
+
+["Name an ice cream flavor",
+`Vanilla,Chocolate,Strawberry,Mint chocolate chip|Mint chip|Mint,Cookies and cream|Cookies n cream,Cookie dough|Chocolate chip cookie dough,Rocky road`,
+`Butter pecan,Neapolitan,Chocolate chip,Coffee,Pistachio,Salted caramel|Caramel,Rum raisin,Cherry Garcia|Cherry,Moose tracks,Birthday cake|Cake batter,Peanut butter,Banana,Coconut,Lemon,Mango,Raspberry,Blueberry,Fudge|Chocolate fudge,Toffee,Peach`,
+`Matcha|Green tea,Black cherry,Butterscotch,Tutti frutti,Spumoni,Stracciatella,Dulce de leche,Black raspberry,Maple walnut,Praline,Cinnamon,Pumpkin,Honey,Lavender,Hazelnut,Almond,Rainbow sherbet|Sherbet,Bubblegum,Cotton candy,Superman,Red velvet,Cheesecake,Key lime,Phish Food,Half Baked,Chunky Monkey`,
+`Ube,Black sesame,Taro,Durian,Lychee,Red bean,Kulfi,Saffron,Rose,Olive oil,Ginger,Chili chocolate,Earl Grey,Horchata,Avocado,Sweet corn,Goat cheese,Bacon,Grape-Nuts,Licorice,Malaga,Fior di latte,Gianduja,Zabaione,Amarena`],
+
+["Name a breakfast food",
+`Eggs,Bacon,Pancakes,Waffles,Cereal,Toast,Oatmeal|Porridge,Sausage,Bagel,Yogurt|Yoghurt,French toast`,
+`Hash browns,Omelette|Omelet,Croissant,Muffin,Granola,Fruit,Smoothie,Avocado toast,Breakfast burrito,Scrambled eggs,Fried eggs,Biscuits and gravy,Donut|Doughnut,Cinnamon roll,English muffin,Grits,Crepes,Eggs Benedict,Coffee,Orange juice,Bagel and cream cheese`,
+`Frittata,Quiche,Huevos rancheros,Shakshuka,Chilaquiles,Breakfast sandwich,Hash,Corned beef hash,Muesli,Overnight oats,Acai bowl,Chia pudding,Kippers,Black pudding,Baked beans,Full English,Scone,Danish,Pain au chocolat,Beignet,Johnnycake,Scrapple,Congee,Dim sum,Miso soup`,
+`Natto,Tamagoyaki,Idli,Dosa,Poha,Upma,Paratha,Ful medames,Menemen,Pão de queijo,Gallo pinto,Arepa,Kaya toast,Nasi lemak,Bubble and squeak,Laverbread,Kedgeree,Devilled kidneys,Porridge oats,Bircher muesli,Smørrebrød,Rösti,Khachapuri,Syrniki,Kasha`],
+
+["Name a dessert",
+`Cake,Ice cream,Pie,Cookies|Cookie,Brownies|Brownie,Cheesecake,Cupcake|Cupcakes,Pudding,Donut|Doughnut,Apple pie`,
+`Tiramisu,Crème brûlée|Creme brulee,Mousse|Chocolate mousse,Sundae,Banana split,Milkshake,Jell-O|Jelly,Cobbler,Crumble,Tart,Macarons|Macaron,Éclair|Eclair,Cannoli,Churros,Fudge,Pavlova,Trifle,Flan,Lava cake,Carrot cake,Key lime pie,Pecan pie,Pumpkin pie,Red velvet cake,Gelato,Sorbet,Frozen yogurt`,
+`Baklava,Panna cotta,Profiteroles,Soufflé|Souffle,Strudel,Black Forest cake,Tres leches,Bread pudding,Rice pudding,Sticky toffee pudding,Lemon meringue pie,Angel food cake,Pound cake,Bundt cake,Whoopie pie,S'mores,Rocky road,Fruit salad,Parfait,Affogato,Mochi,Gulab jamun,Crepe,Beignet,Clafoutis,Madeleines,Biscotti,Shortcake|Strawberry shortcake,Eton mess,Banoffee pie`,
+`Kulfi,Halva,Turkish delight,Knafeh|Kunafa,Basbousa,Mille-feuille,Paris-Brest,Opera cake,Sachertorte,Kaiserschmarrn,Pastel de nata,Brigadeiro,Alfajores,Lamingtons,Spotted dick,Jam roly-poly,Syllabub,Zabaglione,Semifreddo,Cassata,Sfogliatella,Halo-halo,Bingsu,Dorayaki,Taiyaki,Mango sticky rice,Kheer,Rasmalai,Jalebi,Malva pudding`],
+
+["Name a type of candy",
+`Chocolate,Gummy bears,Lollipop,Skittles,M&M's|M&Ms,Snickers,Kit Kat|KitKat,Reese's|Reeses,Twix,Jelly beans,Starburst,Cotton candy|Candy floss`,
+`Hershey's|Hersheys,Milky Way,Sour Patch Kids,Twizzlers,Nerds,Jolly Ranchers,Tootsie Roll,Candy corn,Licorice|Liquorice,Gummy worms,Toblerone,Butterfinger,3 Musketeers,Peppermint,Rock candy,Gobstopper|Everlasting Gobstopper,Laffy Taffy,Airheads,Life Savers,Swedish Fish,Junior Mints,Whoppers,Mars bar,Bounty,Smarties,Pop Rocks,Caramel,Fudge,Toffee,Mentos`,
+`Milk Duds,Raisinets,Almond Joy,Mounds,Baby Ruth,PayDay,Heath,Hot Tamales,Mike and Ike,Dots,Sugar Daddy,Charleston Chew,Red Vines,Warheads,Fun Dip,Pixy Stix,Ring Pop,Push Pop,Blow Pop,Dum Dums,Werther's|Werthers,Haribo,Peeps,Kinder,Ferrero Rocher,Lindt,Maltesers,Crunchie,Wispa,Aero,Rolo,Milkybar,Dairy Milk`,
+`Turkish delight,Marzipan,Nougat,Halva,Brittle|Peanut brittle,Saltwater taffy,Divinity,Pralines,Butterscotch,Humbugs,Sherbet lemons,Jelly babies,Fruit pastilles,Wine gums,Love Hearts,Flying saucers,Fizzers,Black Jacks,Drumstick lollies,Curly Wurly,Fry's Chocolate Cream,Walnut Whip,Kola Kubes,Pontefract cakes,Salmiakki,Haw flakes,White Rabbit,Pocky,Hi-Chew,Konpeito`],
+
+["Name a type of soup",
+`Tomato,Chicken noodle,Chicken,Vegetable,Minestrone,Clam chowder|Chowder,French onion|Onion,Mushroom|Cream of mushroom,Potato|Potato leek,Lentil`,
+`Pea|Split pea,Broccoli cheddar|Broccoli,Butternut squash|Squash,Pumpkin,Beef stew|Beef,Gazpacho,Miso,Ramen,Pho,Wonton,Hot and sour,Egg drop,Chili,Gumbo,Borscht,Bean,Corn chowder,Carrot,Leek,Chicken tortilla|Tortilla,Matzo ball,Bisque|Lobster bisque,Tom yum`,
+`Mulligatawny,Vichyssoise,Bouillabaisse,Goulash,Cock-a-leekie,Scotch broth,Cullen skink,Avgolemono,Ribollita,Pasta e fagioli,Stracciatella,Pozole,Menudo,Caldo verde,Laksa,Tom kha,Sinigang,Callaloo,Harira,Chorba,Shchi,Solyanka,Okroshka,Pepper pot,Mock turtle,Oxtail,Wedding soup|Italian wedding`,
+`Bird's nest soup,Shark fin soup,Ajiaco,Sancocho,Caldo de pollo,Feijoada,Locro,Fanesca,Ash reshteh,Mercimek,Tarator,Cold beet soup|Chlodnik,Zurek,Kapusniak,Fiskesuppe,Erwtensoep,Ezogelin,Tteokguk,Doenjang jjigae,Samgyetang,Kimchi jjigae,Bun bo Hue,Canh chua,Soto ayam,Rasam,Sambar,Egusi soup,Pepper soup,Fufu and light soup,Groundnut soup`],
+
+["Name a drink",
+`Water,Coffee,Tea,Milk,Juice|Orange juice,Soda|Pop|Soft drink,Coke|Coca-Cola,Lemonade,Beer,Wine,Hot chocolate,Smoothie`,
+`Pepsi,Sprite,Iced tea,Apple juice,Milkshake,Energy drink|Red Bull,Sparkling water,Root beer,Ginger ale,Dr Pepper,Fanta,Mountain Dew,Latte,Cappuccino,Espresso,Champagne,Whiskey|Whisky,Vodka,Rum,Gin,Tequila,Cider,Kombucha,Coconut water,Cranberry juice,Grape juice`,
+`Chai,Matcha,Bubble tea|Boba,Horchata,Lassi,Kefir,Eggnog,Mulled wine,Sangria,Mojito,Margarita,Martini,Piña colada|Pina colada,Bloody Mary,Cosmopolitan,Sake,Soju,Mead,Port,Sherry,Brandy,Cognac,Absinthe,Ouzo,Sambuca,Limoncello,Prosecco,Cold brew,Mocha,Americano,Frappuccino`,
+`Kvass,Ayran,Mate|Yerba mate,Chicha,Pulque,Mezcal,Baijiu,Makgeolli,Arak,Raki,Grappa,Slivovitz,Palinka,Akvavit,Pisco,Cachaça|Cachaca,Tepache,Agua fresca,Jamaica,Teh tarik,Thai iced tea,Vietnamese coffee,Turkish coffee,Irn-Bru,Vimto,Ribena,Inca Kola,Guaraná|Guarana,Sarsaparilla,Shandy,Kalimotxo|Kalimocho,Switchel,Shrub`],
+
+["Name a cocktail",
+`Margarita,Mojito,Martini,Piña colada|Pina colada,Cosmopolitan,Bloody Mary,Old Fashioned,Daiquiri`,
+`Manhattan,Long Island Iced Tea,Moscow Mule,Mai Tai,Sex on the Beach,Tequila Sunrise,Whiskey sour,Negroni,Aperol Spritz|Spritz,Gin and tonic,White Russian,Black Russian,Screwdriver,Mimosa,Bellini,Espresso martini,Caipirinha,Paloma,Sangria,Cuba libre|Rum and coke,Irish coffee,Mint julep,Dark 'n' Stormy`,
+`Sidecar,French 75,Tom Collins,Gimlet,Sazerac,Pisco sour,Hurricane,Zombie,Blue Lagoon,Kir Royale,Singapore Sling,Grasshopper,Brandy Alexander,Rusty Nail,Godfather,Amaretto sour,Lemon drop,Appletini,Mudslide,B-52,Bramble,Last Word,Aviation,Boulevardier,Hemingway Daiquiri,Painkiller,Hot toddy,Michelada,Salty Dog,Greyhound`,
+`Corpse Reviver,Vieux Carré,Ramos Gin Fizz,Clover Club,Jack Rose,Bee's Knees,Corn 'n' Oil,Penicillin,Paper Plane,Naked and Famous,Jungle Bird,Trinidad Sour,Tuxedo,Martinez,Hanky Panky,Bijou,Vesper,Gibson,Rob Roy,Blood and Sand,Stinger,Scofflaw,Bobby Burns,Brooklyn,Cobbler,Flip,Sherry cobbler,Fish House Punch,Planter's Punch,Queen's Park Swizzle`],
+
+["Name a sauce or condiment",
+`Ketchup,Mustard,Mayonnaise|Mayo,Ranch,BBQ sauce|Barbecue sauce,Hot sauce,Soy sauce,Salsa,Relish,Gravy`,
+`Sriracha,Tabasco,Honey mustard,Pesto,Alfredo,Marinara,Teriyaki,Sweet and sour,Buffalo sauce,Tartar sauce,Thousand Island,Caesar,Vinaigrette,Guacamole,Hummus,Tzatziki,Aioli,Hollandaise,Worcestershire sauce,Horseradish,Wasabi,Chutney,Cranberry sauce,Mint sauce,Hoisin,Oyster sauce,Fish sauce,Sweet chili sauce,Chimichurri,Cheese sauce`,
+`Béarnaise|Bearnaise,Béchamel|Bechamel,Velouté|Veloute,Remoulade,Romesco,Salsa verde,Mole,Harissa,Gochujang,Sambal,Chili crisp,Ponzu,Tahini,Toum,Zhug,Peri-peri|Piri piri,Brown sauce|HP sauce,Piccalilli,Ssamjang,Tkemali,Ajvar,Bagna càuda,Nuoc cham,XO sauce,Chipotle mayo,Comeback sauce,Fry sauce,Mumbo sauce`,
+`Garum,Colatura,Ravigote,Gribiche,Sauce vierge,Beurre blanc,Espagnole,Bordelaise,Choron,Mornay,Soubise,Nantua,Sauce Robert,Gremolata,Mojo,Pebre,Ají|Aji amarillo,Huancaína,Muhammara,Skordalia,Agrodolce,Pearà,Duck sauce,Plum sauce,Doubanjiang,Tianmianjiang,Mentsuyu,Tonkatsu sauce,Banana ketchup,Mango chutney`],
+
+["Name a nut or seed",
+`Peanut,Almond,Walnut,Cashew,Pecan,Pistachio,Hazelnut,Sunflower seed,Pumpkin seed,Coconut`,
+`Macadamia,Brazil nut,Pine nut,Chestnut,Sesame seed,Chia seed,Flaxseed|Linseed,Poppy seed,Acorn,Hemp seed,Pepitas,Almonds,Mixed nuts`,
+`Quinoa,Caraway seed,Fennel seed,Cumin seed,Mustard seed,Coriander seed,Nigella seed,Watermelon seed,Lotus seed,Pili nut,Tiger nut,Candlenut,Kola nut,Betel nut,Areca nut,Beechnut,Butternut,Hickory nut,Ginkgo nut,Water chestnut,Peanut butter`,
+`Baru nut,Sacha inchi,Mongongo,Marula nut,Bunya nut,Kukui nut,Shea nut,Monkey puzzle nut,Ogbono,Egusi,Jackfruit seed,Pequi,Cupuaçu,Breadnut,Sapucaia,Paradise nut,Heartnut,Pecan halves,Gevuina,Malabar chestnut,Yeheb,Chilgoza,Charoli,Makhana|Fox nut`],
+
+["Name a type of sandwich",
+`Grilled cheese,BLT,Ham and cheese,Peanut butter and jelly|PB&J,Club,Turkey,Tuna|Tuna melt,Sub|Submarine,Hamburger|Burger,Hot dog`,
+`Reuben,Cuban,Philly cheesesteak|Cheesesteak,Panini,Po' boy|Po boy,Egg salad,Chicken salad,Meatball sub,Monte Cristo,Croque monsieur,French dip,Pulled pork,Sloppy Joe,Gyro,Falafel,Shawarma,Wrap,Bánh mì|Banh mi,Muffuletta,Hoagie,Grinder,Hero,Patty melt,Fried chicken sandwich,Fish sandwich`,
+`Cucumber sandwich,Chip butty,Bacon butty,Fish finger sandwich,Ploughman's,Coronation chicken,Croque madame,Jambon-beurre,Torta,Cemita,Pambazo,Arepa,Chivito,Choripán,Bauru,Mortadella sandwich,Tramezzino,Smørrebrød,Medianoche,Beef on weck,Italian beef,Hot brown,Spiedie,Horseshoe,Cudighi,Fluffernutter,Elvis|Peanut butter and banana,Lobster roll,Crab cake sandwich`,
+`Francesinha,Bifana,Prego,Pljeskavica,Vada pav,Bun maska,Kati roll,Sando,Katsu sando,Tamago sando,Roujiamo,Gua bao|Bao,Bocadillo,Pepito,Serranito,Montadito,Pan bagnat,Bammy,Doubles,Bake and shark,Chacarero,Barros Luco,Lomito,Tramezzino,Zapiekanka,Stottie,Scuffin,Butty,Gatsby,Bunny chow`],
+
+["Name a farm animal",
+`Cow,Pig,Chicken,Horse,Sheep,Goat,Duck,Turkey,Donkey,Rooster`,
+`Goose,Lamb,Calf,Piglet,Hen,Bull,Ox,Llama,Alpaca,Rabbit,Mule,Pony,Cat,Dog,Sheepdog,Barn owl,Mouse,Rat,Bee|Honeybee,Peacock,Quail`,
+`Guinea fowl,Pheasant,Emu,Ostrich,Bison,Buffalo,Water buffalo,Yak,Camel,Reindeer,Ferret,Guinea pig,Pigeon|Dove,Swan,Heifer,Steer,Ram,Ewe,Billy goat,Nanny goat,Stallion,Mare,Foal,Colt,Filly,Sow,Boar,Gander,Drake,Cockerel`,
+`Zebu,Gayal,Banteng,Mithun,Highland cow,Longhorn,Angus,Hereford,Holstein,Jersey cow,Merino,Suffolk sheep,Kunekune,Berkshire pig,Tamworth pig,Gloucester Old Spot,Silkie,Orpington,Leghorn,Rhode Island Red,Pekin duck,Muscovy duck,Runner duck,Toulouse goose,Angora goat,Pygmy goat,Shetland pony,Clydesdale,Shire horse,Percheron`],
+
+["Name a reptile or amphibian",
+`Snake,Lizard,Turtle,Frog,Crocodile,Alligator,Tortoise,Toad,Chameleon,Iguana,Gecko`,
+`Komodo dragon,Python,Cobra,Rattlesnake,Boa constrictor,Anaconda,Salamander,Newt,Gila monster,Bearded dragon,Sea turtle,Box turtle,Snapping turtle,Monitor lizard,Viper,Black mamba,Garter snake,King cobra,Tree frog,Bullfrog,Poison dart frog,Axolotl`,
+`Caiman,Gharial,Tuatara,Skink,Anole,Horned lizard|Horned toad,Frilled lizard,Basilisk,Thorny devil,Leatherback,Loggerhead,Galápagos tortoise|Galapagos tortoise,Leopard tortoise,Corn snake,Milk snake,King snake,Copperhead,Cottonmouth|Water moccasin,Coral snake,Taipan,Sea snake,Boomslang,Adder,Glass frog,Cane toad,Fire salamander,Mudpuppy,Hellbender,Caecilian,Olm`,
+`Uromastyx,Tegu,Agama,Water dragon,Blue-tongued skink,Shingleback,Mata mata,Softshell turtle,Alligator snapping turtle,Pig-nosed turtle,Spitting cobra,Gaboon viper,Bushmaster,Fer-de-lance,Mamba,Krait,Inland taipan,Puff adder,Sidewinder,Hognose snake,Golden poison frog,Goliath frog,Surinam toad,Darwin's frog,Hairy frog,Purple frog,Siren,Amphiuma,Waxy monkey frog,Flying snake`],
+
+["Name an animal that lives in Africa",
+`Lion,Elephant,Giraffe,Zebra,Hippo|Hippopotamus,Rhino|Rhinoceros,Cheetah,Gorilla,Leopard,Crocodile`,
+`Hyena,Chimpanzee,Meerkat,Warthog,Wildebeest|Gnu,Gazelle,Antelope,Baboon,Ostrich,Flamingo,Buffalo|Cape buffalo,Jackal,Camel,Lemur,Vulture,Python,Mandrill,Impala,African wild dog|Wild dog|Painted dog,Okapi`,
+`Aardvark,Kudu,Eland,Oryx,Springbok,Dik-dik,Bushbaby|Galago,Serval,Caracal,Pangolin,Honey badger,Mongoose,Secretary bird,Shoebill,Marabou stork,Hornbill,Fennec fox,Black mamba,Nile monitor,Bonobo,Colobus monkey,Vervet monkey,Topi,Hartebeest,Sable antelope,Bongo,Duiker,Klipspringer,Gerenuk,Steenbok`,
+`Aardwolf,Fossa,Aye-aye,Hyrax,Elephant shrew,Golden mole,Naked mole rat,Gelada,Drill,Patas monkey,Sitatunga,Lechwe,Nyala,Bontebok,Blesbok,Addax,Dama gazelle,Grevy's zebra,Quagga,Bat-eared fox,Ethiopian wolf,Civet,Genet,Zorilla,Ratel,Pygmy hippo,Forest elephant,Lappet-faced vulture,Kori bustard,Hamerkop`],
+
+["Name an animal that lives somewhere cold",
+`Polar bear,Penguin,Seal,Walrus,Arctic fox,Reindeer|Caribou,Snowy owl,Orca|Killer whale,Moose,Husky`,
+`Beluga,Narwhal,Arctic hare,Snow leopard,Yak,Musk ox,Wolf|Arctic wolf,Puffin,Emperor penguin,Elephant seal,Leopard seal,Sea lion,Wolverine,Lynx,Ermine|Stoat,Snow goose,Mountain goat,Bald eagle,Grizzly bear,Salmon,Krill,Albatross`,
+`Lemming,Ptarmigan,Harp seal,Ringed seal,Bearded seal,Bowhead whale,Greenland shark,Arctic char,Arctic tern,Snow bunting,Gyrfalcon,King penguin,Adélie penguin|Adelie penguin,Chinstrap penguin,Gentoo penguin,Rockhopper penguin,Weddell seal,Crabeater seal,Siberian tiger|Amur tiger,Snowshoe hare,Pika,Marmot,Dall sheep,Bighorn sheep,Arctic ground squirrel,Snow monkey|Japanese macaque`,
+`Takin,Saiga,Bactrian camel,Pallas's cat,Red panda,Himalayan tahr,Ibex,Chamois,Muskrat,Arctic cod,Icefish,Antarctic toothfish,Sea butterfly,Snow flea,Antarctic midge,Ivory gull,Skua,Snow petrel,Little auk,Guillemot,Eider duck,Steller's sea eagle,Ribbon seal,Hooded seal,Spotted seal,Sea otter,Amur leopard,Siberian musk deer,Yakutian horse,Samoyed`],
+
+["Name a flower",
+`Rose,Tulip,Daisy,Sunflower,Lily,Orchid,Daffodil,Carnation,Lavender,Dandelion`,
+`Tulip,Poppy,Iris,Violet,Lilac,Marigold,Peony,Hydrangea,Magnolia,Jasmine,Chrysanthemum|Mum,Hibiscus,Lotus,Cherry blossom,Geranium,Petunia,Pansy,Gardenia,Begonia,Azalea,Camellia,Buttercup,Bluebell,Forget-me-not,Snapdragon,Zinnia,Dahlia,Gerbera`,
+`Aster,Anemone,Amaryllis,Bird of paradise,Bougainvillea,Calla lily,Cosmos,Crocus,Cornflower,Edelweiss,Foxglove,Freesia,Gladiolus,Heather,Hollyhock,Honeysuckle,Hyacinth,Larkspur,Lily of the valley,Lupin,Morning glory,Nasturtium,Oleander,Periwinkle,Primrose,Ranunculus,Snowdrop,Sweet pea,Verbena,Wisteria,Water lily,Gardenia`,
+`Protea,Strelitzia,Plumeria|Frangipani,Bleeding heart,Columbine,Delphinium,Echinacea,Gaillardia,Hellebore,Lisianthus,Muscari,Nigella|Love-in-a-mist,Penstemon,Scabiosa,Statice,Stephanotis,Tuberose,Waratah,Kangaroo paw,Rafflesia,Corpse flower,Ixora,Allium,Alstroemeria,Gypsophila|Baby's breath,Anthurium,Heliconia,Clematis,Camomile|Chamomile,Yarrow`],
+
+["Name a type of fish",
+`Salmon,Tuna,Cod,Goldfish,Shark,Trout,Catfish,Clownfish,Swordfish,Bass`,
+`Tilapia,Halibut,Sardine,Anchovy,Mackerel,Herring,Carp,Perch,Pike,Snapper|Red snapper,Grouper,Haddock,Sole,Flounder,Piranha,Barracuda,Marlin,Eel,Stingray,Pufferfish,Angelfish,Guppy,Betta|Siamese fighting fish,Koi,Mahi-mahi,Pollock`,
+`Sea bass,Sturgeon,Plaice,Turbot,Monkfish,Lionfish,Anglerfish,Seahorse,Sunfish,Parrotfish,Wrasse,Triggerfish,Tang,Goby,Blenny,Minnow,Tetra,Molly,Swordtail,Discus,Oscar,Cichlid,Zebrafish,Walleye,Crappie,Bluegill,Bream,Rainbow trout,Arctic char,Whiting`,
+`Coelacanth,Arapaima,Lungfish,Bichir,Gar,Bowfin,Paddlefish,Oarfish,Opah,Hagfish,Lamprey,Remora,Mudskipper,Archerfish,Snakehead,Barramundi,John Dory,Skate,Dogfish,Wolffish,Lumpfish,Bonito,Wahoo,Cobia,Tarpon,Bonefish,Pompano,Tilefish,Hoki,Orange roughy`],
+
+["Name something you'd see in the night sky",
+`Moon,Stars|Star,Planets|Planet,Shooting star|Meteor,Clouds,Airplane|Plane,Satellite,Comet,Big Dipper,Milky Way`,
+`Venus,Mars,Jupiter,Saturn,Northern lights|Aurora borealis|Aurora,Constellation,Orion,North Star|Polaris,Full moon,Crescent moon,Lightning,Bats|Bat,Owl,Fireworks,International Space Station|ISS,Fireflies,Moths,Helicopter,Drone,Galaxy`,
+`Andromeda,Pleiades|Seven Sisters,Sirius,Betelgeuse,Orion's Belt,Cassiopeia,Little Dipper,Meteor shower,Eclipse|Lunar eclipse,Blood moon,Harvest moon,Blue moon,Supermoon,Mercury,Uranus,Starlink,Space station,Nebula,Halley's Comet,Southern Cross,Scorpius,Vega,Rigel,Aldebaran,Arcturus,Antares,Spica,Capella,Deneb,Altair`,
+`Zodiacal light,Gegenschein,Noctilucent clouds,Airglow,Light pollution,Moonbow,Moon halo,Iridium flare,Fireball|Bolide,Perseids,Geminids,Leonids,Orionids,Lyrids,Quadrantids,Magellanic Clouds,Omega Centauri,Orion Nebula,Ring Nebula,Crab Nebula,Beehive Cluster,Hyades,Double Cluster,Albireo,Mizar,Algol,Fomalhaut,Canopus,Alpha Centauri,Proxima Centauri`],
+
+["Name a planet or dwarf planet",
+`Earth,Mars,Jupiter,Saturn,Venus,Mercury,Neptune,Uranus,Pluto`,
+`Ceres,Eris,Makemake,Haumea`,
+`Sedna,Quaoar,Orcus,Gonggong,Salacia,Varuna,Ixion`,
+`Vanth,Dysnomia,Chaos,Huya,Varda,Arrokoth,Planet Nine,Nibiru,Vulcan,Proxima b,Kepler-22b,TRAPPIST-1e,51 Pegasi b,Gliese 581g,HD 209458 b,Kepler-452b,Tatooine`],
+
+["Name a famous landmark",
+`Eiffel Tower,Statue of Liberty,Great Wall of China,Pyramids|Pyramids of Giza|Great Pyramid,Big Ben,Taj Mahal,Colosseum,Mount Rushmore,Golden Gate Bridge,Leaning Tower of Pisa`,
+`Stonehenge,Sydney Opera House,Machu Picchu,Christ the Redeemer,Petra,Empire State Building,Burj Khalifa,Times Square,Grand Canyon,Niagara Falls,Mount Everest,Buckingham Palace,Tower Bridge,London Eye,Sagrada Família|Sagrada Familia,Acropolis|Parthenon,Notre-Dame,Arc de Triomphe,Louvre,Kremlin,Red Square,Hollywood Sign,White House,Space Needle,Sphinx|Great Sphinx`,
+`Angkor Wat,Chichén Itzá|Chichen Itza,Alhambra,Neuschwanstein,Brandenburg Gate,Trevi Fountain,Vatican|St Peter's Basilica,Sistine Chapel,Pantheon,Westminster Abbey,Edinburgh Castle,Forbidden City,Tiananmen Square,Petronas Towers,CN Tower,Gateway Arch,Lincoln Memorial,Washington Monument,Alcatraz,Mont Saint-Michel,Versailles,Hagia Sophia,Blue Mosque,Moai|Easter Island statues,Uluru|Ayers Rock,Victoria Falls,Table Mountain,Mount Fuji,Kilimanjaro`,
+`Borobudur,Bagan,Potala Palace,Terracotta Army,Shwedagon Pagoda,Golden Temple,Hampi,Ajanta Caves,Persepolis,Göbekli Tepe,Cappadocia,Pamukkale,Meteora,Delphi,Knossos,Plitvice Lakes,Hallstatt,Charles Bridge,Prague Castle,St Basil's Cathedral,Hermitage,Atomium,Manneken Pis,Little Mermaid,Fushimi Inari,Itsukushima Shrine,Golden Pavilion|Kinkaku-ji,Ha Long Bay,Tikal,Teotihuacan`],
+
+["Name an item of clothing",
+`Shirt|T-shirt,Pants|Trousers,Jeans,Dress,Skirt,Jacket,Coat,Sweater|Jumper,Hoodie,Socks,Shoes,Hat,Shorts`,
+`Scarf,Gloves,Underwear,Bra,Tie,Suit,Blouse,Vest|Waistcoat,Pajamas|Pyjamas,Boots,Sneakers|Trainers,Sandals,Cap|Baseball cap,Beanie,Leggings,Tank top,Cardigan,Swimsuit|Bathing suit,Bikini,Robe|Bathrobe,Overalls|Dungarees,Belt,Raincoat,Blazer,Polo shirt`,
+`Kimono,Sari,Kilt,Poncho,Tuxedo,Gown,Romper,Jumpsuit,Turtleneck,Crop top,Camisole,Tights,Stockings,Corset,Tunic,Sarong,Toga,Kaftan,Parka,Anorak,Trench coat,Peacoat,Windbreaker,Fleece,Gilet,Slippers,Loafers,Clogs,Flip-flops,Heels|High heels,Beret,Fedora,Bow tie,Bandana,Mittens,Earmuffs,Balaclava`,
+`Hanbok,Cheongsam|Qipao,Ao dai,Dirndl,Lederhosen,Dashiki,Kente,Shalwar kameez,Lehenga,Dhoti,Kurta,Thobe,Abaya,Burqa,Hijab,Djellaba,Serape,Huipil,Gaucho pants,Culottes,Palazzo pants,Jodhpurs,Plus fours,Cravat,Ascot,Cummerbund,Spats,Gaiters,Fascinator,Cloche,Deerstalker,Panama hat,Sombrero,Fez,Beanie`],
+
+["Name something in a bathroom",
+`Toilet,Sink,Shower,Bathtub|Bath,Towel,Toilet paper,Soap,Toothbrush,Toothpaste,Mirror,Shampoo`,
+`Conditioner,Hairdryer|Hair dryer,Comb,Hairbrush|Brush,Razor,Shaving cream,Deodorant,Bath mat,Shower curtain,Plunger,Toilet brush,Scale|Bathroom scale,Cabinet|Medicine cabinet,Faucet|Tap,Floss|Dental floss,Mouthwash,Lotion,Sponge,Loofah,Rubber duck,Trash can|Bin,Towel rack,Light switch,Hand towel,Bubble bath`,
+`Cotton swabs|Q-tips|Cotton buds,Cotton balls,Tweezers,Nail clippers,Nail file,Makeup,Perfume|Cologne,Hairspray,Hair gel,Curling iron,Straightener,Electric toothbrush,Bath bomb,Body wash,Face wash,Moisturizer,Sunscreen,Bidet,Exhaust fan|Extractor fan,Tiles,Grout,Drain,Shower head,Soap dish,Toothbrush holder,Laundry basket|Hamper,Air freshener,Candle,Magazine,Bath salts`,
+`Pumice stone,Squeegee,Bath caddy,Shower caddy,Towel warmer|Heated towel rail,Vanity,Toilet roll holder,Cistern,Bath pillow,Back scrubber,Water pick|Waterpik,Tongue scraper,Shaving brush,Styptic pencil,Aftershave,Safety razor,Facial mist,Toner,Serum,Retinol,Sheet mask,Konjac sponge,Bath sheet,Shower cap,Grab bar,Night light,Toilet seat cover,Urinal,Sitz bath,Washcloth|Flannel`],
+
+["Name a school subject",
+`Math|Maths|Mathematics,English,Science,History,Geography,Art,Music,PE|Physical education|Gym,Biology,Chemistry,Physics`,
+`Spanish,French,German,Computer science|Computing|IT,Drama|Theatre,Economics,Psychology,Religious education|RE|Religion,Health,Social studies,Algebra,Geometry,Calculus,Literature,Writing,Reading,Latin,Business,Statistics,Sociology,Philosophy,Government|Civics|Politics,Design and technology|DT,Home economics,Media studies`,
+`Astronomy,Geology,Environmental science,Anatomy,Trigonometry,Woodwork|Woodshop,Metalwork,Photography,Graphic design,Dance,Choir,Band,Orchestra,Journalism,Debate,Robotics,Engineering,Accounting,Marketing,Law,Archaeology,Anthropology,Classics,Mandarin|Chinese,Japanese,Italian,Russian,Arabic,Sign language,Coding|Programming,Ethics,Textiles,Food technology|Cooking`,
+`Rhetoric,Logic,Ancient Greek,Hebrew,Sanskrit,Theology,Linguistics,Cartography,Meteorology,Oceanography,Ecology,Genetics,Botany,Zoology,Forensics,Criminology,Agriculture,Horticulture,Kinesiology,Nutrition,Film studies,Art history,Music theory,Calligraphy,Ceramics|Pottery,Typing,Shorthand,Driver's ed|Driving,Study hall,Homeroom`],
+
+["Name a job",
+`Doctor,Teacher,Nurse,Police officer|Policeman,Firefighter|Fireman,Lawyer,Chef|Cook,Engineer,Farmer,Dentist,Pilot,Scientist`,
+`Accountant,Architect,Plumber,Electrician,Mechanic,Carpenter,Waiter|Waitress|Server,Cashier,Banker,Pharmacist,Vet|Veterinarian,Programmer|Software engineer|Developer,Artist,Musician,Actor,Writer|Author,Journalist,Photographer,Soldier,Judge,Librarian,Baker,Butcher,Barber,Hairdresser,Mail carrier|Postman,Bus driver,Taxi driver,Truck driver,Astronaut`,
+`Paramedic,Surgeon,Therapist,Psychologist,Social worker,Firefighter,Lifeguard,Zookeeper,Florist,Gardener,Janitor|Cleaner,Plumber,Locksmith,Tailor,Jeweler,Translator,Interpreter,Secretary,Receptionist,Real estate agent,Insurance agent,Stockbroker,Economist,Professor,Principal,Coach,Referee,Personal trainer,Dietitian,Optometrist,Chiropractor,Midwife,Detective,Spy,Bodyguard,Flight attendant,Air traffic controller,Sailor,Fisherman`,
+`Actuary,Sommelier,Taxidermist,Cartographer,Glassblower,Blacksmith,Farrier,Cooper,Chandler,Cobbler,Milliner,Upholsterer,Luthier,Horologist,Archivist,Curator,Conservator,Lexicographer,Stenographer,Mortician,Embalmer,Coroner,Auctioneer,Bailiff,Notary,Ombudsman,Sherpa,Stevedore,Arborist,Apiarist|Beekeeper,Sommelier,Puppeteer,Stuntman,Foley artist,Gaffer,Best boy,Grip,Dog walker,Chimney sweep,Lamplighter`],
+
+["Name a mode of transport",
+`Car,Bus,Train,Plane|Airplane|Aeroplane,Bike|Bicycle,Boat,Ship,Motorcycle|Motorbike,Taxi,Truck|Lorry,Subway|Metro|Underground,Walking`,
+`Helicopter,Scooter,Skateboard,Tram|Streetcar,Ferry,Van,Rocket,Hot air balloon,Canoe,Kayak,Sailboat,Yacht,Cruise ship,Submarine,Horse,Rollerblades|Roller skates,Golf cart,Ambulance,Limousine,RV|Motorhome,Jet ski,Snowmobile,Tractor,Cable car,Monorail`,
+`Hovercraft,Gondola,Rickshaw,Tuk-tuk,Segway,Unicycle,Tandem,Glider,Blimp|Airship,Zeppelin,Paraglider,Hang glider,Jetpack,Space shuttle,Chairlift,Funicular,Bullet train,Maglev,Sleigh|Sled,Dog sled,Camel,Elephant,Raft,Catamaran,Barge,Tugboat,Speedboat,Pedalo,Moped,Quad bike|ATV,E-scooter,Trolleybus,Double-decker bus`,
+`Coracle,Junk,Dhow,Felucca,Sampan,Outrigger,Pirogue,Trireme,Galleon,Clipper,Steamboat,Paddle steamer,Penny-farthing,Velocipede,Boneshaker,Draisine,Handcar,Hackney carriage,Hansom cab,Stagecoach,Chariot,Palanquin,Sedan chair,Travois,Jinrikisha,Bathyscaphe,Ekranoplan,Gyrocopter,Autogyro,Ornithopter`],
+
+["Name a toy",
+`Doll,Ball,Teddy bear,Lego|Legos,Yo-yo,Kite,Puzzle|Jigsaw,Barbie,Action figure,Toy car,Rubik's Cube`,
+`Frisbee,Slinky,Play-Doh,Jump rope|Skipping rope,Hula hoop,Bubbles,Marbles,Board game,Water gun|Squirt gun,Nerf gun,Hot Wheels,Remote control car|RC car,Rocking horse,Train set,Building blocks|Blocks,Stuffed animal|Plush,Spinning top,Jack-in-the-box,Etch A Sketch,Mr. Potato Head,Furby,Tamagotchi,Fidget spinner,Pogo stick,Scooter`,
+`Silly Putty,Magic 8 Ball,Lite-Brite,Lincoln Logs,K'Nex,Tinkertoy,Erector set|Meccano,Spirograph,View-Master,Operation,Lite Brite,Cabbage Patch Kid,Polly Pocket,My Little Pony,Care Bears,Beanie Babies,Bratz,Tickle Me Elmo,G.I. Joe,Transformers,Power Rangers,Nerf,Super Soaker,Stretch Armstrong,Glow sticks,Kaleidoscope,Tops,Jacks,Pinwheel,Paper airplane`,
+`Bilboquet|Cup and ball,Diabolo,Kendama,Matryoshka|Russian doll,Zoetrope,Thaumatrope,Whirligig,Dreidel,Shuttlecock,Hoop and stick,Corn husk doll,Rag doll,Tin soldier,Wind-up toy,Newton's cradle,Drinking bird,Lava lamp,Sea-Monkeys,Pet Rock,Clackers,Wacky Wall Walker,Koosh ball,Pogs,Tamagotchi,Bop It,Simon,Speak & Spell,Teddy Ruxpin,Popples,Trolls|Troll doll`],
+
+["Name a part of the body",
+`Head,Arm,Leg,Hand,Foot,Eye,Ear,Nose,Mouth,Heart,Finger,Toe,Hair`,
+`Knee,Elbow,Shoulder,Neck,Back,Stomach|Belly,Chest,Brain,Lungs|Lung,Liver,Kidney,Teeth|Tooth,Tongue,Lips,Chin,Cheek,Forehead,Eyebrow,Eyelash,Thumb,Wrist,Ankle,Hip,Heel,Skin,Bones|Bone,Muscle,Blood,Nail|Fingernail`,
+`Spleen,Pancreas,Gallbladder,Appendix,Intestines|Intestine|Bowel,Bladder,Esophagus,Throat,Tonsils,Uvula,Larynx|Voice box,Thyroid,Diaphragm,Ribs|Rib,Spine,Skull,Pelvis,Collarbone,Kneecap,Shin,Calf,Thigh,Buttocks|Bottom,Armpit,Navel|Belly button,Temple,Jaw,Earlobe,Nostril,Pupil,Iris,Retina,Eyelid,Knuckle,Palm,Sole,Arch`,
+`Philtrum,Glabella,Lunula,Cuticle,Septum,Tragus,Cochlea,Hippocampus,Cerebellum,Medulla,Hypothalamus,Pituitary gland,Pineal gland,Adrenal gland,Thymus,Duodenum,Jejunum,Ileum,Colon,Rectum,Epiglottis,Trachea,Bronchi,Alveoli,Aorta,Ventricle,Atrium,Femur,Tibia,Fibula,Clavicle,Sternum,Scapula,Coccyx,Achilles tendon,Patella,Popliteal fossa,Hallux`],
+
+["Name a piece of furniture",
+`Chair,Table,Bed,Sofa|Couch,Desk,Dresser,Bookshelf|Bookcase,Lamp,Wardrobe|Closet,Cabinet`,
+`Armchair,Recliner,Stool,Bench,Nightstand|Bedside table,Coffee table,Dining table,TV stand,Ottoman|Footstool,Futon,Bunk bed,Crib|Cot,Rocking chair,Chest of drawers,Mirror,Rug,Shelf,Filing cabinet,Hammock,Bean bag,Sideboard,Dining chair,Office chair,Loveseat,Sectional`,
+`Chaise longue,Daybed,Divan,Settee,Chesterfield,Wingback chair,Hutch,Credenza,Buffet,Armoire,Vanity,Hat stand|Coat rack,Hall tree,Console table,End table,Side table,Card table,Murphy bed,Trundle bed,Four-poster bed,Canopy bed,Sofa bed,Pouf,Room divider|Screen,Bar stool,Highchair,Changing table,Bassinet,Cradle,Shoe rack`,
+`Escritoire,Secretary desk,Bureau,Davenport,Chiffonier,Tallboy,Highboy,Lowboy,Commode,Étagère|Etagere,Whatnot,Canterbury,Torchère,Tantalus,Fainting couch,Récamier,Klismos,Windsor chair,Morris chair,Eames chair,Egg chair,Barcelona chair,Papasan,Tatami,Kotatsu,Tansu,Chabudai,Hope chest,Blanket chest,Pew`],
+
+["Name a tool",
+`Hammer,Screwdriver,Wrench|Spanner,Saw,Drill,Pliers,Tape measure|Measuring tape,Shovel|Spade,Rake,Axe|Ax,Ladder`,
+`Level|Spirit level,Chisel,Sandpaper,File,Crowbar,Mallet,Hacksaw,Chainsaw,Sledgehammer,Pickaxe,Hoe,Wheelbarrow,Trowel,Pruners|Secateurs,Shears,Utility knife|Stanley knife,Staple gun,Glue gun,Soldering iron,Vise|Vice,Clamp,Allen key|Hex key,Socket wrench|Ratchet,Jigsaw,Circular saw,Sander,Nail gun,Paintbrush,Paint roller,Pitchfork`,
+`Plane|Hand plane,Awl,Bradawl,Rasp,Coping saw,Pipe wrench,Monkey wrench,Torque wrench,Multimeter,Stud finder,Caulking gun,Putty knife,Scraper,Wire strippers,Bolt cutters,Tin snips,Router,Lathe,Band saw,Table saw,Miter saw,Angle grinder,Heat gun,Air compressor,Impact driver,Rivet gun,Plumb bob,Chalk line,T-square,Set square,Machete,Sickle,Scythe,Hatchet,Adze`,
+`Spokeshave,Drawknife,Froe,Gimlet,Brace and bit,Auger,Burin,Graver,Swage,Fuller,Hardy,Anvil,Bellows,Tongs,Mandrel,Reamer,Tap and die,Calipers,Micrometer,Feeler gauge,Scribe,Center punch,Nail set,Dovetail saw,Fret saw,Mortise chisel,Router plane,Shoulder plane,Marking gauge,Bevel gauge`],
+
+["Name something you'd take camping",
+`Tent,Sleeping bag,Flashlight|Torch,Water,Food,Matches,Lighter,Backpack,Pillow,Marshmallows,First aid kit`,
+`Lantern,Cooler,Camp stove|Stove,Bug spray|Insect repellent,Sunscreen,Map,Compass,Pocket knife|Knife,Rope,Tarp,Firewood,Hammock,Camping chair|Chair,Water bottle,Toilet paper,Sleeping pad|Air mattress,Hiking boots,Rain jacket,Hat,Batteries,Headlamp,Phone,Snacks,Hot dogs,S'mores`,
+`Multi-tool,Swiss Army knife,Water filter,Purification tablets,Fire starter,Kindling,Hatchet|Axe,Mallet,Tent stakes|Pegs,Guy lines,Duct tape,Trash bags,Biodegradable soap,Towel,Binoculars,Fishing rod,Whistle,GPS,Power bank,Solar charger,Mess kit,Cooking pot,Kettle,Mug,Spork,Trail mix,Granola bars,Dehydrated food,Instant noodles,Playing cards,Guitar,Bear spray,Bear canister`,
+`Bivvy bag|Bivy,Ground sheet,Footprint,Sleeping bag liner,Camp pillow,Trekking poles,Gaiters,Crampons,Ice axe,Paracord,Carabiner,Dry bag,Stuff sack,Bear bag,Trowel,Wag bag,Firesteel|Ferro rod,Tinder,Flint,Space blanket|Emergency blanket,Signal mirror,Water bladder|Camelbak,Jetboil,Dutch oven,Percolator,Camp shower,Hand warmers,Mosquito net,Headnet,Citronella candle`],
+
+["Name something at a birthday party",
+`Cake,Balloons,Presents|Gifts,Candles,Ice cream,Party hats,Friends,Games,Music,Cards|Birthday card,Pizza`,
+`Decorations,Streamers,Confetti,Party poppers,Goody bags|Party bags,Banner,Clown,Magician,Pinata,Bouncy castle|Bounce house,Musical chairs,Pass the parcel,Pin the tail on the donkey,Cupcakes,Candy|Sweets,Chips|Crisps,Soda|Pop,Juice,Plates,Cups,Napkins,Wrapping paper,Bow,Photos|Camera,Happy Birthday song`,
+`Face painting,Balloon animals,Party blowers|Noisemakers,Tiara,Crown,Sash,Number candles,Sparklers,Cake topper,Piñata stick,Treasure hunt,Karaoke,DJ,Dance floor,Photo booth,Props,Bubble machine,Glow sticks,Sleepover,Party favors,Thank-you cards,Gift bags,Tissue paper,Balloon arch,Helium,Fondant,Frosting|Icing,Sprinkles,Candy floss|Cotton candy,Popcorn`,
+`Croquembouche,Gender reveal,Surprise guests,Party planner,Entertainer,Puppet show,Petting zoo,Pony rides,Laser tag,Escape room,Bowling,Trampoline park,Mini golf,Paintball,Go-karts,Limbo,Sack race,Egg and spoon race,Musical statues,Sleeping lions,Duck duck goose,Simon says,Hot potato,Charades,Spin the bottle,Truth or dare,Ice cream cake,Party punch,Mocktails,Bunting`],
+
+["Name something at the beach",
+`Sand,Water|Ocean|Sea,Waves,Sun,Towel|Beach towel,Umbrella|Parasol,Sunscreen,Shells|Seashells,Sandcastle,Swimsuit,Lifeguard`,
+`Surfboard,Bucket,Spade|Shovel,Seagulls|Seagull,Crab,Sunglasses,Flip-flops,Beach ball,Cooler,Ice cream,Volleyball,Frisbee,Kite,Pier,Boardwalk,Rocks,Seaweed,Driftwood,Dunes,Palm trees,Boat,Jet ski,Starfish,Jellyfish,Tide,Snorkel`,
+`Lighthouse,Lifeguard tower,Sun lounger|Deckchair,Windbreak,Beach hut,Cabana,Hammock,Bodyboard|Boogie board,Paddleboard,Kayak,Wetsuit,Goggles,Flippers,Rock pool|Tide pool,Sand dollar,Sea glass,Pebbles,Coral,Shark,Dolphin,Fishing rod,Metal detector,Hot dog stand,Sunburn,Tan,Sun hat,Sarong,Inflatable|Pool float,Pelican,Sandpiper`,
+`Groyne,Breakwater,Jetty,Sea wall,Promenade,Pavilion,Punch and Judy,Donkey rides,Stick of rock,Candy floss,Arcade,Penny slots,Pedalo,Bathing machine,Windsurfer,Kitesurfer,Parasailing,Banana boat,Sandbar,Rip current,Lagoon,Atoll,Mangrove,Marram grass,Lugworm,Razor clam,Cockle,Whelk,Limpet,Barnacle`],
+
+["Name a Disney or Pixar movie",
+`Frozen,The Lion King|Lion King,Toy Story,Finding Nemo,Aladdin,Moana,Cinderella,Beauty and the Beast,The Little Mermaid|Little Mermaid,Snow White|Snow White and the Seven Dwarfs,Encanto,Up,Cars`,
+`Tangled,Zootopia|Zootropolis,Coco,Inside Out,Monsters Inc.|Monsters, Inc.|Monsters Inc,The Incredibles|Incredibles,Ratatouille,WALL-E,Mulan,Pocahontas,Peter Pan,Bambi,Dumbo,Pinocchio,Lilo & Stitch|Lilo and Stitch,Big Hero 6,Wreck-It Ralph,Brave,Sleeping Beauty,101 Dalmatians,The Jungle Book|Jungle Book,Hercules,Tarzan,Fantasia,Soul,Luca,Turning Red,Elemental,Wish`,
+`The Princess and the Frog,Raya and the Last Dragon,A Bug's Life,Ratatouille,Onward,Lady and the Tramp,Alice in Wonderland,The Aristocats|Aristocats,Robin Hood,The Fox and the Hound,The Rescuers,Oliver & Company,The Hunchback of Notre Dame|Hunchback of Notre Dame,Atlantis: The Lost Empire|Atlantis,Treasure Planet,Lilo & Stitch,Brother Bear,Chicken Little,Bolt,Meet the Robinsons,Home on the Range,The Emperor's New Groove|Emperor's New Groove,Frozen II|Frozen 2,Strange World,Lightyear,The Good Dinosaur,Mary Poppins`,
+`The Black Cauldron,The Great Mouse Detective,The Sword in the Stone,The Three Caballeros,Saludos Amigos,Make Mine Music,Melody Time,Fun and Fancy Free,The Adventures of Ichabod and Mr. Toad,Dinosaur,Fantasia 2000,The Many Adventures of Winnie the Pooh,The Rescuers Down Under,Elio,Song of the South,Pete's Dragon,Bedknobs and Broomsticks,The Love Bug,Tron,Old Yeller,Swiss Family Robinson,The Parent Trap,Hocus Pocus,Enchanted,Newsies`],
+
+["Name a cartoon character",
+`Mickey Mouse,Bugs Bunny,SpongeBob|SpongeBob SquarePants,Homer Simpson,Bart Simpson,Scooby-Doo,Donald Duck,Tom,Jerry,Pikachu,Shrek,Garfield`,
+`Minnie Mouse,Goofy,Pluto,Daffy Duck,Tweety,Sylvester,Road Runner,Wile E. Coyote,Porky Pig,Elmer Fudd,Patrick Star,Squidward,Mr. Krabs,Marge Simpson,Lisa Simpson,Maggie Simpson,Fred Flintstone,Barney Rubble,George Jetson,Popeye,Olive Oyl,Betty Boop,Woody Woodpecker,Shaggy,Peter Griffin,Stewie Griffin,Dora|Dora the Explorer,Peppa Pig,Bluey,Winnie the Pooh,Tigger,Eeyore,Charlie Brown,Snoopy`,
+`Taz|Tasmanian Devil,Yosemite Sam,Pepé Le Pew,Marvin the Martian,Foghorn Leghorn,Speedy Gonzales,Pink Panther,Inspector Gadget,He-Man,She-Ra,Optimus Prime,Johnny Bravo,Dexter,Courage,Ed, Edd n Eddy|Ed,Powerpuff Girls|Blossom|Bubbles|Buttercup,Finn,Jake,Rick,Morty,Bender,Fry,Stan Marsh,Cartman,Kenny,Hank Hill,Bob Belcher,Arthur,Caillou,Clifford,Thomas the Tank Engine,Postman Pat,Fireman Sam,Paddington,Wallace,Gromit,Danger Mouse,Ben 10`,
+`Felix the Cat,Oswald the Lucky Rabbit,Gertie the Dinosaur,Mighty Mouse,Heckle and Jeckle,Deputy Dawg,Huckleberry Hound,Quick Draw McGraw,Yogi Bear,Boo-Boo,Top Cat,Magilla Gorilla,Snagglepuss,Secret Squirrel,Atom Ant,Hong Kong Phooey,Captain Caveman,Dick Dastardly,Muttley,Penelope Pitstop,Droopy,Screwy Squirrel,Chilly Willy,Underdog,Rocky,Bullwinkle,Dudley Do-Right,Mr. Magoo,Gerald McBoing-Boing,Tom Terrific`],
+
+["Name a Harry Potter character",
+`Harry Potter|Harry,Hermione Granger|Hermione,Ron Weasley|Ron,Dumbledore|Albus Dumbledore,Voldemort|Lord Voldemort|Tom Riddle,Hagrid|Rubeus Hagrid,Snape|Severus Snape,Draco Malfoy|Draco,Dobby`,
+`Sirius Black|Sirius,Ginny Weasley|Ginny,Neville Longbottom|Neville,Luna Lovegood|Luna,McGonagall|Minerva McGonagall,Fred Weasley|Fred,George Weasley|George,Bellatrix Lestrange|Bellatrix,Lucius Malfoy|Lucius,Remus Lupin|Lupin,Hedwig,Dudley Dursley|Dudley,Vernon Dursley,Petunia Dursley,Cedric Diggory|Cedric,Cho Chang|Cho,Molly Weasley,Arthur Weasley,Percy Weasley,Peter Pettigrew|Wormtail,Dolores Umbridge|Umbridge,Nearly Headless Nick,Moaning Myrtle,Fawkes,Buckbeak,Crookshanks,Scabbers,Nagini`,
+`Bill Weasley,Charlie Weasley,Fleur Delacour|Fleur,Viktor Krum|Krum,Mad-Eye Moody|Alastor Moody,Tonks|Nymphadora Tonks,Kingsley Shacklebolt,Gilderoy Lockhart|Lockhart,Quirrell,Filch|Argus Filch,Mrs Norris,Peeves,Kreacher,Winky,Hermione's cat,Seamus Finnigan,Dean Thomas,Lavender Brown,Parvati Patil,Padma Patil,Oliver Wood,Crabbe,Goyle,Pansy Parkinson,Narcissa Malfoy,Slughorn|Horace Slughorn,Trelawney|Sybill Trelawney,Sprout,Flitwick,Madam Pomfrey,Madam Hooch,Ollivander,Griphook,Aragog,Fang,Norbert,Grawp,Fudge|Cornelius Fudge,Rita Skeeter`,
+`Xenophilius Lovegood,Aberforth Dumbledore,Ariana Dumbledore,Gellert Grindelwald|Grindelwald,Bathilda Bagshot,Regulus Black,Andromeda Tonks,Ted Tonks,Teddy Lupin,Scorpius Malfoy,Albus Severus Potter,James Potter,Lily Potter,Rose Weasley,Hugo Weasley,Mundungus Fletcher,Arabella Figg,Barty Crouch,Ludo Bagman,Igor Karkaroff,Olympe Maxime|Madame Maxime,Rufus Scrimgeour,Pius Thicknesse,Yaxley,Dolohov,Fenrir Greyback,Rookwood,Amycus Carrow,Alecto Carrow,Firenze,Bane,Hokey,Wilhelmina Grubbly-Plank,Cuthbert Binns,Aurora Sinistra,Septima Vector`],
+
+["Name a Star Wars character",
+`Luke Skywalker|Luke,Darth Vader|Vader,Han Solo|Han,Princess Leia|Leia,Yoda,Chewbacca|Chewie,R2-D2,C-3PO,Obi-Wan Kenobi|Obi-Wan,Anakin Skywalker|Anakin,Grogu|Baby Yoda`,
+`Boba Fett,Jabba the Hutt|Jabba,Emperor Palpatine|Palpatine|Darth Sidious,Darth Maul,Padmé Amidala|Padme|Padmé,Qui-Gon Jinn,Mace Windu,Count Dooku,General Grievous,Jar Jar Binks,Lando Calrissian|Lando,Rey,Finn,Poe Dameron,Kylo Ren|Ben Solo,BB-8,The Mandalorian|Mando|Din Djarin,Ahsoka Tano|Ahsoka,Stormtrooper,Ewok,Wicket,Jango Fett,Admiral Ackbar,Grand Moff Tarkin|Tarkin`,
+`Captain Phasma,Snoke,General Hux,Rose Tico,Maz Kanata,Jyn Erso,Cassian Andor|Andor,K-2SO,Chirrut Îmwe,Saw Gerrera,Orson Krennic,Bodhi Rook,Rex|Captain Rex,Cad Bane,Asajj Ventress,Savage Opress,Kanan Jarrus,Ezra Bridger,Hera Syndulla,Sabine Wren,Zeb,Chopper,Grand Admiral Thrawn|Thrawn,Bo-Katan,Moff Gideon,Cara Dune,Greef Karga,IG-11,Fennec Shand,Watto,Sebulba,Nute Gunray,Shmi Skywalker,Owen Lars,Beru Lars,Wedge Antilles,Biggs Darklighter,Mon Mothma`,
+`Bail Organa,Plo Koon,Ki-Adi-Mundi,Kit Fisto,Aayla Secura,Shaak Ti,Luminara Unduli,Barriss Offee,Depa Billaba,Yaddle,Saesee Tiin,Even Piell,Oppo Rancisis,Bib Fortuna,Salacious Crumb,Max Rebo,Sy Snootles,Greedo,Dengar,IG-88,Bossk,Zuckuss,4-LOM,Nien Nunb,Mon Calamari,Admiral Piett,Captain Needa,Moff Jerjerrod,Rancor,Sarlacc,Dexter Jettster,Zam Wesell,Taun We,Lama Su,Poggle the Lesser,Wat Tambor,San Hill`],
+
+["Name a Pokémon",
+`Pikachu,Charizard,Bulbasaur,Charmander,Squirtle,Jigglypuff,Mewtwo,Eevee,Snorlax,Meowth,Psyduck,Gengar`,
+`Mew,Lucario,Greninja,Gyarados,Magikarp,Dragonite,Blastoise,Venusaur,Raichu,Pichu,Togepi,Lugia,Ho-Oh,Rayquaza,Arceus,Vulpix,Ninetales,Growlithe,Arcanine,Onix,Geodude,Machamp,Alakazam,Abra,Ditto,Lapras,Vaporeon,Jolteon,Flareon,Umbreon,Espeon,Sylveon,Pidgey,Rattata,Caterpie,Butterfree,Weedle,Zubat,Gardevoir,Blaziken,Sceptile,Mudkip,Torchic,Treecko`,
+`Cubone,Marowak,Slowpoke,Slowbro,Haunter,Gastly,Hitmonlee,Hitmonchan,Lickitung,Koffing,Weezing,Ekans,Arbok,Sandshrew,Nidoran,Clefairy,Oddish,Bellsprout,Tentacool,Ponyta,Rapidash,Magnemite,Farfetch'd,Doduo,Seel,Grimer,Shellder,Cloyster,Drowzee,Hypno,Krabby,Voltorb,Electrode,Exeggcute,Chansey,Kangaskhan,Horsea,Goldeen,Staryu,Starmie,Mr. Mime,Scyther,Jynx,Electabuzz,Magmar,Pinsir,Tauros,Aerodactyl,Articuno,Zapdos,Moltres,Dratini,Totodile,Cyndaquil,Chikorita,Piplup,Chimchar,Turtwig,Garchomp,Tyranitar,Metagross,Salamence,Dialga,Palkia,Giratina,Kyogre,Groudon`,
+`Unown,Smeargle,Shuckle,Delibird,Stantler,Dunsparce,Qwilfish,Corsola,Remoraid,Mantine,Skarmory,Phanpy,Smoochum,Miltank,Spinda,Luvdisc,Feebas,Milotic,Kecleon,Castform,Absol,Chimecho,Bidoof,Combee,Pachirisu,Chatot,Spiritomb,Rotom,Phione,Manaphy,Darkrai,Shaymin,Victini,Sewaddle,Trubbish,Garbodor,Vanillite,Klefki,Pyukumuku,Bruxish,Dhelmise,Falinks,Applin,Sinistea,Wooper,Quagsire,Sudowoodo,Wobbuffet,Girafarig,Pineco`],
+
+["Name a famous video game",
+`Minecraft,Fortnite,Mario|Super Mario Bros.,Tetris,Pac-Man,Pokémon|Pokemon,Call of Duty,Grand Theft Auto|GTA,The Legend of Zelda|Zelda,Roblox,Sonic|Sonic the Hedgehog,Mario Kart`,
+`FIFA|EA Sports FC,The Sims|Sims,Animal Crossing,Among Us,Halo,Overwatch,League of Legends,World of Warcraft,Candy Crush,Angry Birds,Super Smash Bros.|Smash Bros,Street Fighter,Mortal Kombat,Donkey Kong,Space Invaders,Pong,Red Dead Redemption,The Last of Us,God of War,Uncharted,Assassin's Creed,Elden Ring,Skyrim,Fallout,Apex Legends,Valorant,Counter-Strike,Rocket League,Splatoon,Kirby,Metroid,Final Fantasy,Resident Evil,Doom,Portal`,
+`Half-Life,BioShock,Mass Effect,Dark Souls,Bloodborne,Sekiro,Hollow Knight,Celeste,Stardew Valley,Terraria,Undertale,Cuphead,Hades,Journey,Limbo,Inside,Braid,Fez,Shovel Knight,Ori and the Blind Forest,Spelunky,Dead Cells,Celeste,The Witcher,Cyberpunk 2077,Horizon Zero Dawn,Ghost of Tsushima,Spider-Man,Batman: Arkham Asylum|Arkham Asylum,Metal Gear Solid,Silent Hill,Tomb Raider,Crash Bandicoot,Spyro,Ratchet & Clank,Jak and Daxter,Banjo-Kazooie,GoldenEye 007|GoldenEye,Starcraft,Diablo,Civilization,SimCity,Age of Empires`,
+`Myst,Riven,Grim Fandango,Monkey Island,Day of the Tentacle,Planescape: Torment,Baldur's Gate,Deus Ex,System Shock,Thief,Ultima,Zork,Rogue,NetHack,Lemmings,Prince of Persia,Another World,Elite,Frogger,Galaga,Asteroids,Centipede,Defender,Joust,Q*bert,Dig Dug,Burger Time,Bubble Bobble,Rampage,Paperboy,Marble Madness,Ikaruga,Okami,Shadow of the Colossus,Ico,Katamari Damacy,Psychonauts,Disco Elysium,Outer Wilds,Return of the Obra Dinn`],
+
+["Name a TV show",
+`Friends,The Simpsons|Simpsons,Game of Thrones,Breaking Bad,Stranger Things,The Office|Office,SpongeBob SquarePants|SpongeBob,Grey's Anatomy,Squid Game,Family Guy,The Big Bang Theory|Big Bang Theory`,
+`Seinfeld,How I Met Your Mother,Modern Family,The Walking Dead|Walking Dead,Wednesday,The Crown,Bridgerton,The Mandalorian,Brooklyn Nine-Nine,Parks and Recreation,Doctor Who,Sherlock,Peaky Blinders,The Sopranos|Sopranos,Lost,Prison Break,House,Dexter,Gilmore Girls,Glee,Euphoria,Succession,Ted Lasso,The Last of Us,House of the Dragon,Westworld,Black Mirror,Money Heist,Narcos,Ozark,South Park,Rick and Morty,Bluey,Peppa Pig`,
+`The Wire,Mad Men,Twin Peaks,The X-Files|X-Files,Buffy the Vampire Slayer|Buffy,Frasier,Cheers,M*A*S*H|MASH,I Love Lucy,The Twilight Zone|Twilight Zone,Star Trek,Fawlty Towers,Only Fools and Horses,Blackadder,The Fresh Prince of Bel-Air|Fresh Prince,Arrested Development,30 Rock,Community,Scrubs,Malcolm in the Middle,That '70s Show,Everybody Loves Raymond,The West Wing,ER,Six Feet Under,Fargo,True Detective,Mindhunter,The Bear,Severance,Shogun,The Boys,Invincible,Arcane,Avatar: The Last Airbender|Avatar,Adventure Time,Gravity Falls,BoJack Horseman`,
+`Deadwood,Rome,Boardwalk Empire,Hannibal,Halt and Catch Fire,The Leftovers,Six Feet Under,Oz,The Shield,Justified,Rectify,Enlightened,Freaks and Geeks,Undeclared,Firefly,Pushing Daisies,Veronica Mars,Party Down,Detectorists,Peep Show,The Thick of It,Spaced,The IT Crowd,Father Ted,The Young Ones,Red Dwarf,Twin Peaks: The Return,The Prisoner,Columbo,Murder, She Wrote,Kojak,Magnum, P.I.,Knight Rider,Airwolf,The A-Team,MacGyver,Miami Vice,Hill Street Blues,St. Elsewhere`],
+
+["Name a famous singer",
+`Taylor Swift,Beyoncé|Beyonce,Michael Jackson,Elvis Presley|Elvis,Rihanna,Adele,Madonna,Ed Sheeran,Justin Bieber,Lady Gaga,Ariana Grande,Billie Eilish,Drake`,
+`Whitney Houston,Mariah Carey,Celine Dion,Bruno Mars,The Weeknd,Shakira,Katy Perry,Dua Lipa,Harry Styles,Frank Sinatra,Elton John,Freddie Mercury,Prince,Stevie Wonder,Bob Marley,Dolly Parton,Britney Spears,Selena Gomez,Miley Cyrus,Olivia Rodrigo,Sabrina Carpenter,Bad Bunny,Eminem,Kanye West,Jay-Z,Snoop Dogg,Bob Dylan,John Lennon,Paul McCartney,David Bowie,Aretha Franklin,Tina Turner,Cher,Sam Smith,Post Malone,SZA,Doja Cat,Lizzo`,
+`Amy Winehouse,Kurt Cobain,Mick Jagger,Bono,Bruce Springsteen,Billy Joel,Johnny Cash,Ray Charles,Marvin Gaye,Otis Redding,James Brown,Etta James,Nina Simone,Ella Fitzgerald,Billie Holiday,Louis Armstrong,Dean Martin,Bing Crosby,Barbra Streisand,Janis Joplin,Jim Morrison,Ozzy Osbourne,Axl Rose,Jon Bon Jovi,Robbie Williams,George Michael,Kylie Minogue,Gwen Stefani,Alicia Keys,Usher,Chris Brown,Nicki Minaj,Cardi B,Kendrick Lamar,Travis Scott,Lana Del Rey,Hozier,Lewis Capaldi,Shawn Mendes,Camila Cabello,Charli XCX,Chappell Roan`,
+`Nick Drake,Elliott Smith,Jeff Buckley,Townes Van Zandt,Gram Parsons,Judee Sill,Karen Carpenter,Dusty Springfield,Sandy Denny,Nico,Scott Walker,Serge Gainsbourg,Jacques Brel,Édith Piaf|Edith Piaf,Charles Aznavour,Umm Kulthum,Fela Kuti,Cesária Évora,Mercedes Sosa,Caetano Veloso,Gilberto Gil,João Gilberto,Asha Bhosle,Lata Mangeshkar,Nusrat Fateh Ali Khan,Teresa Teng,Kyu Sakamoto,Hibari Misora,Björk|Bjork,Kate Bush,Tom Waits,Leonard Cohen,Joni Mitchell,Nick Cave,PJ Harvey,Sufjan Stevens,Joanna Newsom,Fiona Apple,Erykah Badu,D'Angelo`],
+
+["Name a famous band",
+`The Beatles|Beatles,Queen,The Rolling Stones|Rolling Stones,Coldplay,BTS,ABBA,Nirvana,Led Zeppelin,AC/DC,Metallica,One Direction,Imagine Dragons`,
+`Pink Floyd,U2,Guns N' Roses|Guns N Roses,Maroon 5,Linkin Park,Red Hot Chili Peppers,Green Day,Foo Fighters,Arctic Monkeys,Oasis,Radiohead,The Who,Aerosmith,Bon Jovi,Kiss,Fleetwood Mac,The Eagles|Eagles,The Beach Boys|Beach Boys,Black Sabbath,Iron Maiden,Backstreet Boys,NSYNC,Spice Girls,Destiny's Child,BLACKPINK|Blackpink,Little Mix,Twenty One Pilots,Fall Out Boy,Paramore,My Chemical Romance,The Killers,Muse,Gorillaz,Daft Punk,Bee Gees`,
+`The Doors,The Clash,Sex Pistols,Ramones,The Smiths,The Cure,Joy Division,New Order,Depeche Mode,Duran Duran,The Police,Talking Heads,Blondie,R.E.M.|REM,Pearl Jam,Soundgarden,Alice in Chains,Weezer,Blink-182,The Strokes,The White Stripes,Kings of Leon,Florence and the Machine,Mumford & Sons,Vampire Weekend,Tame Impala,Arcade Fire,The National,Haim,Bastille,Kaiser Chiefs,Blur,Pulp,Elbow,The Verve,Stereophonics,Take That,Westlife,Boyzone,TLC,En Vogue,Earth, Wind & Fire|Earth Wind and Fire,The Jackson 5,The Supremes`,
+`The Velvet Underground,Television,The Stooges,MC5,Big Star,The Byrds,Buffalo Springfield,Love,Captain Beefheart and His Magic Band,Can,Neu!,Kraftwerk,Faust,Tangerine Dream,Slint,Pixies,Sonic Youth,Dinosaur Jr.,Hüsker Dü,The Replacements,Mission of Burma,Wire,Gang of Four,The Fall,Magazine,Cocteau Twins,My Bloody Valentine,Slowdive,Stereolab,Broadcast,Godspeed You! Black Emperor,Mogwai,Sigur Rós,Neutral Milk Hotel,Built to Spill,Pavement,Guided by Voices,Galaxie 500,Low,Yo La Tengo`],
+
+["Name a sport",
+`Soccer|Football,Basketball,Baseball,Tennis,Golf,Swimming,American football,Hockey|Ice hockey,Volleyball,Boxing,Running|Track,Cricket,Rugby`,
+`Badminton,Table tennis|Ping pong,Cycling,Skiing,Snowboarding,Surfing,Skateboarding,Wrestling,Gymnastics,Bowling,Lacrosse,Softball,Handball,Water polo,Rowing,Sailing,Archery,Fencing,Judo,Karate,Taekwondo,MMA,Figure skating,Formula 1|Motor racing,Horse racing,Polo,Squash,Darts,Snooker,Pool|Billiards,Climbing,Triathlon,Marathon`,
+`Curling,Bobsled,Luge,Skeleton,Biathlon,Pickleball,Padel,Netball,Hurling,Gaelic football,Australian rules football|Aussie rules,Kabaddi,Sepak takraw,Jai alai,Croquet,Bocce,Pétanque,Lawn bowls,Dodgeball,Ultimate frisbee|Ultimate,Disc golf,Kitesurfing,Windsurfing,Wakeboarding,Water skiing,Canoeing,Kayaking,Diving,Synchronized swimming,BMX,Motocross,Rally,NASCAR,Rodeo,Dressage,Show jumping,Sumo,Kendo,Muay Thai,Kickboxing`,
+`Hurling,Shinty,Camogie,Korfball,Bandy,Floorball,Underwater hockey,Underwater rugby,Octopush,Bossaball,Footvolley,Teqball,Sepak takraw,Chess boxing,Quidditch|Quadball,Tchoukball,Pesäpallo,Kin-ball,Fistball,Racquetball,Real tennis,Rackets,Fives,Pelota,Buzkashi,Kok-boru,Yabusame,Glima,Schwingen,Bull riding,Barrel racing,Tug of war,Caber toss,Hammer throw,Sheaf toss,Stone skipping,Bog snorkelling,Cheese rolling,Toe wrestling,Wife carrying`],
+
+["Name an NBA team",
+`Lakers|Los Angeles Lakers,Celtics|Boston Celtics,Bulls|Chicago Bulls,Warriors|Golden State Warriors,Knicks|New York Knicks,Heat|Miami Heat`,
+`Nets|Brooklyn Nets,76ers|Sixers|Philadelphia 76ers,Clippers|LA Clippers,Spurs|San Antonio Spurs,Mavericks|Mavs|Dallas Mavericks,Rockets|Houston Rockets,Suns|Phoenix Suns,Bucks|Milwaukee Bucks,Raptors|Toronto Raptors,Nuggets|Denver Nuggets,Cavaliers|Cavs|Cleveland Cavaliers,Thunder|Oklahoma City Thunder`,
+`Pistons|Detroit Pistons,Jazz|Utah Jazz,Trail Blazers|Blazers|Portland Trail Blazers,Hawks|Atlanta Hawks,Kings|Sacramento Kings,Timberwolves|Wolves|Minnesota Timberwolves,Pacers|Indiana Pacers,Grizzlies|Memphis Grizzlies,Pelicans|New Orleans Pelicans,Magic|Orlando Magic,Hornets|Charlotte Hornets,Wizards|Washington Wizards`,
+`SuperSonics|Seattle SuperSonics|Sonics,Bobcats|Charlotte Bobcats,Vancouver Grizzlies,New Jersey Nets,Washington Bullets|Bullets,Buffalo Braves,Kansas City Kings,Minneapolis Lakers,Syracuse Nationals,Fort Wayne Pistons,Rochester Royals,Cincinnati Royals,San Diego Rockets,San Diego Clippers,New Orleans Jazz,Baltimore Bullets,Tri-Cities Blackhawks,Anderson Packers,Sheboygan Red Skins,Waterloo Hawks,Indianapolis Olympians,Providence Steamrollers,Toronto Huskies,St. Louis Bombers,Chicago Stags`],
+
+["Name an NFL team",
+`Cowboys|Dallas Cowboys,Patriots|New England Patriots,Packers|Green Bay Packers,Chiefs|Kansas City Chiefs,Eagles|Philadelphia Eagles,49ers|Niners|San Francisco 49ers,Steelers|Pittsburgh Steelers`,
+`Giants|New York Giants,Bears|Chicago Bears,Broncos|Denver Broncos,Raiders|Las Vegas Raiders,Seahawks|Seattle Seahawks,Dolphins|Miami Dolphins,Jets|New York Jets,Rams|Los Angeles Rams,Ravens|Baltimore Ravens,Bills|Buffalo Bills,Saints|New Orleans Saints,Buccaneers|Bucs|Tampa Bay Buccaneers,Vikings|Minnesota Vikings,Lions|Detroit Lions`,
+`Browns|Cleveland Browns,Bengals|Cincinnati Bengals,Colts|Indianapolis Colts,Chargers|Los Angeles Chargers,Falcons|Atlanta Falcons,Panthers|Carolina Panthers,Cardinals|Arizona Cardinals,Texans|Houston Texans,Titans|Tennessee Titans,Jaguars|Jags|Jacksonville Jaguars,Commanders|Washington Commanders`,
+`Washington Redskins|Redskins,Houston Oilers|Oilers,St. Louis Rams,San Diego Chargers,Oakland Raiders,Los Angeles Raiders,Baltimore Colts,Boston Patriots,St. Louis Cardinals,Phoenix Cardinals,Tennessee Oilers,Washington Football Team,Decatur Staleys,Canton Bulldogs,Frankford Yellow Jackets,Pottsville Maroons,Duluth Eskimos,Providence Steam Roller,Portsmouth Spartans,Dallas Texans,Boston Yanks,Brooklyn Dodgers,Chicago Cardinals,New York Yanks,Pittsburgh Pirates`],
+
+["Name a Premier League football club",
+`Manchester United|Man United|Man Utd,Liverpool,Arsenal,Chelsea,Manchester City|Man City,Tottenham|Spurs|Tottenham Hotspur`,
+`Newcastle|Newcastle United,Everton,West Ham|West Ham United,Aston Villa|Villa,Leicester|Leicester City,Leeds|Leeds United,Southampton,Wolves|Wolverhampton Wanderers,Crystal Palace,Brighton|Brighton & Hove Albion,Fulham,Nottingham Forest|Forest,Brentford,Bournemouth|AFC Bournemouth,Burnley,Sunderland`,
+`Blackburn Rovers|Blackburn,Middlesbrough,Sheffield United,Sheffield Wednesday,Norwich|Norwich City,Watford,West Brom|West Bromwich Albion,Stoke|Stoke City,Swansea|Swansea City,Cardiff|Cardiff City,Hull|Hull City,Bolton|Bolton Wanderers,Wigan|Wigan Athletic,Birmingham|Birmingham City,Portsmouth,Reading,QPR|Queens Park Rangers,Huddersfield|Huddersfield Town,Luton|Luton Town,Ipswich|Ipswich Town`,
+`Coventry City|Coventry,Derby County|Derby,Wimbledon,Oldham Athletic|Oldham,Swindon Town|Swindon,Barnsley,Bradford City|Bradford,Charlton Athletic|Charlton,Blackpool`],
+
+["Name a US president",
+`George Washington|Washington,Abraham Lincoln|Lincoln,Barack Obama|Obama,Donald Trump|Trump,Joe Biden|Biden,John F. Kennedy|JFK|Kennedy,Thomas Jefferson|Jefferson,Ronald Reagan|Reagan,Bill Clinton|Clinton`,
+`George W. Bush|George Bush|Bush,Franklin D. Roosevelt|FDR|Franklin Roosevelt,Theodore Roosevelt|Teddy Roosevelt|Roosevelt,Richard Nixon|Nixon,Jimmy Carter|Carter,George H. W. Bush,Dwight D. Eisenhower|Eisenhower|Ike,Harry S. Truman|Truman,Lyndon B. Johnson|LBJ,Gerald Ford|Ford,John Adams|Adams,Andrew Jackson|Jackson,James Madison|Madison,Ulysses S. Grant|Grant`,
+`James Monroe|Monroe,John Quincy Adams,Woodrow Wilson|Wilson,Herbert Hoover|Hoover,Calvin Coolidge|Coolidge,Warren G. Harding|Harding,William Howard Taft|Taft,William McKinley|McKinley,Grover Cleveland|Cleveland,Benjamin Harrison,William Henry Harrison,James K. Polk|Polk,Zachary Taylor|Taylor,Andrew Johnson`,
+`Martin Van Buren|Van Buren,John Tyler|Tyler,Millard Fillmore|Fillmore,Franklin Pierce|Pierce,James Buchanan|Buchanan,Rutherford B. Hayes|Hayes,James A. Garfield|Garfield,Chester A. Arthur|Arthur`],
+
+["Name a famous scientist",
+`Albert Einstein|Einstein,Isaac Newton|Newton,Charles Darwin|Darwin,Marie Curie|Curie,Stephen Hawking|Hawking,Galileo|Galileo Galilei,Nikola Tesla|Tesla,Thomas Edison|Edison`,
+`Alexander Graham Bell,Louis Pasteur|Pasteur,Copernicus|Nicolaus Copernicus,Aristotle,Archimedes,Pythagoras,Gregor Mendel|Mendel,Alexander Fleming|Fleming,Leonardo da Vinci|Da Vinci,Benjamin Franklin|Franklin,Neil deGrasse Tyson,Carl Sagan|Sagan,Richard Feynman|Feynman,Niels Bohr|Bohr,Max Planck|Planck,Ada Lovelace|Lovelace,Alan Turing|Turing,Rosalind Franklin,Jane Goodall|Goodall,Michael Faraday|Faraday,Johannes Kepler|Kepler,Dmitri Mendeleev|Mendeleev`,
+`Robert Oppenheimer|Oppenheimer,Werner Heisenberg|Heisenberg,Erwin Schrödinger|Schrodinger,Ernest Rutherford|Rutherford,James Clerk Maxwell|Maxwell,Paul Dirac|Dirac,Enrico Fermi|Fermi,Linus Pauling|Pauling,James Watson|Watson,Francis Crick|Crick,Edwin Hubble|Hubble,Tycho Brahe,Robert Hooke|Hooke,Robert Boyle|Boyle,Antoine Lavoisier|Lavoisier,John Dalton|Dalton,Carl Linnaeus|Linnaeus,Rachel Carson,Katherine Johnson,Grace Hopper,Edward Jenner|Jenner,Florence Nightingale,Alfred Nobel|Nobel,Euclid,Hippocrates,Ptolemy,Leonhard Euler|Euler,Carl Friedrich Gauss|Gauss`,
+`Emmy Noether|Noether,Lise Meitner|Meitner,Chien-Shiung Wu,Srinivasa Ramanujan|Ramanujan,Barbara McClintock,Dorothy Hodgkin,Ibn al-Haytham|Alhazen,Al-Khwarizmi,Avicenna|Ibn Sina,Hypatia,Antonie van Leeuwenhoek|Leeuwenhoek,Christiaan Huygens|Huygens,Blaise Pascal|Pascal,Gottfried Leibniz|Leibniz,Alessandro Volta|Volta,André-Marie Ampère|Ampere,Georg Ohm|Ohm,Heinrich Hertz|Hertz,Wilhelm Röntgen|Rontgen,Henri Becquerel,Pierre Curie,Niels Bohr,Subrahmanyan Chandrasekhar|Chandrasekhar,Vera Rubin,Jocelyn Bell Burnell,Henrietta Leavitt,Cecilia Payne-Gaposchkin,Fritz Haber,Rudolf Virchow,Santiago Ramón y Cajal`],
+
+["Name a famous painter",
+`Leonardo da Vinci|Da Vinci|Leonardo,Pablo Picasso|Picasso,Vincent van Gogh|Van Gogh,Michelangelo,Claude Monet|Monet,Rembrandt,Salvador Dalí|Dali|Dalí,Andy Warhol|Warhol,Frida Kahlo|Frida|Kahlo`,
+`Raphael,Edvard Munch|Munch,Johannes Vermeer|Vermeer,Henri Matisse|Matisse,Paul Cézanne|Cezanne,Pierre-Auguste Renoir|Renoir,Edgar Degas|Degas,Jackson Pollock|Pollock,Georgia O'Keeffe|O'Keeffe,Gustav Klimt|Klimt,Sandro Botticelli|Botticelli,Caravaggio,Francisco Goya|Goya,Diego Velázquez|Velazquez,Bob Ross,Banksy,Keith Haring,Jean-Michel Basquiat|Basquiat,Roy Lichtenstein|Lichtenstein,René Magritte|Magritte,Wassily Kandinsky|Kandinsky,Piet Mondrian|Mondrian,Paul Gauguin|Gauguin,J. M. W. Turner|Turner,John Constable|Constable`,
+`Titian,El Greco,Peter Paul Rubens|Rubens,Hieronymus Bosch|Bosch,Pieter Bruegel|Bruegel,Jan van Eyck|Van Eyck,Albrecht Dürer|Durer,Hans Holbein|Holbein,Joan Miró|Miro,Marc Chagall|Chagall,Mark Rothko|Rothko,Edward Hopper|Hopper,Grant Wood,Norman Rockwell|Rockwell,Andrew Wyeth|Wyeth,Georges Seurat|Seurat,Henri de Toulouse-Lautrec|Toulouse-Lautrec,Édouard Manet|Manet,Camille Pissarro|Pissarro,Mary Cassatt|Cassatt,Berthe Morisot,Egon Schiele|Schiele,Francis Bacon,Lucian Freud,David Hockney|Hockney,Paul Klee|Klee,Amedeo Modigliani|Modigliani,Hokusai|Katsushika Hokusai,William Blake|Blake,Caspar David Friedrich`,
+`Giotto,Fra Angelico,Piero della Francesca,Masaccio,Andrea Mantegna|Mantegna,Giovanni Bellini|Bellini,Tintoretto,Paolo Veronese|Veronese,Artemisia Gentileschi|Gentileschi,Nicolas Poussin|Poussin,Jean-Antoine Watteau|Watteau,Jean-Honoré Fragonard|Fragonard,Jacques-Louis David,Jean-Auguste-Dominique Ingres|Ingres,Eugène Delacroix|Delacroix,Théodore Géricault|Gericault,Gustave Courbet|Courbet,Jean-François Millet,Camille Corot|Corot,Alfred Sisley|Sisley,Gustave Caillebotte|Caillebotte,Pierre Bonnard|Bonnard,Édouard Vuillard,Odilon Redon,Félix Vallotton,James McNeill Whistler|Whistler,John Singer Sargent|Sargent,Winslow Homer,Thomas Eakins,Frederic Church,Albert Bierstadt,Hilma af Klint,Kazimir Malevich|Malevich`],
+
+["Name a city in the world",
+`New York,London,Paris,Tokyo,Los Angeles,Rome,Sydney,Dubai,Hong Kong,Chicago,Beijing,Moscow`,
+`Berlin,Madrid,Barcelona,Toronto,Mumbai,Delhi,Shanghai,Singapore,Bangkok,Istanbul,Cairo,Rio de Janeiro,São Paulo|Sao Paulo,Mexico City,Buenos Aires,Amsterdam,Venice,Florence,Milan,Vienna,Prague,Dublin,Edinburgh,Lisbon,Athens,Seoul,Las Vegas,Miami,San Francisco,Boston,Seattle,Vancouver,Montreal,Melbourne,Cape Town`,
+`Kyoto,Osaka,Manila,Jakarta,Kuala Lumpur,Hanoi,Ho Chi Minh City|Saigon,Taipei,Karachi,Lahore,Dhaka,Kolkata,Bangalore|Bengaluru,Chennai,Tehran,Baghdad,Riyadh,Jeddah,Doha,Abu Dhabi,Tel Aviv,Jerusalem,Beirut,Nairobi,Lagos,Johannesburg,Casablanca,Marrakesh,Addis Ababa,Accra,Havana,Lima,Bogotá|Bogota,Santiago,Caracas,Quito,Montevideo,Stockholm,Oslo,Copenhagen,Helsinki,Reykjavik,Warsaw,Budapest,Brussels,Zurich,Geneva,Munich,Hamburg,Naples`,
+`Ulaanbaatar,Almaty,Tashkent,Samarkand,Tbilisi,Yerevan,Baku,Kathmandu,Thimphu,Colombo,Yangon,Phnom Penh,Vientiane,Luang Prabang,Chiang Mai,Cebu,Davao,Surabaya,Bandung,Medan,Perth,Adelaide,Brisbane,Auckland,Wellington,Christchurch,Hobart,Darwin,Nouméa,Suva,Honolulu,Anchorage,Reykjavík,Tromsø,Nuuk,Valparaíso,Cusco,La Paz,Asunción,Timbuktu,Zanzibar,Mombasa,Dar es Salaam,Kinshasa,Luanda,Windhoek,Antananarivo,Port Louis,Tunis,Algiers`],
+
+["Name a country in North or South America",
+`United States|USA|America,Canada,Mexico,Brazil,Argentina`,
+`Chile,Peru,Colombia,Venezuela,Cuba,Jamaica,Ecuador,Bolivia,Uruguay,Paraguay,Panama,Costa Rica,Guatemala,Honduras,Haiti,Dominican Republic,Puerto Rico,Bahamas,Nicaragua,El Salvador`,
+`Belize,Guyana,Suriname,Trinidad and Tobago|Trinidad,Barbados,Grenada,Saint Lucia|St Lucia,Antigua and Barbuda|Antigua,Dominica,Saint Vincent and the Grenadines|St Vincent,Saint Kitts and Nevis|St Kitts`,
+`French Guiana,Greenland,Bermuda,Aruba,Curaçao|Curacao,Martinique,Guadeloupe,Cayman Islands,Turks and Caicos,Falkland Islands,Montserrat,Anguilla,Sint Maarten,Bonaire,British Virgin Islands,US Virgin Islands`],
+
+["Name a language",
+`English,Spanish,French,Chinese|Mandarin,German,Japanese,Italian,Arabic,Russian,Portuguese,Hindi,Korean`,
+`Dutch,Greek,Swedish,Norwegian,Danish,Finnish,Polish,Turkish,Hebrew,Latin,Cantonese,Vietnamese,Thai,Urdu,Bengali,Punjabi,Tamil,Indonesian,Malay,Tagalog|Filipino,Swahili,Persian|Farsi,Irish|Gaelic,Welsh,Ukrainian,Czech,Hungarian,Romanian,Sign language|ASL`,
+`Icelandic,Catalan,Basque,Galician,Scottish Gaelic,Breton,Cornish,Manx,Maltese,Albanian,Serbian,Croatian,Bosnian,Slovenian,Slovak,Bulgarian,Macedonian,Lithuanian,Latvian,Estonian,Georgian,Armenian,Azerbaijani,Kazakh,Uzbek,Mongolian,Tibetan,Nepali,Sinhala,Burmese,Khmer,Lao,Javanese,Marathi,Gujarati,Telugu,Kannada,Malayalam,Pashto,Kurdish,Amharic,Yoruba,Igbo,Hausa,Zulu,Xhosa,Afrikaans,Somali,Maori,Hawaiian,Esperanto,Sanskrit,Yiddish`,
+`Quechua,Guarani,Aymara,Nahuatl,Maya|Yucatec Maya,Cherokee,Navajo,Lakota,Cree,Inuktitut,Greenlandic,Sami,Faroese,Frisian,Luxembourgish,Romansh,Ladino,Occitan,Sardinian,Corsican,Sorbian,Kashubian,Rusyn,Chechen,Ossetian,Abkhaz,Tatar,Bashkir,Chuvash,Yakut,Uyghur,Dzongkha,Tok Pisin,Bislama,Fijian,Samoan,Tongan,Malagasy,Wolof,Tigrinya,Oromo,Shona,Sesotho,Tswana,Kinyarwanda,Lingala,Klingon,Elvish|Quenya|Sindarin`],
+
+["Name a holiday or celebration",
+`Christmas,Halloween,Easter,Thanksgiving,New Year's|New Year,Birthday,Valentine's Day|Valentines,Hanukkah|Chanukah,Diwali,Independence Day|Fourth of July|July 4th`,
+`Ramadan,Eid|Eid al-Fitr,Chinese New Year|Lunar New Year,St. Patrick's Day|St Patrick's Day,Mother's Day,Father's Day,Passover,Kwanzaa,Day of the Dead|Día de los Muertos,Mardi Gras,Carnival,Holi,Labor Day,Memorial Day,Boxing Day,Good Friday,Christmas Eve,New Year's Eve,April Fools' Day|April Fools,Earth Day,Wedding,Anniversary,Graduation,Bonfire Night|Guy Fawkes Night,Cinco de Mayo,Oktoberfest`,
+`Yom Kippur,Rosh Hashanah,Purim,Sukkot,Eid al-Adha,Mawlid,Vesak,Lent,Ash Wednesday,Pentecost,Epiphany,All Saints' Day,Canada Day,Bastille Day,Australia Day,Anzac Day,Remembrance Day,Veterans Day,Martin Luther King Jr. Day|MLK Day,Presidents' Day,Juneteenth,Groundhog Day,Pi Day,Burns Night,St. Andrew's Day,St. David's Day,Hogmanay,Midsummer,Mid-Autumn Festival,Dragon Boat Festival,Lantern Festival,Navratri,Raksha Bandhan,Onam,Pongal,Songkran,Loy Krathong,Tết|Tet,Nowruz,Hanami`,
+`Obon,Setsubun,Tanabata,Shichi-Go-San,Chuseok,Seollal,Qingming,Double Ninth Festival,Losar,Tihar,Dashain,Ganesh Chaturthi,Durga Puja,Baisakhi|Vaisakhi,Lohri,Makar Sankranti,Losar,Inti Raymi,Fiestas Patrias,Las Posadas,Semana Santa,La Tomatina,San Fermín,Walpurgis Night,Krampusnacht,St. Lucia Day,Sinterklaas,King's Day|Koningsdag,Up Helly Aa,Beltane,Imbolc,Lughnasadh,Samhain,Yule,Ostara,Mabon,Litha,Saturnalia,Lupercalia,Festivus`],
+
+["Name a mythical creature",
+`Dragon,Unicorn,Mermaid,Vampire,Werewolf,Ghost,Zombie,Fairy,Phoenix,Bigfoot|Sasquatch,Troll,Elf`,
+`Goblin,Dwarf,Giant,Centaur,Pegasus,Minotaur,Medusa,Cyclops,Griffin|Gryphon,Hydra,Kraken,Loch Ness Monster|Nessie,Yeti,Leprechaun,Gnome,Ogre,Witch,Genie|Djinn,Sphinx,Siren,Mummy,Banshee,Chupacabra,Basilisk,Satyr|Faun,Pixie,Sprite,Wizard,Orc,Hobbit,Demon,Angel`,
+`Kitsune,Kappa,Tengu,Oni,Yokai,Wendigo,Thunderbird,Jackalope,Mothman,Chimera,Manticore,Cerberus,Harpy,Gorgon,Nymph,Dryad,Naiad,Valkyrie,Kelpie,Selkie,Wyvern,Cockatrice,Hippogriff,Leviathan,Behemoth,Golem,Gargoyle,Imp,Succubus,Incubus,Poltergeist,Wraith,Lich,Ent,Fenrir,Jörmungandr|Jormungandr,Sleipnir,Bunyip,Yowie,Qilin|Kirin,Baku,Naga,Garuda,Rakshasa`,
+`Nuckelavee,Each-uisge,Barghest,Black Shuck,Bean nighe,Boggart,Brownie,Redcap,Púca|Pooka,Dullahan,Changeling,Tikbalang,Aswang,Manananggal,Kapre,Duwende,Mapinguari,Curupira,Boitatá,Encantado,Tokoloshe,Impundulu,Mokele-mbembe,Grootslang,Adze,Anansi,Bakunawa,Ahool,Orang pendek,Jiangshi,Huli jing,Nian,Pixiu,Bai Ze,Hakutaku,Nue,Tsuchinoko,Rokurokubi,Nopperabō,Kuchisake-onna`],
+
+["Name a hobby",
+`Reading,Gaming|Video games,Cooking,Drawing,Painting,Singing,Dancing,Fishing,Gardening,Hiking,Photography,Swimming`,
+`Knitting,Sewing,Baking,Writing,Playing guitar|Guitar,Piano,Camping,Cycling,Running,Yoga,Chess,Puzzles|Jigsaw puzzles,Collecting,Stamp collecting,Coin collecting,Bird watching|Birdwatching,Skateboarding,Surfing,Woodworking,Crafts|Crafting,Scrapbooking,Blogging,Podcasting,Traveling|Travel,Watching movies|Movies,Shopping,Board games,Lego,Model building,Pottery`,
+`Crochet,Embroidery,Cross-stitch,Quilting,Calligraphy,Origami,Juggling,Magic tricks,Rock climbing,Bouldering,Kayaking,Sailing,Scuba diving,Snorkeling,Geocaching,Metal detecting,Astronomy|Stargazing,Beekeeping,Foraging,Brewing|Home brewing,Wine tasting,Karaoke,Cosplay,LARPing|LARP,Dungeons & Dragons|D&D,Archery,Fencing,Martial arts,Bowling,Darts,Train spotting,Plane spotting,Genealogy,Journaling,Bullet journaling,Meditation,Volunteering`,
+`Bonsai,Ikebana,Kintsugi,Lapidary,Taxidermy,Bookbinding,Letterpress,Lino printing,Screen printing,Glassblowing,Blacksmithing,Leatherworking,Whittling,Pyrography,Macramé|Macrame,Tatting,Bobbin lace,Spinning|Yarn spinning,Weaving,Felting,Candle making,Soap making,Lockpicking,Ham radio,Kite flying,Falconry,Dowsing,Urban exploring,Storm chasing,Competitive eating,Speedcubing,Speedrunning,Lucid dreaming,Ventriloquism,Unicycling,Slacklining,Parkour,Freediving,Spelunking|Caving`]
 ];
 
 const TIERS = [
@@ -973,28 +1335,14 @@ function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = 
 function shuffled(n, rng) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function todayKey() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
 function dailyNumber(key) { const [y, m, d] = key.split("-").map(Number); return Math.floor((Date.UTC(y, m - 1, d) - Date.UTC(2026, 11, 1)) / 864e5) + 1; }
-// ---- prompt store: hand-written ones live in this file, the rest in prompts/w/<n>.json ----
-const HAND_PER_GAME = 3;   // quick games mix a few broad hand-written prompts with generated ones
-let promptIndex = null;
-const promptCache = new Map();
-async function loadPromptIndex() {
-  if (promptIndex) return promptIndex;
-  try { const r = await fetch("prompts/index.json"); if (!r.ok) throw 0; promptIndex = await r.json(); }
-  catch { promptIndex = { count: 0, hand: PROMPTS.length, order: PROMPTS.map((_, i) => "h" + i) }; }
-  return promptIndex;
-}
+// ---- prompt store: every prompt is hand-written in PROMPTS above ----
 const normId = id => typeof id === "number" ? "h" + id : String(id);
 async function getPrompt(id) {
   id = normId(id);
-  if (id[0] === "h") return PROMPTS[+id.slice(1)] || PROMPTS[0];
-  if (promptCache.has(id)) return promptCache.get(id);
-  const r = await fetch(`prompts/w/${id.slice(1)}.json`);
-  if (!r.ok) throw new Error("missing prompt " + id);
-  const pr = await r.json();
-  promptCache.set(id, pr);
-  return pr;
+  const p = id[0] === "h" ? PROMPTS[+id.slice(1)] : null;
+  if (!p) throw new Error("missing prompt " + id);
+  return p;
 }
-// Fetch all of a game's prompts up front; anything that fails to load is swapped for a hand-written one.
 async function loadGamePrompts(ids) {
   const used = new Set(ids);
   return Promise.all(ids.map(async id => {
@@ -1002,20 +1350,20 @@ async function loadGamePrompts(ids) {
     catch { let h; do { h = "h" + Math.floor(Math.random() * PROMPTS.length); } while (used.has(h)); used.add(h); return PROMPTS[+h.slice(1)]; }
   }));
 }
-async function randomPromptIds() {
-  const idx = await loadPromptIndex();
-  const hand = shuffled(PROMPTS.length, Math.random).slice(0, idx.count ? HAND_PER_GAME : ROUNDS).map(i => "h" + i);
-  const gen = [];
-  // the schedule is ordered best-known first; bias picks toward the front so quick games stay recognisable
-  const wOrder = idx.order.filter(x => x[0] === "w");
-  while (gen.length < ROUNDS - hand.length && wOrder.length) { const id = wOrder[Math.floor(wOrder.length * Math.pow(Math.random(), 2.2))]; if (!gen.includes(id)) gen.push(id); }
-  return shuffled(ROUNDS, Math.random).map(i => [...hand, ...gen][i]);
+async function randomPromptIds() { return shuffled(PROMPTS.length, Math.random).slice(0, ROUNDS).map(i => "h" + i); }
+// The daily walks a fixed schedule: prompts are shuffled in blocks of 100 (in the order they were added),
+// 10 a day, so no prompt repeats until every one has been used. Add new prompts at the END of PROMPTS.
+const SCHEDULE_BLOCK = 100;
+function dailySchedule() {
+  const order = [];
+  for (let b = 0; b < PROMPTS.length; b += SCHEDULE_BLOCK) {
+    const n = Math.min(SCHEDULE_BLOCK, PROMPTS.length - b);
+    shuffled(n, mulberry32(hashStr("constellation-schedule-" + b))).forEach(i => order.push("h" + (b + i)));
+  }
+  return order;
 }
-// The daily walks through one fixed shuffled schedule of every prompt, 10 a day, so nothing repeats
-// until the whole schedule has been used (about 1,000 days).
 async function dailyPrompts(key) {
-  const idx = await loadPromptIndex();
-  const o = idx.order, start = ((dailyNumber(key) - 1) * ROUNDS) % o.length;
+  const o = dailySchedule(), start = ((dailyNumber(key) - 1) * ROUNDS) % o.length;
   return Array.from({ length: ROUNDS }, (_, k) => o[(start + k) % o.length]);
 }
 
@@ -1279,7 +1627,7 @@ function showMenu() {
   game = null;
   state = "menu";
   setAccent("#a66bff");
-  $("menuTitle").innerHTML = `<span class="star">✦</span>` + [..."CONSTELLATION"].map((c, i) => `<span class="l${i >= 7 ? " c" : ""}" style="--i:${i}">${c}</span>`).join("");
+  $("menuTitle").innerHTML = `<span class="biglogo">${document.querySelector("#logo .lgo").outerHTML}</span>` + `<span class="rainbow">${[..."CONSTELLATION"].map((c, i) => `<span class="l" style="--i:${i}">${c}</span>`).join("")}</span>`;
   const key = todayKey(), done = load("deepcut-daily-" + key, null);
   $("mDailyDesc").textContent = done ? `Done for today. Come back tomorrow for #${dailyNumber(key) + 1}` : `Daily #${dailyNumber(key)}: same 10 prompts for everyone`;
   $("mDailyBadge").innerHTML = done ? `today<b>${done.total}</b>` : "";
