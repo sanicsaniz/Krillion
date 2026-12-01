@@ -1727,8 +1727,8 @@ async function showEndMulti(rows) {
 // ================= accounts + leaderboards (Supabase) =================
 // Fill these in from Supabase: Project Settings -> API. The anon key is public by design;
 // the database rules in supabase/schema.sql decide what it can do.
-const SUPABASE_URL = "";
-const SUPABASE_ANON_KEY = "";
+const SUPABASE_URL = "https://fwlitfhtokjfspbusojn.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_-t53Kx_aorQoTtY8yFyu4w_bVw_MqDT";
 const EMAIL_DOMAIN = "players.constellation.example";   // usernames become <name>@this, no emails are ever sent
 const SB_SRC = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js";
 const MOCK_CLOUD = new URLSearchParams(location.search).has("mockcloud");   // offline test mode
