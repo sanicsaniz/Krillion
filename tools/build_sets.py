@@ -126,6 +126,15 @@ SETS = {
     "Name a girl's name": inst("Q11879590", 3, sub=False), "Name a boy's name": inst("Q12308941", 3, sub=False),
     "Name a mushroom": taxon("Q764"), "Name a font or typeface": inst("Q17451", 2),
     "Name a soccer club": inst("Q476028", 12, sub=False), "Name a stadium": inst("Q483110", 6),
+    "Name a shark": taxon("Q7372"), "Name a spider": taxon("Q1357"), "Name a butterfly or moth": taxon("Q28319"), "Name a beetle": taxon("Q22671"),
+    "Name a whale or dolphin": taxon("Q160"), "Name a monkey or ape": taxon("Q7380"), "Name a parrot": taxon("Q31431"), "Name an owl": taxon("Q25222"),
+    "Name a wild cat": taxon("Q25265"), "Name a rodent": taxon("Q10850"), "Name a frog or toad": taxon("Q53636"), "Name a cactus or succulent": taxon("Q14560"),
+    "Name an orchid": taxon("Q25308"), "Name an architect": job(["Q42973"], 8), "Name a film director": job(["Q2526255"], 12), "Name a comedian": job(["Q245068"], 6),
+    "Name a chef": job(["Q3499072"], 4), "Name an astronaut": job(["Q11631"], 3), "Name an explorer": job(["Q11900058"], 6), "Name an inventor": job(["Q205375"], 8),
+    "Name a god or goddess (any mythology)": inst("Q178885", 3), "Name a bridge": inst("Q12280", 5), "Name a castle": inst("Q23413", 5), "Name a museum": inst("Q33506", 10),
+    "Name a skyscraper": inst("Q11303", 5), "Name a national park": inst("Q46169", 5), "Name a sea or ocean": "VALUES ?t { wd:Q165 wd:Q9430 } ?a wdt:P31 ?t . " + EN,
+    "Name a TV channel": inst("Q2001305", 6), "Name a comic book character": inst("Q1114461", 6), "Name a fictional character": inst("Q95074", 20),
+    "Name a theme park": inst("Q2416723", 3), "Name a cathedral": inst("Q2977", 6), "Name a music festival": inst("Q868557", 3), "Name a card game": inst("Q142714", 2),
 }
 # merged prompts reuse the sets of their parts
 MERGED = {
