@@ -1944,9 +1944,32 @@ function submit() {
   if (!text) { g.focus(); return; }
   if (pending && pending.text === text) { const h = pending.hit; clearPending(); reveal(h); return; }
   const hit = lookup(round, text);
-  if (!hit) { g.value = ""; clearPending(); wrong(`“${text}” isn't on the list. Try again.`); return; }
+  if (!hit) {
+    if (WD_RULES[round.q] && !checking) { liveCheck(text); return; }
+    g.value = ""; clearPending(); wrong(`“${text}” isn't on the list. Try again.`); return;
+  }
   if (hit.fuzzy) { pending = { text, hit }; showConfirm(hit); return; }
   reveal(hit);
+}
+let checking = false;
+async function liveCheck(text) {
+  const R = round, m = $("msg");
+  checking = true; $("lockBtn").disabled = true;
+  m.dataset.kind = "check"; m.style.color = ""; m.innerHTML = `Not on our list. Checking if <b>${esc(text)}</b> is real…`;
+  const found = await wdCheck(R.q, text);
+  checking = false; $("lockBtn").disabled = false;
+  if (round !== R || state !== "input") return;
+  if (!found) { $("guess").value = ""; clearPending(); wrong(`Couldn't find “${text}”. Try again.`); return; }
+  // a real answer nobody listed: as rare as it gets
+  let ans = R.map.get(norm(found.name));
+  if (!ans) {
+    ans = { id: R.answers.length, name: found.name, score: 1000, curated: 1000, tier: TOP, pct: 100, live: true };
+    R.answers.push(ans); R.map.set(norm(found.name), ans); R.map.set(norm(text), ans);
+  }
+  const hit = { ans, fuzzy: true };
+  pending = { text: $("guess").value.trim(), hit };
+  showConfirm(hit);
+  m.innerHTML = `Found <b>${esc(found.name)}</b> <span style="opacity:.7">(${esc(found.desc)})</span>. ${isMobile ? "Tap <b>Yes</b>" : "Press <b>Enter</b> again"} to lock it in.`;
 }
 // keep the phone keyboard open when tapping these buttons
 for (const id of ["lockBtn", "skipBtn"]) $(id).addEventListener("pointerdown", e => { if (document.activeElement === $("guess")) e.preventDefault(); });
@@ -2820,6 +2843,122 @@ function renderPodium(rows) {
     return `<div class="pod" style="--d:${d}s;--c:${col}">${i === 0 ? '<div class="crown">👑</div>' : ""}<div class="who">${esc(r.name)}</div><div class="pts2">${r.total.toLocaleString()}</div><div class="col" style="height:${h}%">${i + 1}</div></div>`;
   }).join("");
   setTimeout(() => { const c = centerOf(pd); confetti(c.x, c.r.top + 40, 80); }, 1700);
+}
+
+
+// ================= live check: accept real, niche answers that aren't on the list =================
+// If a guess isn't on a prompt's list, search Wikidata for it. When the best match's short description fits the
+// category ("American rapper", "species of bird", "breed of dog"...), it counts as a Supernova: nobody listed it.
+const MUSIC = "singer|rapper|musician|band|guitarist|drummer|bassist|songwriter|composer|disc jockey|\\bDJ\\b|record producer|musical group|music group|\\bduo\\b|\\btrio\\b|pianist|vocalist|hip hop group|rock group|boy band|girl group|music project";
+const WD_RULES = {
+  "Name a rapper": "rapper|hip.?hop|\\bMC\\b|emcee|grime|drill",
+  "Name a musician or music artist": MUSIC,
+  "Name a famous singer": "singer|vocalist|rapper|songwriter|musician",
+  "Name a famous band": "band|musical group|music group|\\bduo\\b|\\btrio\\b|boy band|girl group",
+  "Name a rock band or rock artist": "rock|punk|grunge|shoegaze|post-punk|indie|emo|garage",
+  "Name a metal band": "metal|metalcore|deathcore|grindcore|\\bdoom\\b|sludge|thrash|djent|stoner",
+  "Name an R&B or soul singer": "R&B|rhythm and blues|\\bsoul\\b|neo.soul|funk|motown",
+  "Name a country singer or band": "country|bluegrass|americana|western|honky",
+  "Name a mammal": "mammal|rodent|primate|\\bbat\\b|whale|dolphin|porpoise|marsupial|ungulate|carnivoran|monkey|lemur|antelope|\\bdeer\\b|species of (cat|dog)",
+  "Name a bird": "\\bbird|passerine|\\bowl\\b|parrot|\\bduck|\\bgull|hawk|eagle|finch|warbler|penguin|heron|pigeon|hummingbird",
+  "Name a type of fish": "\\bfish|shark|\\bray\\b|\\beel\\b|cichlid|catfish|salmonid",
+  "Name an insect": "insect|beetle|\\bmoth|butterfl|\\bfly\\b|\\bbee\\b|wasp|\\bant\\b|\\bbug\\b|grasshopper|cricket|cicada|dragonfl",
+  "Name a reptile or amphibian": "reptile|lizard|snake|turtle|tortoise|frog|toad|salamander|newt|crocodil|alligator|gecko|amphibian|skink|iguana|viper|python",
+  "Name a sea creature": "\\bfish|shark|whale|dolphin|crustacean|mollus|jellyfish|octopus|squid|coral|marine|echinoderm|\\bseal\\b|\\bcrab|shrimp|sea (star|slug|urchin|cucumber|snail)|cetacean|eel",
+  "Name an animal that lives in Africa": "Africa|mammal|bird|reptile|antelope|primate",
+  "Name an animal that lives somewhere cold": "Arctic|Antarctic|polar|tundra|mammal|bird|penguin|seal",
+  "Name a farm animal": "breed of (cattle|sheep|goat|pig|horse|chicken|duck|goose)|livestock|domestic",
+  "Name a dog breed": "dog breed|breed of dog",
+  "Name a cat breed": "cat breed|breed of cat",
+  "Name a dinosaur or prehistoric reptile": "dinosaur|pterosaur|plesiosaur|ichthyosaur|mosasaur|prehistoric|extinct genus|fossil",
+  "Name a flower": "flower|flowering plant|species of plant|genus of plant|cultivar|orchid|lily",
+  "Name a type of tree": "\\btree|species of plant|genus of plant|conifer|palm|oak|maple|pine",
+  "Name a fruit": "fruit|berry|citrus|cultivar|species of plant",
+  "Name a vegetable": "vegetable|root|leafy|cultivar|species of plant|legume|squash",
+  "Name a Disney or Pixar movie": "Disney|Pixar",
+  "Name a TV show": "television series|TV series|sitcom|anime|animated series|soap opera|reality (TV|television)|miniseries|web series|talk show|game show",
+  "Name a famous video game": "video game",
+  "Name a cartoon character": "character|cartoon|animated",
+  "Name a superhero": "superhero|comics character|DC Comics|Marvel Comics|vigilante|super.?heroine",
+  "Name a Pokémon": "Pokémon",
+  "Name a Harry Potter character": "Harry Potter|Fantastic Beasts|Wizarding World",
+  "Name a Star Wars character": "Star Wars",
+  "Name a mythical creature": "myth|legendary creature|folklore|cryptid|spirit|demon|monster|deity|fairy|giant|dragon",
+  "Name a figure from Greek mythology": "Greek mythology|Greek god|Greek goddess|Greek hero|Titan|nymph|Olympian",
+  "Name a famous painter": "painter|artist|illustrator|muralist",
+  "Name a famous scientist": "physicist|chemist|biologist|scientist|mathematician|astronomer|geologist|naturalist|inventor|engineer|botanist|zoologist|geneticist|astrophysicist|neuroscientist|psychologist|economist|computer scientist",
+  "Name a famous landmark": "tower|bridge|monument|landmark|building|temple|cathedral|castle|palace|statue|mountain|waterfall|church|mosque|museum|stadium|skyscraper|ruins|archaeological|national park|square|fortress|memorial",
+  "Name a city in the world": "\\bcity\\b|\\btown\\b|capital|municipality|metropolis|commune|urban",
+  "Name a capital city": "capital",
+  "Name a board game": "board game|card game|tabletop|strategy game|party game",
+  "Name a car brand": "automobile|car manufacturer|automaker|car brand|motor company|vehicle manufacturer|motorcycle manufacturer",
+  "Name a tech company": "technology company|software|computer|electronics|internet company|tech company|semiconductor|telecommunication|video game (company|developer|publisher)",
+  "Name a clothing brand": "fashion|clothing|apparel|brand|designer|retailer|sportswear",
+  "Name a shoe brand": "footwear|shoe|sneaker|boot|fashion|sportswear",
+  "Name a soft drink brand": "soft drink|soda|\\bcola\\b|beverage|drink|energy drink|mineral water",
+  "Name a breakfast cereal": "cereal",
+  "Name a fast food chain": "fast.food|restaurant chain|restaurant|pizza|burger|coffee",
+  "Name a social media app or website": "social (network|media)|website|messaging|app\\b|online platform|video.sharing",
+  "Name a programming language": "programming language|scripting language|markup language|query language",
+  "Name a language": "\\blanguage\\b|dialect",
+  "Name a holiday or celebration": "holiday|festival|observance|celebration|feast|\\bday\\b",
+  "Name a sport": "\\bsport|martial art|game",
+  "Name a sport played with a ball": "ball|\\bsport",
+  "Name an Olympic sport": "sport|Olympic",
+  "Name a dance style": "\\bdance",
+  "Name a musical instrument": "instrument",
+  "Name a hobby": "hobby|activity|sport|craft|\\bgame|art form|collecting",
+  "Name a cheese": "cheese",
+  "Name a herb or spice": "spice|herb|seasoning|condiment|species of plant",
+  "Name a pasta shape": "pasta",
+  "Name a type of bread": "bread|flatbread|pastry|roll\\b|bun\\b",
+  "Name a dessert": "dessert|cake|pastry|pudding|sweet|confection|pie\\b|tart\\b|cookie|biscuit",
+  "Name a type of candy": "candy|confection|chocolate|sweet|lollipop|gum",
+  "Name a type of soup": "soup|stew|broth|chowder",
+  "Name a drink": "drink|beverage|cocktail|liqueur|spirit|wine|beer|tea|coffee|juice|soda",
+  "Name a cocktail": "cocktail|mixed drink|\\bdrink",
+  "Name a sauce or condiment": "sauce|condiment|dip\\b|dressing|relish|paste|chutney",
+  "Name a type of sandwich": "sandwich|\\broll\\b|\\bsub\\b",
+  "Name a breakfast food": "breakfast|dish|food|pastry|cereal",
+  "Name a pizza topping": "food|ingredient|cheese|meat|sausage|vegetable|fruit|mushroom|herb|sauce",
+  "Name an ice cream flavor": "ice cream|flavou?r|dessert",
+  "Name a nut or seed": "\\bnut\\b|seed|species of plant",
+  "Name a currency (past or present)": "currency|\\bcoin\\b",
+  "Name a unit of measurement": "unit of",
+  "Name a mode of transport": "vehicle|transport|aircraft|boat|\\bship|train|car\\b|bicycle",
+  "Name a toy": "\\btoy|game|doll|action figure|puzzle",
+  "Name a job": "occupation|profession|\\bjob\\b|worker|trade",
+  "Name an item of clothing": "garment|clothing|clothes|dress|headwear|footwear|shirt|trousers|skirt|coat|jacket|underwear",
+  "Name a tool": "\\btool|instrument|implement|device",
+  "Name a piece of furniture": "furniture|chair|table|\\bbed\\b|seat|cabinet|sofa|shelf",
+  "Name a kitchen utensil": "utensil|kitchen|cookware|tool",
+  "Name a kitchen appliance": "appliance|kitchen|cooker|oven",
+  "Name a part of the body": "anatomical|anatomy|body part|organ|bone|muscle|gland|of the (human )?body",
+  "Name a bone in the human body": "\\bbone\\b",
+  "Name a school subject": "academic discipline|field of study|branch of|science|discipline|subject",
+};
+const wdCache = new Map();
+async function wdCheck(prompt, guess) {
+  const rule = WD_RULES[prompt];
+  if (!rule) return null;
+  const key = prompt + "|" + norm(guess);
+  if (wdCache.has(key)) return wdCache.get(key);
+  const re = new RegExp(rule, "i"), g = norm(guess);
+  const url = "https://www.wikidata.org/w/api.php?action=wbsearchentities&format=json&origin=*&language=en&uselang=en&type=item&limit=10&search=" + encodeURIComponent(guess);
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 5000);
+  let out = null;
+  try {
+    const r = await fetch(url, { signal: ctl.signal });
+    const d = await r.json();
+    for (const c of d.search || []) {
+      const labels = [c.label, c.match && c.match.text, ...(c.aliases || [])].filter(Boolean);
+      const close = labels.some(l => { const k = norm(l); return k === g || singular(k) === singular(g) || (g.length >= 6 && lev(k, g, 1) <= 1); });
+      if (close && c.description && re.test(c.description)) { out = { name: c.label || guess, desc: c.description }; break; }
+    }
+  } catch {}
+  clearTimeout(t);
+  wdCache.set(key, out);
+  return out;
 }
 
 // ================= keyboard =================
