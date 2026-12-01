@@ -102,3 +102,19 @@ as $$
 $$;
 revoke all on function public.record_answer(text, text) from public;
 grant execute on function public.record_answer(text, text) to anon, authenticated;
+
+-- ---------- friends: who you follow (one-way, like a friends list you build yourself) ----------
+create table if not exists public.friends (
+  user_id    uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  friend_id  uuid not null references public.profiles (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (user_id, friend_id),
+  check (user_id <> friend_id)
+);
+alter table public.friends enable row level security;
+drop policy if exists "see your own friends" on public.friends;
+create policy "see your own friends" on public.friends for select to authenticated using (user_id = auth.uid());
+drop policy if exists "add your own friends" on public.friends;
+create policy "add your own friends" on public.friends for insert to authenticated with check (user_id = auth.uid());
+drop policy if exists "remove your own friends" on public.friends;
+create policy "remove your own friends" on public.friends for delete to authenticated using (user_id = auth.uid());

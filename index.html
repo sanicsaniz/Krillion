@@ -489,6 +489,11 @@
         <button class="btn tab" data-k="best">Best game</button>
         <button class="btn tab" data-k="points">Total points</button>
         <button class="btn tab" data-k="deep">Supernovas</button>
+        <button class="btn tab" data-k="friends">Friends</button>
+      </div>
+      <div class="field hidden" id="friendBox" style="width:min(560px,100%)">
+        <div class="btnrow" style="width:100%"><input id="friendName" class="txt grow2" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Add a friend by username" style="flex:2"><button class="btn primary" id="friendAdd">Add</button></div>
+        <div class="err" id="friendErr"></div>
       </div>
       <div class="small" id="lbSub"></div>
       <div class="lblist" id="lbList"></div>
@@ -1366,7 +1371,7 @@ function singular(k) { return k.length > 3 && k.endsWith("s") ? k.slice(0, -1) :
 // Prompts come in two shapes: hand-written [q, tier1, tier2, tier3, tier4] (comma lists, "|" aliases)
 // and generated { q, a: [names most-known first], k: "p" for people }. Both become { q, list: [[name, ...aliases]], people }.
 function toPromptObj(p) {
-  if (!Array.isArray(p)) return { q: p.q, list: p.a.map(x => Array.isArray(x) ? x : [x]), people: p.k === "p" };
+  if (!Array.isArray(p)) return { q: p.q, list: p.a.map(x => Array.isArray(x) ? x : [x]), people: p.k === "p", handN: p.handN };
   const list = [];
   for (let t = 1; t <= 4; t++) for (const entry of (p[t] || "").split(/,(?! )/)) {   // ", " stays inside a name ("Tyler, the Creator")
     const names = entry.split("|").map(x => x.trim()).filter(Boolean);
@@ -1395,15 +1400,27 @@ function buildIndex(p) {
       if (last.length >= 3 && !alias.has(last)) alias.set(last, ans);
     }
   }
-  // Per-answer rarity score: position in the list, curved so the rare end pays off.
-  const N = answers.length;
+  // Per-answer rarity score: position in the list, curved so the rare end pays off. Answers from a full answer set
+  // (after the hand-written ones) are real but unlisted: they score 650-1000 by how obscure they are.
+  const N = answers.length, H = Math.min(P.handN || N, N), E = N - H;
   for (const a of answers) {
-    a.score = Math.max(1, Math.round(1000 * Math.pow((a.id + 1) / N, 2.2)));
-    a.pct = N > 1 ? Math.floor((a.id / (N - 1)) * 100) : 100;
-    a.curated = a.score;
+    a.score = a.id < H ? Math.max(1, Math.round(1000 * Math.pow((a.id + 1) / H, 2.2)))
+                       : Math.round(650 + 350 * Math.pow((a.id - H + 1) / E, 0.6));
+    a.curated = a.score; a.hand = a.id < H;
     a.tier = tierOf(a.score);  // label comes from the score
   }
+  if (E) { answers.sort((x, y) => x.score - y.score); answers.forEach((a, i) => a.id = i); }
+  for (const a of answers) a.pct = N > 1 ? Math.floor((a.id / (N - 1)) * 100) : 100;
   return { q: P.q, answers, map, alias };
+}
+
+// The North Star: one hidden "best" answer per prompt, the same for every player. Picked from the rare end of the
+// hand-written answers (rare but still something people know), never from the obscure full-set extras.
+const STAR_BONUS = 500;
+function northStar(R) {
+  const pool = R.answers.filter(a => a.hand && a.score >= 380 && a.score <= 900);
+  const cands = pool.length ? pool : R.answers.filter(a => a.hand && a.score >= 200);
+  return cands.length ? cands[hashStr("north-star-" + R.q) % cands.length] : null;
 }
 
 // Damerau (optimal string alignment) distance with early exit: swapped letters count as one typo.
@@ -1604,14 +1621,42 @@ function derived() {
   });
   return derivedList;
 }
+async function derivedPromptFull(i, t, arg) {
+  const P = toPromptObj(PROMPTS[i]), full = await withFullSet(P, n => TWISTS[t](n, arg));
+  return { ...full, q: `${P.q} ${twistText(t, arg)}`, wd: P.q, twist: [t, arg] };
+}
 function derivedPrompt(i, t, arg) {
   const P = toPromptObj(PROMPTS[i]);
   return { q: `${P.q} ${twistText(t, arg)}`, a: P.list.filter(n => TWISTS[t](n[0], arg)), k: P.people ? "p" : "", wd: P.q, twist: [t, arg] };
 }
+// Full answer sets (sets/<slug>.json, built from Wikidata by tools/build_sets.py) extend hand-written prompts.
+const PEOPLE_PROMPTS = new Set(["Name a rapper", "Name a famous singer", "Name an actor or actress", "Name a famous athlete", "Name a famous person",
+  "Name a famous painter", "Name a famous scientist", "Name a classical composer", "Name a jazz musician", "Name a YouTuber or streamer", "Name a US president", "Name a pop star"]);
+let setIndex = null;
+const setCache = new Map();
+async function fullSet(q) {
+  try {
+    if (!setIndex) setIndex = fetch("sets/index.json").then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    const idx = await setIndex, slug = idx[q];
+    if (!slug) return null;
+    if (!setCache.has(slug)) setCache.set(slug, fetch(`sets/${slug}.json`).then(r => r.ok ? r.json() : null).catch(() => null));
+    return await setCache.get(slug);
+  } catch { return null; }
+}
+async function withFullSet(P, filter) {
+  const extra = await fullSet(P.q);
+  const list = filter ? P.list.filter(n => filter(n[0])) : P.list;
+  const out = { q: P.q, a: list, k: P.people || PEOPLE_PROMPTS.has(P.q) ? "p" : "", handN: list.length };
+  if (extra) {
+    const have = new Set(); list.forEach(n => n.forEach(x => have.add(norm(x))));
+    for (const name of extra) { const k = norm(name); if (k && !have.has(k) && (!filter || filter(name))) { have.add(k); out.a.push([name]); } }
+  }
+  return out;
+}
 async function getPrompt(id) {
   id = normId(id);
-  if (id[0] === "d") { const spec = derived()[+id.slice(1)]; if (!spec) throw new Error("missing " + id); return derivedPrompt(...spec); }
-  if (id[0] === "h") { const p = PROMPTS[+id.slice(1)]; if (!p) throw new Error("missing " + id); return p; }
+  if (id[0] === "d") { const spec = derived()[+id.slice(1)]; if (!spec) throw new Error("missing " + id); return derivedPromptFull(...spec); }
+  if (id[0] === "h") { const p = PROMPTS[+id.slice(1)]; if (!p) throw new Error("missing " + id); return withFullSet(toPromptObj(p)); }
   if (id[0] === "x") { const W = await loadWords(); const spec = W.prompts[+id.slice(1)]; if (!spec) throw new Error("missing " + id); return wordPrompt(W, spec); }
   throw new Error("unknown prompt " + id);
 }
@@ -1619,7 +1664,7 @@ async function loadGamePrompts(ids) {
   const used = new Set(ids);
   return Promise.all(ids.map(async id => {
     try { return await getPrompt(id); }
-    catch { let h; do { h = "h" + Math.floor(Math.random() * PROMPTS.length); } while (used.has(h)); used.add(h); return PROMPTS[+h.slice(1)]; }
+    catch { let h; do { h = "h" + Math.floor(Math.random() * PROMPTS.length); } while (used.has(h)); used.add(h); return toPromptObj(PROMPTS[+h.slice(1)]); }
   }));
 }
 const HAND_PER_DAILY = 3, DERIVED_PER_DAILY = 3, HAND_PER_QUICK = 4, DERIVED_PER_QUICK = 3;
@@ -1998,6 +2043,7 @@ async function playRound(i) {
   game.i = i;
   round = buildIndex(game.data[i]);
   round.wd = game.data[i].wd || round.q; round.twist = game.data[i].twist || null;
+  round.star = northStar(round);
   applyCounts(round, countCache.get(round.q));
   refreshCounts(round);
   setHeader(modeLabel(), `${i + 1}/${ROUNDS}`, game.total);
@@ -2160,10 +2206,11 @@ async function reveal(hit, reason) {
   g.disabled = true; g.blur();
   $("lockBtn").disabled = true; $("skipBtn").disabled = true;
 
-  const score = ans ? ans.score : 0;      // locked in now; your own pick is counted after
+  const isStar = !!(ans && round.star && ans.id === round.star.id);
+  const score = ans ? ans.score + (isStar ? STAR_BONUS : 0) : 0;      // locked in now; your own pick is counted after
   const finalTier = ans ? ans.tier : 0;
   if (ans) recordPick(round.q, ans.name);
-  const result = { p: game.prompts[game.i], q: round.q, ans: ans ? { name: ans.name, score: ans.score, tier: ans.tier } : null, reason: ans ? "answer" : reason };
+  const result = { p: game.prompts[game.i], q: round.q, ans: ans ? { name: ans.name, score, tier: ans.tier, star: isStar || undefined } : null, reason: ans ? "answer" : reason };
   game.results[game.i] = result;
   game.total += score;
   if (game.mode === "multi") mpSendAnswer(game.i, result.ans);
@@ -2193,10 +2240,10 @@ async function reveal(hit, reason) {
   // 3. suspense climb
   if (ans) {
     const wrap = $("ringWrap");
-    const dur = 450 + 900 * Math.pow(score / 1000, .8);
+    const base = ans.score, dur = 450 + 900 * Math.pow(base / 1000, .8);
     let lastTier = 0, lastTick = -1;
     await tween(dur, (e) => {
-      const val = score * e, frac = val / 1000;
+      const val = base * e, frac = val / 1000;
       arc.style.strokeDashoffset = CIRC * (1 - frac);
       pts.textContent = Math.round(val);
       const tier = tierOf(val), col = TIERS[tier].color;
@@ -2227,7 +2274,7 @@ async function reveal(hit, reason) {
   setAccent(ans ? T.color : "#a66bff");
   const rc = centerOf($("ringWrap"));
   if (ans) {
-    stamp.textContent = T.name; stamp.style.color = T.color;
+    stamp.textContent = isStar ? `✦ North Star +${STAR_BONUS}` : T.name; stamp.style.color = isStar ? "#ffd36e" : T.color;
     void stamp.offsetWidth; stamp.classList.add("in");
     energy = 1 + lvl * .4;
     shakeAmp = Math.max(shakeAmp, T.shake);
@@ -2236,6 +2283,12 @@ async function reveal(hit, reason) {
     burst(rc.x, rc.y, "#ffffff", 20 + lvl * 15, 5);
     for (let i = 0; i <= Math.round(lvl); i++) ring(rc.x, rc.y, T.color, 140 + i * 80, 5 - i, i * 6);
     if (finalTier >= 3) confetti(rc.x, rc.y, finalTier === TOP ? 220 : finalTier * 25);
+    if (isStar) {
+      setAccent("#ffd36e"); flash(.6, 700); shakeAmp = Math.max(shakeAmp, 14);
+      for (let i = 0; i < 6; i++) setTimeout(() => { ring(rc.x, rc.y, "#ffd36e", 200 + i * 60, 4, 0); burst(rc.x, rc.y, "#ffd36e", 40, 11, { g: .02 }); }, i * 140);
+      for (let i = 0; i < (LITE ? 4 : 8); i++) setTimeout(() => rocket(rand(W * .1, W * .9), "#ffd36e"), 200 + i * 180);
+      confetti(rc.x, rc.y, 260);
+    }
     if (finalTier === TOP) {
       name.classList.add("glitch");
       shatterText(name, T.color);
@@ -2273,6 +2326,8 @@ async function reveal(hit, reason) {
   strip.innerHTML = html;
   await sleep(Math.min(300, N * step * .25));
 
+  if (round.star && !isStar) $("pct").innerHTML += `<br><span style="color:#ffd36e">✦ The North Star was <b style="color:#ffd36e">${esc(round.star.name)}</b></span>`;
+  else if (isStar) $("pct").innerHTML += `<br><span style="color:#ffd36e">✦ You found the North Star!</span>`;
   // 6. rarest answers (or the multiplayer board)
   if (game.mode === "multi") {
     $("board").style.visibility = "visible";
@@ -2688,6 +2743,7 @@ const SupabaseBackend = {
   async client() { if (!this.sb) { await loadScript(SB_SRC); this.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); } return this.sb; },
   toUser(u) { return u ? { id: u.id, username: (u.user_metadata && u.user_metadata.username) || "player" } : null; },
   async current() { const c = await this.client(); const { data } = await c.auth.getSession(); return this.toUser(data.session && data.session.user); },
+  me() { return Cloud.user && Cloud.user.username; },
   async signUp(username, password) {
     const c = await this.client();
     const { data, error } = await c.auth.signUp({ email: username.toLowerCase() + "@" + EMAIL_DOMAIN, password, options: { data: { username } } });
@@ -2715,8 +2771,33 @@ const SupabaseBackend = {
     return data;
   },
   async record(key, answer) { const c = await this.client(); const { error } = await c.rpc("record_answer", { p_prompt: key, p_answer: answer }); if (error) throw new Error(error.message); },
+  async friends() {
+    const c = await this.client();
+    const { data, error } = await c.from("friends").select("friend_id");
+    if (error) throw new Error(error.message);
+    if (!data.length) return [];
+    const r = await c.from("profiles").select("id, username").in("id", data.map(x => x.friend_id));
+    if (r.error) throw new Error(r.error.message);
+    return r.data;
+  },
+  async addFriend(name) {
+    const c = await this.client();
+    const r = await c.from("profiles").select("id, username").ilike("username", name.replace(/_/g, "\\_")).limit(1);
+    if (r.error) throw new Error(r.error.message);
+    if (!r.data.length) throw new Error("No player with that username.");
+    const { error } = await c.from("friends").insert({ friend_id: r.data[0].id });
+    if (error && error.code !== "23505") throw new Error(/check/i.test(error.message) ? "That's you!" : error.message);
+    return r.data[0].username;
+  },
+  async removeFriend(id) { const c = await this.client(); await c.from("friends").delete().eq("friend_id", id); },
   async board(kind, dayKey) {
     const c = await this.client();
+    if (kind === "friends") {
+      const fr = await this.friends(), names = [...fr.map(f => f.username), this.me()].filter(Boolean);
+      const { data, error } = await c.from("leaderboard_daily").select("username, total").eq("daily_key", dayKey).in("username", names).order("total", { ascending: false });
+      if (error) throw new Error(error.message);
+      return data.map(r => ({ username: r.username, value: r.total }));
+    }
     const q = {
       daily:  () => c.from("leaderboard_daily").select("username, total").eq("daily_key", dayKey).order("total", { ascending: false }).limit(50),
       best:   () => c.from("leaderboard_best").select("username, best").order("best", { ascending: false }).limit(50),
@@ -2741,8 +2822,16 @@ const MockBackend = {
   async save(rec) { const d = this.db(); if (rec.mode === "daily" && d.games.some(g => g.user === d.session && g.mode === "daily" && g.daily_key === rec.daily_key)) return "dup"; d.games.push({ ...rec, user: d.session }); this.put(d); return "ok"; },
   async counts(key) { const d = this.db(); return Object.entries((d.counts || {})[key] || {}).map(([answer, picks]) => ({ answer, picks })); },
   async record(key, answer) { const d = this.db(); d.counts = d.counts || {}; const m = d.counts[key] || (d.counts[key] = {}); m[answer] = (m[answer] || 0) + 1; this.put(d); },
+  async friends() { const d = this.db(); return ((d.friends || {})[d.session] || []).map(k => ({ id: k, username: d.users[k].username })); },
+  async addFriend(name) { const d = this.db(), k = name.toLowerCase(); if (!d.users[k]) throw new Error("No player with that username."); if (k === d.session) throw new Error("That's you!");
+    d.friends = d.friends || {}; const l = d.friends[d.session] = d.friends[d.session] || []; if (!l.includes(k)) l.push(k); this.put(d); return d.users[k].username; },
+  async removeFriend(id) { const d = this.db(); d.friends[d.session] = (d.friends[d.session] || []).filter(k => k !== id); this.put(d); },
   async board(kind, dayKey) {
     const d = this.db(), by = {};
+    if (kind === "friends") {
+      const names = new Set([...(await this.friends()).map(f => f.username), d.session && d.users[d.session].username]);
+      return d.games.filter(g => g.mode === "daily" && g.daily_key === dayKey && names.has(d.users[g.user].username)).map(g => ({ username: d.users[g.user].username, value: g.total })).sort((a, b) => b.value - a.value);
+    }
     for (const g of d.games) {
       const u = d.users[g.user].username, e = by[u] || (by[u] = { daily: null, best: 0, points: 0, deep: 0 });
       if (g.mode === "daily" && g.daily_key === dayKey) e.daily = g.total;
@@ -2858,6 +2947,25 @@ function authDone(changed) {
   else showMenu();
 }
 
+// ---- friends ----
+async function renderFriendList() {
+  const err = $("friendErr");
+  if (!Cloud.user) return;
+  try {
+    const fr = await Cloud.api.friends();
+    err.innerHTML = fr.length ? "Friends: " + fr.map(f => `<span class="chip" style="animation:none">${esc(f.username)} <button class="link" data-rm="${esc(f.id)}" aria-label="Remove ${esc(f.username)}">✕</button></span>`).join(" ") : "<span class='small'>No friends yet. Add someone by their username.</span>";
+    err.style.color = "var(--muted)";
+    err.querySelectorAll("[data-rm]").forEach(b => b.onclick = async () => { await Cloud.api.removeFriend(b.dataset.rm); loadBoard("friends"); });
+  } catch (e) { err.textContent = e.message; }
+}
+async function addFriend() {
+  const n = $("friendName").value.trim(), err = $("friendErr");
+  if (!USER_RE.test(n)) { err.style.color = "var(--bad)"; err.textContent = "Usernames are 3–16 letters, numbers or _."; return; }
+  try { const u = await Cloud.api.addFriend(n); $("friendName").value = ""; toast(`Added ${u} ✦`); loadBoard("friends"); }
+  catch (e) { err.style.color = "var(--bad)"; err.textContent = e.message; }
+}
+$("friendAdd").onclick = addFriend;
+$("friendName").addEventListener("keydown", e => { if (e.key === "Enter") { e.stopPropagation(); addFriend(); } });
 // ---- leaderboard view ----
 let lbKind = "daily";
 function showBoards() {
@@ -2872,7 +2980,9 @@ async function loadBoard(kind) {
   lbKind = kind;
   $("lbTabs").querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.k === kind));
   const key = todayKey();
-  $("lbSub").textContent = { daily: `Daily #${dailyNumber(key)} · ${key}`, best: "Highest 10-round score in a daily or quick game", points: "Every point from every game, added up", deep: "Most Supernova answers, all time" }[kind];
+  $("friendBox").classList.toggle("hidden", kind !== "friends" || !Cloud.user);
+  if (kind === "friends") renderFriendList();
+  $("lbSub").textContent = { friends: Cloud.user ? `Your friends on today's daily · ${key}` : "Sign in to add friends", daily: `Daily #${dailyNumber(key)} · ${key}`, best: "Highest 10-round score in a daily or quick game", points: "Every point from every game, added up", deep: "Most Supernova answers, all time" }[kind];
   const list = $("lbList");
   list.innerHTML = `<div class="small">Loading…</div>`;
   $("lbMe").innerHTML = "";
