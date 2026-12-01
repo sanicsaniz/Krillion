@@ -3,21 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#070b1a">
+<meta name="theme-color" content="#0d0618">
 <title>Constellation</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #070b1a;
-    --panel: rgba(14, 20, 40, .78);
-    --line: #1f2a44;
-    --text: #eef2ff;
-    --muted: #8a96b8;
-    --t0: #8fa3c0; --t1: #5ad1e6; --t2: #ffd36e; --t3: #c38bff;
+    --bg: #0d0618;
+    --panel: rgba(26, 14, 44, .78);
+    --line: #2e1f4a;
+    --text: #f3ecff;
+    --muted: #9d8cc0;
+    --t0: #b8b2d9; --t1: #5ad1e6; --t2: #ffd36e; --t3: #e05cff;
+    --r0: #b8b2d9; --r1: #5ad1e6; --r2: #7ee08a; --r3: #ffd36e; --r4: #ff9a5c; --r5: #ff5fd2;
     --bad: #ff6b6b;
-    --accent: #6aa8ff;
+    --accent: #a66bff;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; }
@@ -35,7 +36,7 @@
   header {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     padding: 12px 20px; border-bottom: 1px solid rgba(255,255,255,.06);
-    backdrop-filter: blur(6px); background: rgba(7, 11, 26, .4);
+    backdrop-filter: blur(6px); background: rgba(13, 6, 24, .4);
   }
   .logo { font-weight: 700; letter-spacing: .18em; font-size: 18px; display: flex; cursor: pointer; user-select: none; background: none; border: 0; color: inherit; font-family: inherit; padding: 0; }
   .logo span { display: inline-block; animation: logoWave 4s ease-in-out infinite; animation-delay: calc(var(--i) * 90ms); }
@@ -78,9 +79,9 @@
   }
   .btn:hover { background: rgba(255,255,255,.1); transform: translateY(-1px); }
   .btn:active { transform: scale(.97); }
-  .btn.primary { background: linear-gradient(135deg, #6aa8ff, #c38bff); border-color: transparent; color: #fff; font-weight: 700; box-shadow: 0 6px 24px rgba(195, 139, 255, .25); }
-  .btn.confirm { background: linear-gradient(135deg, #ffd36e, #c38bff); animation: confirmPulse 1s ease-in-out infinite; }
-  @keyframes confirmPulse { 50% { box-shadow: 0 0 0 6px rgba(255, 211, 110, .25), 0 6px 24px rgba(195, 139, 255, .4); } }
+  .btn.primary { background: linear-gradient(135deg, #8a4dff, #e05cff); border-color: transparent; color: #fff; font-weight: 700; box-shadow: 0 6px 24px rgba(224, 92, 255, .25); }
+  .btn.confirm { background: linear-gradient(135deg, #ffd36e, #e05cff); animation: confirmPulse 1s ease-in-out infinite; }
+  @keyframes confirmPulse { 50% { box-shadow: 0 0 0 6px rgba(255, 211, 110, .25), 0 6px 24px rgba(224, 92, 255, .4); } }
   .btn:disabled { opacity: .35; pointer-events: none; }
   .btnrow { display: flex; gap: 10px; width: min(640px, 100%); }
   .btnrow .btn { flex: 1; }
@@ -109,7 +110,7 @@
   .field label { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
   .txt {
     width: 100%; font: inherit; font-size: 20px; color: var(--text);
-    background: rgba(10, 15, 32, .92); border: 2px solid var(--line); border-radius: 12px; padding: 12px 16px; outline: none;
+    background: rgba(20, 10, 36, .92); border: 2px solid var(--line); border-radius: 12px; padding: 12px 16px; outline: none;
   }
   .txt:focus { border-color: var(--accent); }
   .txt.code { text-transform: uppercase; letter-spacing: .3em; text-align: center; }
@@ -120,7 +121,7 @@
   .codebox { font-size: clamp(44px, 12vw, 80px); font-weight: 700; letter-spacing: .25em; padding: 8px 8px 8px 28px; border-radius: 16px; border: 2px dashed var(--line); background: var(--panel); cursor: pointer; }
   .plist { width: min(420px, 100%); display: flex; flex-direction: column; gap: 8px; }
   .pl { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); animation: chipIn .5s cubic-bezier(.2, 1.4, .4, 1) both; }
-  .pl .av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 14px; color: #070b1a; }
+  .pl .av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 14px; color: #0d0618; }
   .pl .you { margin-left: auto; font-size: 12px; color: var(--muted); }
 
   /* ---------- stage (question) ---------- */
@@ -139,7 +140,7 @@
 
   .timer { width: min(640px, 100%); display: flex; align-items: center; gap: 12px; animation: fadeUp .6s .25s both; }
   .timebar { flex: 1; height: 8px; border-radius: 4px; background: rgba(255,255,255,.08); overflow: hidden; }
-  .timebar i { display: block; height: 100%; transform-origin: left; background: linear-gradient(90deg, var(--t1), var(--t2)); border-radius: 4px; }
+  .timebar i { display: block; height: 100%; transform-origin: left; background: linear-gradient(90deg, #8a4dff, var(--t3)); border-radius: 4px; }
   #timeNum { font-variant-numeric: tabular-nums; min-width: 2.2ch; text-align: right; font-weight: 700; font-size: 22px; }
   .timer.low .timebar i { background: var(--bad); }
   .timer.low #timeNum { color: var(--bad); }
@@ -149,17 +150,17 @@
   .entry { width: min(640px, 100%); position: relative; animation: fadeUp .7s .35s both; }
   .entry::before {
     content: ""; position: absolute; inset: -2px; border-radius: 16px; z-index: -1;
-    background: conic-gradient(from var(--ang, 0deg), var(--t1), var(--t2), var(--t3), #6aa8ff, var(--t1));
+    background: conic-gradient(from var(--ang, 0deg), #8a4dff, var(--t3), #ff5fd2, var(--t2), #8a4dff);
     filter: blur(10px); opacity: .45; animation: spin 6s linear infinite;
   }
   @property --ang { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
   @keyframes spin { to { --ang: 360deg; } }
   #guess {
     width: 100%; font: inherit; font-size: 24px; color: var(--text);
-    background: rgba(10, 15, 32, .94); border: 2px solid var(--line); border-radius: 14px; padding: 16px 20px; outline: none;
+    background: rgba(20, 10, 36, .94); border: 2px solid var(--line); border-radius: 14px; padding: 16px 20px; outline: none;
     transition: border-color .2s, box-shadow .2s;
   }
-  #guess:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(106, 168, 255, .14); }
+  #guess:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(166, 107, 255, .14); }
   #guess.pending { border-color: var(--t2); box-shadow: 0 0 0 4px rgba(255, 211, 110, .18); }
   #guess.shake { animation: shake .45s cubic-bezier(.36, .07, .19, .97); border-color: var(--bad); }
   @keyframes shake { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(5px); } 30%, 50%, 70% { transform: translateX(-10px) rotate(-.5deg); } 40%, 60% { transform: translateX(10px) rotate(.5deg); } }
@@ -202,7 +203,7 @@
   .pct { font-size: 17px; color: var(--muted); min-height: 24px; text-align: center; }
   .pct b { color: var(--text); }
   .strip { position: relative; width: min(640px, 100%); height: 34px; flex: none; }
-  .strip-bar { position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: linear-gradient(90deg, var(--t0), var(--t1), var(--t2), var(--t3)); opacity: .35; transform-origin: left; animation: grow .8s cubic-bezier(.2, .8, .2, 1) both; }
+  .strip-bar { position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: linear-gradient(90deg, var(--r0), var(--r1), var(--r2), var(--r3), var(--r4), var(--r5)); opacity: .35; transform-origin: left; animation: grow .8s cubic-bezier(.2, .8, .2, 1) both; }
   @keyframes grow { from { transform: scaleX(0); } }
   .dot { position: absolute; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; opacity: 0; animation: dotIn .45s cubic-bezier(.2, 1.6, .4, 1) both; }
   @keyframes dotIn { from { opacity: 0; transform: translateY(-22px) scale(0); } to { opacity: .85; transform: none; } }
@@ -250,7 +251,7 @@
   .link { background: none; border: 0; color: var(--t2); font: inherit; cursor: pointer; padding: 4px 2px; text-decoration: underline; text-underline-offset: 3px; }
   .tabs { display: flex; gap: 6px; width: min(560px, 100%); flex-wrap: wrap; justify-content: center; }
   .tab { flex: 1; min-width: 120px; min-height: 42px; padding: 8px 12px; font-size: 14px; }
-  .tab.on { border-color: var(--accent); background: rgba(106, 168, 255, .14); color: #fff; }
+  .tab.on { border-color: var(--accent); background: rgba(166, 107, 255, .14); color: #fff; }
   .lbrow { display: grid; grid-template-columns: 2.4em minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; animation: chipIn .45s cubic-bezier(.2, 1.4, .4, 1) both; animation-delay: calc(var(--i) * 35ms); }
   .lbrow.me { border-color: var(--t2); box-shadow: 0 0 18px rgba(255, 211, 110, .2); }
   .lbrow .r { color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -264,8 +265,8 @@
   .rrow { grid-template-columns: 1.8em minmax(0, 1fr) minmax(0, 1fr) 3.5em 1em !important; }
   .rall { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 4px 14px; max-height: 280px; overflow-y: auto; }
   .rall .chip { font-size: 13px; padding: 4px 10px; animation-delay: calc(var(--i) * 12ms); }
-  .rall .chip.mine { background: var(--accent); color: #070b1a; font-weight: 700; box-shadow: 0 0 14px var(--accent); }
-  .rall .chip.mine small { color: #070b1a; }
+  .rall .chip.mine { background: var(--accent); color: #0d0618; font-weight: 700; box-shadow: 0 0 14px var(--accent); }
+  .rall .chip.mine small { color: #0d0618; }
   .rall-h { width: 100%; font-size: 12px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
   #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(120px); z-index: 5; background: var(--panel); border: 1px solid var(--line); padding: 12px 18px; border-radius: 12px; transition: transform .35s cubic-bezier(.2, 1.4, .4, 1); backdrop-filter: blur(8px); max-width: calc(100% - 32px); text-align: center; }
   #toast.show { transform: translateX(-50%) translateY(0); }
@@ -287,10 +288,10 @@
     .brow { font-size: 13px; gap: 6px; padding: 8px 10px; grid-template-columns: 1.4em minmax(0, 1fr) minmax(0, 1fr) 3em 3.6em; }
     .keys.desk { display: none; }
     #reveal { padding-bottom: 110px; }
-    .nextbar { position: fixed; left: 0; right: 0; bottom: 0; width: 100%; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(7,11,26,0), rgba(7,11,26,.96) 35%); z-index: 2; }
+    .nextbar { position: fixed; left: 0; right: 0; bottom: 0; width: 100%; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(13,6,24,0), rgba(13,6,24,.96) 35%); z-index: 2; }
     .nextbar.hidden-bar { visibility: hidden; }
   }
-  body.mobile header { backdrop-filter: none; background: rgba(7, 11, 26, .85); }
+  body.mobile header { backdrop-filter: none; background: rgba(13, 6, 24, .85); }
   body.mobile .arc { filter: none; }
   body.mobile .entry::before { filter: blur(6px); }
   /* keyboard open on a phone: squeeze the question screen above the keyboard */
@@ -322,11 +323,11 @@
     <!-- MENU -->
     <section id="menu" class="view hidden">
       <h1 class="title" id="menuTitle"></h1>
-      <p class="tagline">Name something everyone knows and score nothing. Name something only a few would think of and score big. 10 rounds, 30 seconds each, one answer per round.</p>
+      <p class="tagline">Name something everyone knows and score nothing. Name something only a few players think of and score big. Rarity comes from what real players answer. 10 rounds, 30 seconds each, one answer per round.</p>
       <button class="btn mode" id="mDaily"><span class="ico">📅</span><span class="mt">Daily</span><span class="md" id="mDailyDesc">Same 10 prompts for everyone today</span><span class="badge" id="mDailyBadge"></span></button>
       <button class="btn mode" id="mQuick"><span class="ico">⚡</span><span class="mt">Quick game</span><span class="md">10 random prompts, play as often as you like</span><span class="badge" id="mQuickBadge"></span></button>
       <button class="btn mode" id="mMulti"><span class="ico">👥</span><span class="mt">Multiplayer</span><span class="md">Make a room, share the code, play live with friends</span><span class="badge"></span></button>
-      <button class="btn mode" id="mBoard"><span class="ico">🏆</span><span class="mt">Leaderboards</span><span class="md">Today's daily, best games, total points, deep cuts</span><span class="badge"></span></button>
+      <button class="btn mode" id="mBoard"><span class="ico">🏆</span><span class="mt">Leaderboards</span><span class="md">Today's daily, best games, total points, supernovas</span><span class="badge"></span></button>
       <div class="acct" id="acctLine"></div>
       <div class="small keys desk"><kbd>1</kbd> Daily · <kbd>2</kbd> Quick · <kbd>3</kbd> Multiplayer · <kbd>4</kbd> Leaderboards</div>
     </section>
@@ -362,7 +363,7 @@
         <button class="btn tab on" data-k="daily">Today's daily</button>
         <button class="btn tab" data-k="best">Best game</button>
         <button class="btn tab" data-k="points">Total points</button>
-        <button class="btn tab" data-k="deep">Deep cuts</button>
+        <button class="btn tab" data-k="deep">Supernovas</button>
       </div>
       <div class="small" id="lbSub"></div>
       <div class="lblist" id="lbList"></div>
@@ -618,11 +619,14 @@ const PROMPTS = [
 ];
 
 const TIERS = [
-  { name: "Obvious",  color: "#8fa3c0", shake: 0, emoji: "⬜" },
-  { name: "Solid",    color: "#5ad1e6", shake: 3, emoji: "🟦" },
-  { name: "Sharp",    color: "#ffd36e", shake: 8, emoji: "🟨" },
-  { name: "Deep cut", color: "#c38bff", shake: 18, emoji: "🟪" },
+  { name: "Bright",    color: "#b8b2d9", shake: 0,  emoji: "⬜" },
+  { name: "Visible",   color: "#5ad1e6", shake: 1,  emoji: "🟦" },
+  { name: "Dim",       color: "#7ee08a", shake: 3,  emoji: "🟩" },
+  { name: "Faint",     color: "#ffd36e", shake: 6,  emoji: "🟨" },
+  { name: "Distant",   color: "#ff9a5c", shake: 10, emoji: "🟧" },
+  { name: "Supernova", color: "#ff5fd2", shake: 18, emoji: "🟪" },
 ];
+const TOP = TIERS.length - 1;
 const ROUNDS = 10, ROUND_MS = 30000;
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isMobile = matchMedia("(pointer: coarse)").matches || innerWidth < 700;
@@ -638,7 +642,7 @@ function norm(s) {
   t = t.replace(/^(the|a|an)\s+/, "");
   return t.replace(/[^a-z0-9]/g, "");
 }
-function tierOf(score) { return score >= 700 ? 3 : score >= 350 ? 2 : score >= 120 ? 1 : 0; }
+function tierOf(score) { return score >= 800 ? 5 : score >= 580 ? 4 : score >= 380 ? 3 : score >= 200 ? 2 : score >= 80 ? 1 : 0; }
 function singular(k) { return k.length > 3 && k.endsWith("s") ? k.slice(0, -1) : k; }
 
 function buildIndex(p) {
@@ -666,12 +670,31 @@ function buildIndex(p) {
   for (const a of answers) {
     a.score = Math.max(1, Math.round(1000 * Math.pow((a.id + 1) / N, 2.2)));
     a.pct = N > 1 ? Math.floor((a.id / (N - 1)) * 100) : 100;
-    a.tier = tierOf(a.score);  // label comes from the score, so 1000 is always a Deep cut
+    a.curated = a.score;
+    a.tier = tierOf(a.score);  // label comes from the score
   }
   return { q: p[0], answers, map };
 }
 
 // Damerau (optimal string alignment) distance with early exit: swapped letters count as one typo.
+// Blend my estimated rarity with how often real players picked each answer.
+// Weight on real data grows with plays: 50 plays = half real, 200 = 80% real.
+const BLEND_AT = 50;
+function applyCounts(R, c) {
+  if (!c || !c.total) return R;
+  const w = c.total / (c.total + BLEND_AT);
+  for (const a of R.answers) {
+    const share = (c.map.get(a.name) || 0) / c.total;
+    const real = 1000 * Math.pow(1 - share, 8);          // 0% picked = 1000, 10% = 430, 25% = 100
+    a.score = Math.max(1, Math.round((1 - w) * a.curated + w * real));
+  }
+  R.answers.sort((x, y) => x.score - y.score || x.curated - y.curated);
+  const N = R.answers.length;
+  R.answers.forEach((a, i) => { a.id = i; a.pct = N > 1 ? Math.floor((i / (N - 1)) * 100) : 100; a.tier = tierOf(a.score); });
+  R.plays = c.total;
+  return R;
+}
+
 function lev(a, b, max) {
   if (Math.abs(a.length - b.length) > max) return max + 1;
   let pp = null, prev = Array.from({ length: b.length + 1 }, (_, i) => i);
@@ -809,11 +832,11 @@ addEventListener("resize", resize);
 resize();
 
 let energy = 0;
-let accent = [106, 168, 255], accentTarget = [106, 168, 255];
+let accent = [166, 107, 255], accentTarget = [166, 107, 255];
 let gridSpeed = 1;
 const blobs = Array.from({ length: LITE ? 3 : 5 }, (_, i) => ({
   fx: rand(.00007, .00016), fy: rand(.00006, .00014), ph: rand(0, 6.28), r: rand(.32, .55),
-  col: [[40, 60, 160], null, [20, 90, 140], [70, 40, 150], [30, 40, 110]][i],
+  col: [[95, 30, 170], null, [150, 40, 150], [60, 30, 140], [120, 30, 95]][i],
 }));
 const motes = Array.from({ length: reduceMotion ? 25 : isMobile ? 45 : 120 }, () => ({ x: Math.random(), y: Math.random(), z: Math.random(), tw: rand(0, 6.28) }));
 const RIBBON_PASSES = LITE ? [[70, 0.035], [14, 0.07]] : [[110, 0.025], [50, 0.04], [12, 0.07]];
@@ -822,7 +845,7 @@ function drawBackground(t, dt) {
   const c = bctx;
   c.setTransform(BDPR, 0, 0, BDPR, 0, 0);
   c.globalCompositeOperation = "source-over";
-  c.fillStyle = "#070b1a";
+  c.fillStyle = "#0d0618";
   c.fillRect(0, 0, W, H);
   for (let k = 0; k < 3; k++) accent[k] += (accentTarget[k] - accent[k]) * Math.min(1, 0.03 * dt / 16.67);
   const [ar, ag, ab] = accent.map(Math.round);
@@ -871,7 +894,7 @@ function drawBackground(t, dt) {
   for (let i = -14; i <= 14; i++) { c.moveTo(W / 2 + i * 6, horizon); c.lineTo(W / 2 + i * (W / 10), H); }
   c.stroke();
   const fade = c.createLinearGradient(0, horizon - 10, 0, horizon + 60);
-  fade.addColorStop(0, "rgba(7,11,26,1)"); fade.addColorStop(1, "rgba(7,11,26,0)");
+  fade.addColorStop(0, "rgba(13,6,24,1)"); fade.addColorStop(1, "rgba(13,6,24,0)");
   c.globalCompositeOperation = "source-over";
   c.fillStyle = fade; c.fillRect(0, horizon - 10, W, 70);
 
@@ -904,7 +927,7 @@ function burst(x, y, color, n, speed = 8, opts = {}) {
 }
 function confetti(x, y, n) {
   n = Math.ceil(n * PF);
-  const cols = TIERS.map(t => t.color).concat(["#6aa8ff", "#ffffff"]);
+  const cols = TIERS.map(t => t.color).concat(["#a66bff", "#ffffff"]);
   for (let i = 0; i < n; i++) {
     const a = rand(-Math.PI, 0), s = rand(6, 17);
     add({ type: "conf", x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 3, life: 0, max: rand(110, 190), color: cols[i % cols.length], w: rand(5, 10), h: rand(3, 6), rot: rand(0, 6.28), vr: rand(-.3, .3), wob: rand(0, 6.28) });
@@ -1031,7 +1054,7 @@ function showMenu() {
   stopTimer();
   game = null;
   state = "menu";
-  setAccent("#6aa8ff");
+  setAccent("#a66bff");
   $("menuTitle").innerHTML = `<span class="star">✦</span>` + [..."CONSTELLATION"].map((c, i) => `<span class="l${i >= 7 ? " c" : ""}" style="--i:${i}">${c}</span>`).join("");
   const key = todayKey(), done = load("deepcut-daily-" + key, null);
   $("mDailyDesc").textContent = done ? `Done for today. Come back tomorrow for #${dailyNumber(key) + 1}` : `Daily #${dailyNumber(key)}: same 10 prompts for everyone`;
@@ -1080,10 +1103,12 @@ async function playRound(i) {
   clearPending();
   game.i = i;
   round = buildIndex(PROMPTS[game.prompts[i]]);
+  applyCounts(round, countCache.get(round.q));
+  refreshCounts(round);
   setHeader(modeLabel(), `${i + 1}/${ROUNDS}`, game.total);
   if (currentView === "reveal") burst(W / 2, H / 2, `rgb(${accent.map(Math.round).join(",")})`, 40, 10, { g: 0 });
   await go("stage");
-  setAccent("#6aa8ff");
+  setAccent("#a66bff");
   const st = $("stage");
   st.classList.remove("leaving");
   for (const el of st.querySelectorAll(".meta,.entry,.keys,.timer,#stageBtns")) { el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; }
@@ -1134,7 +1159,7 @@ $("guess").addEventListener("input", () => {
   if (state !== "input") return;
   if (pending && $("guess").value.trim() !== pending.text) clearPending();
   const p = caretPoint();
-  for (let i = 0; i < 5; i++) ember(p.x, p.y, ["#6aa8ff", "#c38bff", "#5ad1e6"][i % 3]);
+  for (let i = 0; i < 5; i++) ember(p.x, p.y, ["#a66bff", "#e05cff", "#5ad1e6"][i % 3]);
   energy = Math.min(1, energy + .03);
 });
 $("guess").addEventListener("animationend", () => $("guess").classList.remove("shake"));
@@ -1207,8 +1232,9 @@ async function reveal(hit, reason) {
   g.disabled = true; g.blur();
   $("lockBtn").disabled = true; $("skipBtn").disabled = true;
 
-  const score = ans ? ans.score : 0;
+  const score = ans ? ans.score : 0;      // locked in now; your own pick is counted after
   const finalTier = ans ? ans.tier : 0;
+  if (ans) recordPick(round.q, ans.name);
   const result = { p: game.prompts[game.i], q: round.q, ans: ans ? { name: ans.name, score: ans.score, tier: ans.tier } : null, reason: ans ? "answer" : reason };
   game.results[game.i] = result;
   game.total += score;
@@ -1269,26 +1295,27 @@ async function reveal(hit, reason) {
 
   // 4. impact
   const T = TIERS[finalTier];
-  setAccent(ans ? T.color : "#6aa8ff");
+  const lvl = finalTier * 3 / TOP;   // 0..3 effect intensity
+  setAccent(ans ? T.color : "#a66bff");
   const rc = centerOf($("ringWrap"));
   if (ans) {
     stamp.textContent = T.name; stamp.style.color = T.color;
     void stamp.offsetWidth; stamp.classList.add("in");
-    energy = 1 + finalTier * .4;
+    energy = 1 + lvl * .4;
     shakeAmp = Math.max(shakeAmp, T.shake);
-    flash(.25 + finalTier * .15, 300 + finalTier * 100);
-    burst(rc.x, rc.y, T.color, 50 + finalTier * 70, 7 + finalTier * 3);
-    burst(rc.x, rc.y, "#ffffff", 20 + finalTier * 15, 5);
-    for (let i = 0; i <= finalTier; i++) ring(rc.x, rc.y, T.color, 140 + i * 80, 5 - i, i * 6);
-    if (finalTier >= 2) confetti(rc.x, rc.y, finalTier === 3 ? 220 : 90);
-    if (finalTier === 3) {
+    flash(.25 + lvl * .15, 300 + lvl * 100);
+    burst(rc.x, rc.y, T.color, 50 + lvl * 70, 7 + lvl * 3);
+    burst(rc.x, rc.y, "#ffffff", 20 + lvl * 15, 5);
+    for (let i = 0; i <= Math.round(lvl); i++) ring(rc.x, rc.y, T.color, 140 + i * 80, 5 - i, i * 6);
+    if (finalTier >= 3) confetti(rc.x, rc.y, finalTier === TOP ? 220 : finalTier * 25);
+    if (finalTier === TOP) {
       name.classList.add("glitch");
       shatterText(name, T.color);
-      for (let i = 0; i < (LITE ? 3 : 5); i++) setTimeout(() => rocket(rand(W * .15, W * .85), TIERS[1 + (i % 3)].color), 250 + i * 260);
+      for (let i = 0; i < (LITE ? 3 : 5); i++) setTimeout(() => rocket(rand(W * .15, W * .85), TIERS[TOP - (i % 3)].color), 250 + i * 260);
       setTimeout(() => { flash(.35, 500); shakeAmp = Math.max(shakeAmp, 10); }, 900);
     }
   } else {
-    stamp.textContent = "0 points"; stamp.style.color = "#8a96b8";
+    stamp.textContent = "0 points"; stamp.style.color = "#9d8cc0";
     void stamp.offsetWidth; stamp.classList.add("in");
   }
   setHeader(modeLabel(), `${game.i + 1}/${ROUNDS}`, game.total, score > 0);
@@ -1299,7 +1326,7 @@ async function reveal(hit, reason) {
   pct.style.visibility = "visible";
   pct.classList.remove("fade-late"); void pct.offsetWidth; pct.classList.add("fade-late");
   pct.innerHTML = ans
-    ? `Rarer than <b>${ans.pct}%</b> of the other ${round.answers.length - 1} answers` + (hit.fuzzy ? ` · read as <b>${esc(ans.name)}</b>` : "")
+    ? `Rarer than <b>${ans.pct}%</b> of the other ${round.answers.length - 1} answers` + (round.plays ? ` · from ${round.plays.toLocaleString()} player picks` : "") + (hit.fuzzy ? ` · read as <b>${esc(ans.name)}</b>` : "")
     : (reason === "timeout" ? "Out of time. Here's what was out there." : "No points this time. Here's what was out there.");
   const strip = $("strip");
   strip.style.visibility = "visible"; $("stripLabels").style.visibility = "visible";
@@ -1373,8 +1400,8 @@ function promptIndexFor(r) { if (r.p !== undefined && PROMPTS[r.p]) return r.p; 
 function renderRoundList(results) {
   const list = $("endList");
   list.innerHTML = (results || []).map((r, i) => {
-    const t = r && r.ans ? TIERS[r.ans.tier] : null;
-    return `<button class="rrow" data-i="${i}" style="--i:${i};border-left-color:${t ? t.color : "#1f2a44"}" aria-expanded="false"><span class="q">${i + 1}</span><span class="q">${esc(r.q.replace(/^Name (a|an) /, ""))}</span><span class="a">${r.ans ? esc(r.ans.name) : r.reason === "timeout" ? "Time's up" : "Skipped"}</span><span class="p" style="color:${t ? t.color : "var(--muted)"}">${r.ans ? r.ans.score : 0}</span><span class="chev">›</span></button>`;
+    const t = r && r.ans ? TIERS[tierOf(r.ans.score)] : null;
+    return `<button class="rrow" data-i="${i}" style="--i:${i};border-left-color:${t ? t.color : "#2e1f4a"}" aria-expanded="false"><span class="q">${i + 1}</span><span class="q">${esc(r.q.replace(/^Name (a|an) /, ""))}</span><span class="a">${r.ans ? esc(r.ans.name) : r.reason === "timeout" ? "Time's up" : "Skipped"}</span><span class="p" style="color:${t ? t.color : "var(--muted)"}">${r.ans ? r.ans.score : 0}</span><span class="chev">›</span></button>`;
   }).join("") + (results && results.length ? `<div class="small" style="margin-top:4px">Tap a round to see every answer</div>` : "");
   list.querySelectorAll(".rrow").forEach(btn => btn.onclick = () => toggleAllAnswers(btn, results[+btn.dataset.i]));
 }
@@ -1383,7 +1410,7 @@ function toggleAllAnswers(btn, r) {
   if (open) { btn.nextElementSibling.remove(); btn.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); return; }
   const pi = promptIndexFor(r);
   if (pi < 0) return;
-  const R = buildIndex(PROMPTS[pi]);
+  const R = applyCounts(buildIndex(PROMPTS[pi]), countCache.get(PROMPTS[pi][0]));
   const mine = r.ans ? norm(r.ans.name) : null;
   const all = [...R.answers].reverse();
   const div = document.createElement("div");
@@ -1392,9 +1419,9 @@ function toggleAllAnswers(btn, r) {
     `<span class="chip${mine && norm(a.name) === mine ? " mine" : ""}" style="--i:${Math.min(i, 60)};border-color:${TIERS[a.tier].color}">${esc(a.name)}<small>${a.score}</small></span>`).join("");
   btn.after(div);
   btn.classList.add("open"); btn.setAttribute("aria-expanded", "true");
-  const c = centerOf(btn); burst(c.x, c.r.bottom, "#6aa8ff", 16, 4, { g: 0 });
+  const c = centerOf(btn); burst(c.x, c.r.bottom, "#a66bff", 16, 4, { g: 0 });
 }
-function emojiLine(results) { return results.map(r => r && r.ans ? TIERS[r.ans.tier].emoji : "⬛").join(""); }
+function emojiLine(results) { return results.map(r => r && r.ans ? TIERS[tierOf(r.ans.score)].emoji : "⬛").join(""); }
 function shareText(g) {
   return `Constellation Daily #${dailyNumber(g.dateKey)} · ${g.total}/${ROUNDS * 1000}\n${emojiLine(g.results)}\n${location.origin}${location.pathname}`;
 }
@@ -1418,11 +1445,11 @@ async function showEndSingle(g, fromMenu) {
   if ($("eAgain")) $("eAgain").onclick = () => startGame("quick", shuffled(PROMPTS.length, Math.random).slice(0, ROUNDS));
   $("endScore").textContent = "0";
   await go("end");
-  setAccent(g.total >= 5000 ? "#c38bff" : g.total >= 2500 ? "#ffd36e" : "#5ad1e6");
+  setAccent(g.total >= 5000 ? "#e05cff" : g.total >= 2500 ? "#ffd36e" : "#5ad1e6");
   await tween(1600, e => { $("endScore").textContent = Math.round(g.total * e); });
   if (!fromMenu) {
     const c = centerOf($("endScore"));
-    burst(c.x, c.y, "#ffd36e", 80, 10); ring(c.x, c.y, "#c38bff", 260, 5);
+    burst(c.x, c.y, "#ffd36e", 80, 10); ring(c.x, c.y, "#e05cff", 260, 5);
     if (g.total >= 3000) confetti(c.x, c.y, 160);
     shakeAmp = 8; flash(.3, 400);
   }
@@ -1432,7 +1459,7 @@ async function showEndSingle(g, fromMenu) {
 // Host-authoritative rooms over WebRTC (PeerJS public broker). Add ?local to the URL to test in two tabs offline.
 const LOCAL = new URLSearchParams(location.search).has("local");
 const MP = { tr: null, isHost: false, code: "", myId: "", name: "", players: [], started: false, answers: {}, resultsSent: false, rows: null, deadline: null };
-const AV_COLORS = ["#c38bff", "#5ad1e6", "#ffd36e", "#6aa8ff", "#4fc3f7", "#ff8a65", "#aed581", "#ba68c8"];
+const AV_COLORS = ["#e05cff", "#5ad1e6", "#ffd36e", "#a66bff", "#4fc3f7", "#ff8a65", "#aed581", "#ba68c8"];
 const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const newCode = () => Array.from({ length: 5 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join("");
 const cleanName = s => (String(s || "").replace(/[^\p{L}\p{N} _.-]/gu, "").trim().slice(0, 16)) || "Player";
@@ -1539,7 +1566,7 @@ function showLobby() {
   $("lobbyStart").classList.toggle("hidden", !MP.isHost);
   $("lobbyWait").classList.toggle("hidden", MP.isHost);
   setHeader(`Room ${MP.code}`, null, undefined);
-  setAccent("#6aa8ff");
+  setAccent("#a66bff");
   renderLobby();
   go("lobby");
 }
@@ -1635,7 +1662,7 @@ function renderBoard() {
   if (!MP.rows) { b.innerHTML = `<div class="small">Waiting for everyone to answer…</div>`; return; }
   const rows = [...MP.rows].sort((a, c) => (c.ans ? c.ans.score : 0) - (a.ans ? a.ans.score : 0));
   b.innerHTML = `<div class="brow head"><span>#</span><span>Player</span><span>Answer</span><span style="text-align:right">Pts</span><span style="text-align:right">Total</span></div>` +
-    rows.map((r, i) => { const t = r.ans ? TIERS[r.ans.tier] : null; return `<div class="brow${r.id === MP.myId ? " me" : ""}" style="--i:${i}"><span>${i + 1}</span><span class="nm">${esc(r.name)}</span><span class="an">${r.ans ? esc(r.ans.name) : "—"}</span><span class="pt" style="color:${t ? t.color : "var(--muted)"}">${r.ans ? r.ans.score : 0}</span><span class="tt">${r.total}</span></div>`; }).join("");
+    rows.map((r, i) => { const t = r.ans ? TIERS[tierOf(r.ans.score)] : null; return `<div class="brow${r.id === MP.myId ? " me" : ""}" style="--i:${i}"><span>${i + 1}</span><span class="nm">${esc(r.name)}</span><span class="an">${r.ans ? esc(r.ans.name) : "—"}</span><span class="pt" style="color:${t ? t.color : "var(--muted)"}">${r.ans ? r.ans.score : 0}</span><span class="tt">${r.total}</span></div>`; }).join("");
   b.style.visibility = state === "done" || state === "reveal" ? "visible" : "hidden";
 }
 
@@ -1688,11 +1715,11 @@ async function showEndMulti(rows) {
   const myTotal = me >= 0 ? rows[me].total : 0;
   $("endScore").textContent = "0";
   await go("end");
-  setAccent(me === 0 ? "#ffd36e" : "#6aa8ff");
+  setAccent(me === 0 ? "#ffd36e" : "#a66bff");
   await tween(1400, e => { $("endScore").textContent = Math.round(myTotal * e); });
   const c = centerOf($("endScore"));
-  burst(c.x, c.y, "#ffd36e", 80, 10); ring(c.x, c.y, "#c38bff", 260, 5);
-  if (me === 0) { confetti(c.x, c.y, 220); for (let i = 0; i < 4; i++) setTimeout(() => rocket(rand(W * .15, W * .85), TIERS[1 + (i % 3)].color), 200 + i * 250); }
+  burst(c.x, c.y, "#ffd36e", 80, 10); ring(c.x, c.y, "#e05cff", 260, 5);
+  if (me === 0) { confetti(c.x, c.y, 220); for (let i = 0; i < 4; i++) setTimeout(() => rocket(rand(W * .15, W * .85), TIERS[TOP - (i % 3)].color), 200 + i * 250); }
   shakeAmp = 8; flash(.3, 400);
 }
 
@@ -1710,7 +1737,7 @@ const USER_RE = /^[A-Za-z0-9_]{3,16}$/;
 function loadScript(src) {
   return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = () => res(); s.onerror = () => rej(new Error("Couldn't reach the leaderboard server.")); document.head.appendChild(s); });
 }
-const deepCount = g => (g.results || []).filter(r => r && r.ans && r.ans.tier === 3).length;
+const deepCount = g => (g.results || []).filter(r => r && r.ans && tierOf(r.ans.score) === TOP).length;
 const compactResults = g => (g.results || []).map(r => ({ p: r ? r.p : null, a: r && r.ans ? r.ans.name : null, s: r && r.ans ? r.ans.score : 0 }));
 
 const SupabaseBackend = {
@@ -1738,6 +1765,13 @@ const SupabaseBackend = {
     if (error) { if (error.code === "23505") return "dup"; throw new Error(error.message); }
     return "ok";
   },
+  async counts(key) {
+    const c = await this.client();
+    const { data, error } = await c.from("answer_counts").select("answer, picks").eq("prompt_key", key).limit(1000);
+    if (error) throw new Error(error.message);
+    return data;
+  },
+  async record(key, answer) { const c = await this.client(); const { error } = await c.rpc("record_answer", { p_prompt: key, p_answer: answer }); if (error) throw new Error(error.message); },
   async board(kind, dayKey) {
     const c = await this.client();
     const q = {
@@ -1762,6 +1796,8 @@ const MockBackend = {
   async signIn(u, p) { const d = this.db(), k = u.toLowerCase(); if (!d.users[k] || d.users[k].pw !== p) throw new Error("Wrong username or password."); d.session = k; this.put(d); return { id: k, username: d.users[k].username }; },
   async signOut() { const d = this.db(); d.session = null; this.put(d); },
   async save(rec) { const d = this.db(); if (rec.mode === "daily" && d.games.some(g => g.user === d.session && g.mode === "daily" && g.daily_key === rec.daily_key)) return "dup"; d.games.push({ ...rec, user: d.session }); this.put(d); return "ok"; },
+  async counts(key) { const d = this.db(); return Object.entries((d.counts || {})[key] || {}).map(([answer, picks]) => ({ answer, picks })); },
+  async record(key, answer) { const d = this.db(); d.counts = d.counts || {}; const m = d.counts[key] || (d.counts[key] = {}); m[answer] = (m[answer] || 0) + 1; this.put(d); },
   async board(kind, dayKey) {
     const d = this.db(), by = {};
     for (const g of d.games) {
@@ -1781,6 +1817,26 @@ const Cloud = {
   ready: null,
 };
 Cloud.ready = Cloud.enabled ? Cloud.api.current().then(u => { Cloud.user = u; if (state === "menu") renderAcct(); }).catch(() => {}) : Promise.resolve();
+
+// ---- live rarity: answer pick counts ----
+const countCache = new Map();   // prompt text -> { map: Map(answer -> picks), total }
+async function refreshCounts(R) {
+  if (!Cloud.enabled) return;
+  try {
+    const rows = await Cloud.api.counts(R.q);
+    const map = new Map(); let total = 0;
+    for (const r of rows) { map.set(r.answer, Number(r.picks) || 0); total += Number(r.picks) || 0; }
+    countCache.set(R.q, { map, total });
+    if (round === R && (state === "input" || state === "trans")) applyCounts(R, countCache.get(R.q));   // only before you lock in
+  } catch {}
+}
+function recordPick(key, answer) {
+  if (!Cloud.enabled) return;
+  const c = countCache.get(key) || { map: new Map(), total: 0 };
+  c.map.set(answer, (c.map.get(answer) || 0) + 1); c.total++;
+  countCache.set(key, c);
+  Cloud.api.record(key, answer).catch(() => {});
+}
 
 let pendingSave = null;
 async function submitGame(g) {
@@ -1837,7 +1893,7 @@ async function authSubmit() {
     save("constellation-has-account", true);
     $("authErr").textContent = "";
     toast(authMode === "in" ? `Welcome back, ${Cloud.user.username} ✦` : `Welcome, ${Cloud.user.username} ✦`);
-    const c = centerOf($("authGo")); burst(c.x, c.y, "#ffd36e", 60, 8); ring(c.x, c.y, "#6aa8ff", 160, 4);
+    const c = centerOf($("authGo")); burst(c.x, c.y, "#ffd36e", 60, 8); ring(c.x, c.y, "#a66bff", 160, 4);
     if (pendingSave) {
       const rec = pendingSave; pendingSave = null;
       try { const r = await Cloud.api.save(rec); toast(r === "dup" ? "You've already submitted today's daily." : "Score saved to the leaderboards ✦"); }
@@ -1873,7 +1929,7 @@ async function loadBoard(kind) {
   lbKind = kind;
   $("lbTabs").querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.k === kind));
   const key = todayKey();
-  $("lbSub").textContent = { daily: `Daily #${dailyNumber(key)} · ${key}`, best: "Highest 10-round score in a daily or quick game", points: "Every point from every game, added up", deep: "Most Deep cut answers, all time" }[kind];
+  $("lbSub").textContent = { daily: `Daily #${dailyNumber(key)} · ${key}`, best: "Highest 10-round score in a daily or quick game", points: "Every point from every game, added up", deep: "Most Supernova answers, all time" }[kind];
   const list = $("lbList");
   list.innerHTML = `<div class="small">Loading…</div>`;
   $("lbMe").innerHTML = "";

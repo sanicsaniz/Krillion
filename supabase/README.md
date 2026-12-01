@@ -19,5 +19,7 @@ Never put the **service_role** key in the page.
 
 ## Notes
 
+- Rarity is live: every locked-in answer adds a pick to `answer_counts`. Scores start from the built-in estimates and lean on real picks as they come in (about half real data after 50 plays of a prompt). If you ran an older copy of `schema.sql`, run the new one again; it's safe to re-run.
+
 - Scores are worked out in the browser, so a determined player could send a fake score. Fine for friends; not cheat-proof.
 - There's no password reset, because there are no real emails. You can delete a player in **Authentication → Users**.

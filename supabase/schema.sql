@@ -78,3 +78,27 @@ create or replace view public.leaderboard_totals with (security_invoker = true) 
   group by p.username;
 
 grant select on public.leaderboard_daily, public.leaderboard_best, public.leaderboard_totals to anon, authenticated;
+
+-- ---------- answer_counts: how many players picked each answer (drives live rarity) ----------
+create table if not exists public.answer_counts (
+  prompt_key text   not null check (char_length(prompt_key) between 1 and 120),
+  answer     text   not null check (char_length(answer) between 1 and 60),
+  picks      bigint not null default 0,
+  primary key (prompt_key, answer)
+);
+alter table public.answer_counts enable row level security;
+drop policy if exists "answer counts are public" on public.answer_counts;
+create policy "answer counts are public" on public.answer_counts for select using (true);
+-- No insert/update policies: the only way to add a pick is this function, one pick per call.
+create or replace function public.record_answer(p_prompt text, p_answer text)
+returns void
+language sql
+security definer
+set search_path = public
+as $$
+  insert into public.answer_counts (prompt_key, answer, picks)
+  values (left(p_prompt, 120), left(p_answer, 60), 1)
+  on conflict (prompt_key, answer) do update set picks = answer_counts.picks + 1;
+$$;
+revoke all on function public.record_answer(text, text) from public;
+grant execute on function public.record_answer(text, text) to anon, authenticated;
