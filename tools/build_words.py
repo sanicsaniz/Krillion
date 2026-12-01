@@ -16,19 +16,32 @@ from english_words import get_english_words_set
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "words")
-MIN, MAX = 25, 1500          # answers per prompt
+MIN, MAX = 200, 100000       # answers per prompt (no practical upper limit)
+RHYME_MIN = 40                # rhymes come from a pronouncing dictionary, so groups are smaller
 TARGET = 10000
 
 prof = {l.strip().lower() for l in open(os.path.join(os.path.dirname(better_profanity.__file__), "profanity_wordlist.txt")) if l.strip()}
 prof_roots = {p for p in prof if len(p) >= 4 and p.isalpha()}
 dictionary = get_english_words_set(["gcide"], lower=True, alpha=True) | get_english_words_set(["web2"], lower=True, alpha=True)
 
-def clean(w):
-    if not (3 <= len(w) <= 15 and w.isalpha() and w.isascii() and w in dictionary): return False
-    if w in prof or any(r in w for r in prof_roots): return False
-    return True
+def ok(w):
+    return 2 <= len(w) <= 20 and w.isalpha() and w.isascii() and w not in prof and not any(r in w for r in prof_roots)
 
-vocab = [w for w in wordfreq.top_n_list("en", 200000) if clean(w) and wordfreq.zipf_frequency(w, "en") >= 1.9]
+# Every word that makes sense: the full dictionaries, plus everyday word forms (plurals, -ing, -ed, -er, -ly...)
+# that wordfreq sees in real text and whose stem is a dictionary word. Ordered most common first.
+SUFFIXES = ("s", "es", "ed", "d", "ing", "er", "ers", "est", "ly", "ies", "ied", "ness", "ment", "ful", "less", "able", "y")
+def stem_ok(w):
+    for suf in SUFFIXES:
+        if w.endswith(suf) and len(w) - len(suf) >= 2:
+            b = w[: -len(suf)]
+            if b in dictionary or b + "e" in dictionary or (b.endswith("i") and b[:-1] + "y" in dictionary) or (len(b) > 2 and b[-1] == b[-2] and b[:-1] in dictionary):
+                return True
+    return False
+freq_words = [w for w in wordfreq.top_n_list("en", 400000) if ok(w) and wordfreq.zipf_frequency(w, "en") >= 1.5]
+keep = [w for w in freq_words if w in dictionary or stem_ok(w)]
+seen = set(keep)
+rest = sorted(w for w in dictionary if ok(w) and len(w) >= 3 and w not in seen)
+vocab = keep + rest
 rank = {w: i for i, w in enumerate(vocab)}
 print("vocab", len(vocab))
 
@@ -82,7 +95,7 @@ for w in vocab:
     group_of[w] = key; groups[key].append(w)        # vocab order = most common first
 for w in vocab[:20000]:
     g = group_of.get(w)
-    if g and MIN + 1 <= len(groups[g]) <= MAX + 1: cands["r"].append((w, len(groups[g]) - 1))
+    if g and RHYME_MIN + 1 <= len(groups[g]): cands["r"].append((w, len(groups[g]) - 1))
 for k in cands: print(k, len(cands[k]))
 
 # Choose a varied set: quotas per type (fun ones first), then fill with "contains".

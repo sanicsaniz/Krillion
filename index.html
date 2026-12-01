@@ -1422,7 +1422,7 @@ function wordPrompt(W, [type, arg]) {
     const g = W.rhymes.g[W.rhymes.t[arg]] || [];
     return { q: `Name a word that rhymes with ${UP(arg)}`, a: g.filter(w => w !== arg), k: "" };
   }
-  return { q, a: W.dict.filter(test).slice(0, 1500), k: "" };
+  return { q, a: W.dict.filter(test), k: "" };
 }
 async function getPrompt(id) {
   id = normId(id);
@@ -1797,7 +1797,7 @@ async function playRound(i) {
   $("prompt").innerHTML = letters(round.q);
   updateDailyMap(false);
   if (game.mode === "multi") { MP.locked = new Set(); renderMpRow(); } else $("mpRow").classList.add("hidden");
-  $("meta").textContent = `Round ${i + 1} of ${ROUNDS} · ${round.answers.length} accepted answers`;
+  $("meta").textContent = `Round ${i + 1} of ${ROUNDS}`;
   $("msg").textContent = "";
   const g = $("guess");
   g.value = ""; g.disabled = false;
@@ -2012,17 +2012,20 @@ async function reveal(hit, reason) {
   pct.style.visibility = "visible";
   pct.classList.remove("fade-late"); void pct.offsetWidth; pct.classList.add("fade-late");
   pct.innerHTML = ans
-    ? `Rarer than <b>${ans.pct}%</b> of the other ${round.answers.length - 1} answers` + (round.plays ? ` · from ${round.plays.toLocaleString()} player picks` : "") + (hit.fuzzy ? ` · read as <b>${esc(ans.name)}</b>` : "")
+    ? `Rarer than <b>${ans.pct}%</b> of answers` + (round.plays ? ` · from ${round.plays.toLocaleString()} player picks` : "") + (hit.fuzzy ? ` · read as <b>${esc(ans.name)}</b>` : "")
     : (reason === "timeout" ? "Out of time. Here's what was out there." : "No points this time. Here's what was out there.");
   const strip = $("strip");
   strip.style.visibility = "visible"; $("stripLabels").style.visibility = "visible";
-  const N = round.answers.length, step = Math.min(6, 500 / N);
+  const N = round.answers.length, MAXDOTS = 240;
+  // huge lists: draw an even sample of dots (plus yours) so the strip stays fast
+  const pick = N <= MAXDOTS ? round.answers : round.answers.filter((a, i) => i % Math.ceil(N / MAXDOTS) === 0 || (ans && a.id === ans.id));
+  const step = Math.min(6, 500 / pick.length);
   let html = `<div class="strip-bar"></div>`;
-  for (const a of round.answers) {
+  for (const [k, a] of pick.entries()) {
     const left = N > 1 ? (a.id / (N - 1)) * 100 : 50;
     const you = ans && a.id === ans.id;
     const jitter = you ? 0 : (Math.imul(a.id + 1, 2654435761) >>> 0) % 11 - 5;
-    const delay = (a.id * step) | 0;
+    const delay = (k * step) | 0;
     html += `<div class="dot${you ? " you" : ""}" style="left:${left}%;top:calc(50% + ${jitter}px);background:${TIERS[a.tier].color};color:${TIERS[a.tier].color};animation-delay:${delay}ms${you ? `,${1000 + delay}ms` : ""}"></div>`;
   }
   strip.innerHTML = html;
@@ -2101,10 +2104,10 @@ async function toggleAllAnswers(btn, r) {
   if (btn.nextElementSibling && btn.nextElementSibling.classList.contains("rall")) return;
   const R = applyCounts(buildIndex(src), countCache.get(toPromptObj(src).q));
   const mine = r.ans ? norm(r.ans.name) : null;
-  const all = [...R.answers].reverse().slice(0, 400);
+  const all = [...R.answers].reverse().slice(0, 300);
   const div = document.createElement("div");
   div.className = "rall";
-  div.innerHTML = `<div class="rall-h">${R.answers.length} answers${R.answers.length > all.length ? `, showing the ${all.length} rarest` : ", rarest first"}</div>` + all.map((a, i) =>
+  div.innerHTML = `<div class="rall-h">Rarest answers first</div>` + all.map((a, i) =>
     `<span class="chip${mine && norm(a.name) === mine ? " mine" : ""}" style="--i:${Math.min(i, 60)};border-color:${TIERS[a.tier].color}">${esc(a.name)}<small>${a.score}</small></span>`).join("");
   btn.after(div);
   btn.classList.add("open"); btn.setAttribute("aria-expanded", "true");
