@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="theme-color" content="#0d0618">
+<meta name="theme-color" content="#050309">
 <title>Constellation</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 2 L39 25 L62 32 L39 39 L32 62 L25 39 L2 32 L25 25 Z' fill='%23ffd36e'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,8 +11,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0d0618;
-    --panel: rgba(26, 14, 44, .78);
+    --bg: #050309;
+    --panel: rgba(16, 9, 28, .82);
     --line: #2e1f4a;
     --text: #f3ecff;
     --muted: #9d8cc0;
@@ -37,7 +37,7 @@
   header {
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
     padding: 12px 20px; border-bottom: 1px solid rgba(255,255,255,.06);
-    backdrop-filter: blur(6px); background: rgba(13, 6, 24, .4);
+    backdrop-filter: blur(6px); background: rgba(5, 3, 9, .4);
   }
   .logo { font-weight: 700; letter-spacing: .18em; font-size: 18px; display: flex; cursor: pointer; user-select: none; background: none; border: 0; color: inherit; font-family: inherit; padding: 0; }
   .logo span { display: inline-block; animation: logoWave 4s ease-in-out infinite; animation-delay: calc(var(--i) * 90ms); }
@@ -272,7 +272,7 @@
   .rall-h { width: 100%; font-size: 12px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
 
   /* ---------- intro overlays (daily title card, multiplayer countdown) ---------- */
-  #intro { position: fixed; inset: 0; z-index: 5; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: radial-gradient(ellipse at center, rgba(34, 12, 60, .9), rgba(13, 6, 24, .98)); cursor: pointer; padding: 16px; text-align: center; }
+  #intro { position: fixed; inset: 0; z-index: 5; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: radial-gradient(ellipse at center, rgba(34, 12, 60, .9), rgba(5, 3, 9, .98)); cursor: pointer; padding: 16px; text-align: center; }
   #intro.show { display: flex; animation: introIn .35s ease-out both; }
   #intro.out { animation: introOut .25s ease-in both; }
   @keyframes introIn { from { opacity: 0; } }
@@ -365,26 +365,26 @@
   .title .biglogo .lgo { width: 100%; height: auto; margin: 0; filter: drop-shadow(0 0 24px rgba(224, 92, 255, .7)); }
   @keyframes floaty { 50% { transform: translateY(-8px) rotate(-4deg); } }
   .rainbow { filter: drop-shadow(0 0 18px rgba(224, 92, 255, .35)); }
-  .title .rainbow .l { background: linear-gradient(90deg, #ffd36e, #ff9a5c, #ff5fd2, #a66bff, #5ad1e6, #7ee08a, #ffd36e); background-size: 700% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  .title .rainbow .l { background: linear-gradient(90deg, #f3ecff, #c9a6ff, #a66bff, #e05cff, #c9a6ff, #f3ecff); background-size: 700% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
     animation: letterIn .7s cubic-bezier(.2, .9, .25, 1.25) both, shimmer 7s linear infinite; animation-delay: calc(var(--i) * 40ms), calc(var(--i) * -.45s); }
   @keyframes shimmer { from { background-position: 0 0; } to { background-position: 700% 0; } }
   #menu { overflow-x: hidden; }
   #menu .sky { position: absolute; inset: 0; pointer-events: none; overflow: hidden; margin: 0; }
   .planet { position: absolute; border-radius: 50%; opacity: .85; animation: drift var(--t, 18s) ease-in-out infinite alternate; }
-  .planet.p1 { width: 90px; height: 90px; left: 6%; top: 14%; background: radial-gradient(circle at 30% 30%, #ffe9a8, #ff9a5c 55%, #8a2d5a); box-shadow: 0 0 40px rgba(255, 154, 92, .5); --t: 16s; }
-  .planet.p2 { width: 54px; height: 54px; right: 9%; top: 22%; background: radial-gradient(circle at 30% 30%, #c9f7ff, #5ad1e6 55%, #1d4f7a); box-shadow: 0 0 30px rgba(90, 209, 230, .5); --t: 13s; }
-  .planet.p3 { width: 130px; height: 130px; right: -30px; bottom: 12%; background: radial-gradient(circle at 30% 30%, #ffd1f5, #ff5fd2 50%, #5a1a6e); box-shadow: 0 0 60px rgba(255, 95, 210, .45); --t: 22s; }
-  .planet.p3::after { content: ""; position: absolute; left: -30%; right: -30%; top: 44%; height: 14%; border-radius: 50%; border: 3px solid rgba(255, 211, 110, .7); transform: rotate(-18deg); }
-  .planet.p4 { width: 34px; height: 34px; left: 14%; bottom: 18%; background: radial-gradient(circle at 30% 30%, #e1ffd6, #7ee08a 55%, #1f6b3a); box-shadow: 0 0 22px rgba(126, 224, 138, .5); --t: 11s; }
+  .planet.p1 { width: 90px; height: 90px; left: 6%; top: 14%; background: radial-gradient(circle at 30% 30%, #e9d8ff, #a66bff 55%, #2a0f55); box-shadow: 0 0 40px rgba(166, 107, 255, .45); --t: 16s; }
+  .planet.p2 { width: 54px; height: 54px; right: 9%; top: 22%; background: radial-gradient(circle at 30% 30%, #f5d6ff, #c56bff 55%, #3d0f55); box-shadow: 0 0 30px rgba(197, 107, 255, .45); --t: 13s; }
+  .planet.p3 { width: 130px; height: 130px; right: -30px; bottom: 12%; background: radial-gradient(circle at 30% 30%, #ffd6fb, #e05cff 50%, #3a0d4f); box-shadow: 0 0 60px rgba(224, 92, 255, .4); --t: 22s; }
+  .planet.p3::after { content: ""; position: absolute; left: -30%; right: -30%; top: 44%; height: 14%; border-radius: 50%; border: 3px solid rgba(201, 166, 255, .6); transform: rotate(-18deg); }
+  .planet.p4 { width: 34px; height: 34px; left: 14%; bottom: 18%; background: radial-gradient(circle at 30% 30%, #ddd0ff, #8b5cf6 55%, #1e0b4a); box-shadow: 0 0 22px rgba(139, 92, 246, .5); --t: 11s; }
   .planet.p5 { width: 22px; height: 22px; left: 46%; top: 6%; background: radial-gradient(circle at 30% 30%, #fff, #a66bff 60%, #3b1a7a); box-shadow: 0 0 18px rgba(166, 107, 255, .6); --t: 9s; }
   @keyframes drift { to { transform: translate(18px, -22px) rotate(25deg); } }
   .shoot { position: absolute; width: 140px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgba(255,255,255,0), #fff); opacity: 0; transform: rotate(-24deg); animation: shoot var(--t, 7s) ease-in infinite; animation-delay: var(--d, 0s); }
   .shoot::after { content: ""; position: absolute; right: -2px; top: -2px; width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 3px var(--c, #ffd36e); }
-  .shoot.s1 { top: 8%; left: 60%; --d: .5s; --c: #ffd36e; } .shoot.s2 { top: 30%; left: 10%; --d: 3s; --t: 9s; --c: #5ad1e6; }
-  .shoot.s3 { top: 55%; left: 70%; --d: 5.5s; --t: 8s; --c: #ff5fd2; } .shoot.s4 { top: 70%; left: 30%; --d: 7s; --t: 10s; --c: #7ee08a; }
+  .shoot.s1 { top: 8%; left: 60%; --d: .5s; --c: #c9a6ff; } .shoot.s2 { top: 30%; left: 10%; --d: 3s; --t: 9s; --c: #a66bff; }
+  .shoot.s3 { top: 55%; left: 70%; --d: 5.5s; --t: 8s; --c: #e05cff; } .shoot.s4 { top: 70%; left: 30%; --d: 7s; --t: 10s; --c: #8b5cf6; }
   @keyframes shoot { 0% { opacity: 0; transform: rotate(-24deg) translateX(-160px); } 6% { opacity: 1; } 18% { opacity: 0; transform: rotate(-24deg) translateX(260px); } 100% { opacity: 0; transform: rotate(-24deg) translateX(260px); } }
   #menu > :not(.sky) { position: relative; z-index: 1; }
-  .mode { border-color: color-mix(in srgb, var(--mc) 45%, transparent); background: linear-gradient(135deg, color-mix(in srgb, var(--mc) 22%, transparent), rgba(26, 14, 44, .6) 70%); box-shadow: 0 0 0 1px color-mix(in srgb, var(--mc) 20%, transparent), 0 8px 30px -10px var(--mc); }
+  .mode { border-color: color-mix(in srgb, var(--mc) 40%, transparent); background: linear-gradient(135deg, color-mix(in srgb, var(--mc) 16%, transparent), rgba(10, 6, 18, .85) 70%); box-shadow: 0 0 0 1px color-mix(in srgb, var(--mc) 20%, transparent), 0 8px 30px -10px var(--mc); }
   .mode:hover { border-color: var(--mc); box-shadow: 0 0 0 1px var(--mc), 0 10px 40px -6px var(--mc); transform: translateY(-2px) scale(1.01); }
   .mode .ico { background: color-mix(in srgb, var(--mc) 30%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mc) 60%, transparent); }
   .mode .mt { color: var(--mc); }
@@ -409,10 +409,10 @@
     .brow { font-size: 13px; gap: 6px; padding: 8px 10px; grid-template-columns: 1.4em minmax(0, 1fr) minmax(0, 1fr) 3em 3.6em; }
     .keys.desk { display: none; }
     #reveal { padding-bottom: 110px; }
-    .nextbar { position: fixed; left: 0; right: 0; bottom: 0; width: 100%; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(13,6,24,0), rgba(13,6,24,.96) 35%); z-index: 2; }
+    .nextbar { position: fixed; left: 0; right: 0; bottom: 0; width: 100%; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(5,3,9,0), rgba(5,3,9,.96) 35%); z-index: 2; }
     .nextbar.hidden-bar { visibility: hidden; }
   }
-  body.mobile header { backdrop-filter: none; background: rgba(13, 6, 24, .85); }
+  body.mobile header { backdrop-filter: none; background: rgba(5, 3, 9, .85); }
   body.mobile .arc { filter: none; }
   body.mobile .entry::before { filter: blur(6px); }
   /* keyboard open on a phone: squeeze the question screen above the keyboard */
@@ -449,10 +449,10 @@
       </div>
       <h1 class="title" id="menuTitle"></h1>
       <p class="tagline">Name something everyone knows and score nothing. Name something only a few players think of and score big. Rarity comes from what real players answer. 10 rounds, 30 seconds each, one answer per round.</p>
-      <button class="btn mode" id="mDaily" style="--mc:#ffd36e"><span class="ico">📅</span><span class="mt">Daily</span><span class="md" id="mDailyDesc">Same 10 prompts for everyone today</span><span class="badge" id="mDailyBadge"></span></button>
-      <button class="btn mode" id="mQuick" style="--mc:#5ad1e6"><span class="ico">⚡</span><span class="mt">Quick game</span><span class="md">10 random prompts, play as often as you like</span><span class="badge" id="mQuickBadge"></span></button>
-      <button class="btn mode" id="mMulti" style="--mc:#ff5fd2"><span class="ico">👥</span><span class="mt">Multiplayer</span><span class="md">Make a room, share the code, play live with friends</span><span class="badge"></span></button>
-      <button class="btn mode" id="mBoard" style="--mc:#7ee08a"><span class="ico">🏆</span><span class="mt">Leaderboards</span><span class="md">Today's daily, best games, total points, supernovas</span><span class="badge"></span></button>
+      <button class="btn mode" id="mDaily" style="--mc:#c9a6ff"><span class="ico">📅</span><span class="mt">Daily</span><span class="md" id="mDailyDesc">Same 10 prompts for everyone today</span><span class="badge" id="mDailyBadge"></span></button>
+      <button class="btn mode" id="mQuick" style="--mc:#a66bff"><span class="ico">⚡</span><span class="mt">Quick game</span><span class="md">10 random prompts, play as often as you like</span><span class="badge" id="mQuickBadge"></span></button>
+      <button class="btn mode" id="mMulti" style="--mc:#e05cff"><span class="ico">👥</span><span class="mt">Multiplayer</span><span class="md">Make a room, share the code, play live with friends</span><span class="badge"></span></button>
+      <button class="btn mode" id="mBoard" style="--mc:#8b5cf6"><span class="ico">🏆</span><span class="mt">Leaderboards</span><span class="md">Today's daily, best games, total points, supernovas</span><span class="badge"></span></button>
       <div class="acct" id="acctLine"></div>
       <div class="small keys desk"><kbd>1</kbd> Daily · <kbd>2</kbd> Quick · <kbd>3</kbd> Multiplayer · <kbd>4</kbd> Leaderboards</div>
     </section>
@@ -1137,7 +1137,67 @@ const PROMPTS = [
 `Reading,Gaming|Video games,Cooking,Drawing,Painting,Singing,Dancing,Fishing,Gardening,Hiking,Photography,Swimming`,
 `Knitting,Sewing,Baking,Writing,Playing guitar|Guitar,Piano,Camping,Cycling,Running,Yoga,Chess,Puzzles|Jigsaw puzzles,Collecting,Stamp collecting,Coin collecting,Bird watching|Birdwatching,Skateboarding,Surfing,Woodworking,Crafts|Crafting,Scrapbooking,Blogging,Podcasting,Traveling|Travel,Watching movies|Movies,Shopping,Board games,Lego,Model building,Pottery`,
 `Crochet,Embroidery,Cross-stitch,Quilting,Calligraphy,Origami,Juggling,Magic tricks,Rock climbing,Bouldering,Kayaking,Sailing,Scuba diving,Snorkeling,Geocaching,Metal detecting,Astronomy|Stargazing,Beekeeping,Foraging,Brewing|Home brewing,Wine tasting,Karaoke,Cosplay,LARPing|LARP,Dungeons & Dragons|D&D,Archery,Fencing,Martial arts,Bowling,Darts,Train spotting,Plane spotting,Genealogy,Journaling,Bullet journaling,Meditation,Volunteering`,
-`Bonsai,Ikebana,Kintsugi,Lapidary,Taxidermy,Bookbinding,Letterpress,Lino printing,Screen printing,Glassblowing,Blacksmithing,Leatherworking,Whittling,Pyrography,Macramé|Macrame,Tatting,Bobbin lace,Spinning|Yarn spinning,Weaving,Felting,Candle making,Soap making,Lockpicking,Ham radio,Kite flying,Falconry,Dowsing,Urban exploring,Storm chasing,Competitive eating,Speedcubing,Speedrunning,Lucid dreaming,Ventriloquism,Unicycling,Slacklining,Parkour,Freediving,Spelunking|Caving`]
+`Bonsai,Ikebana,Kintsugi,Lapidary,Taxidermy,Bookbinding,Letterpress,Lino printing,Screen printing,Glassblowing,Blacksmithing,Leatherworking,Whittling,Pyrography,Macramé|Macrame,Tatting,Bobbin lace,Spinning|Yarn spinning,Weaving,Felting,Candle making,Soap making,Lockpicking,Ham radio,Kite flying,Falconry,Dowsing,Urban exploring,Storm chasing,Competitive eating,Speedcubing,Speedrunning,Lucid dreaming,Ventriloquism,Unicycling,Slacklining,Parkour,Freediving,Spelunking|Caving`],
+
+["Name something that's red",
+`Apple,Strawberry,Fire truck|Fire engine,Stop sign,Blood,Tomato,Cherry,Rose,Heart,Ketchup,Lips,Fire`,
+`Ladybug|Ladybird,Raspberry,Chili|Chili pepper,Cardinal,Lobster|Cooked lobster,Watermelon|Watermelon flesh,Mars,Ruby,Brick,Lipstick,Santa's suit|Santa,Valentine,Poppy,Red carpet,Traffic light|Red light,Fire hydrant,Mailbox|Postbox,Bus|London bus,Phone box|Telephone box,Coca-Cola can|Coke can,Crab,Radish,Beet|Beetroot,Pomegranate,Red pepper,Cranberry,Clown nose,Stop light`,
+`Cardinal,Robin's breast,Fox,Red panda,Flamingo,Scarlet macaw,Hibiscus,Tulip,Carnation,Geranium,Maple leaf|Autumn leaves,Canada flag,Japanese flag,Chinese flag,Rudolph's nose,Dorothy's slippers|Ruby slippers,Superman's cape,Spider-Man,Iron Man,Elmo,Clifford,Mario's hat,Angry Birds,Red Bull can,Nail polish,Rust,Embers,Lava,Sunset,Blush,Sunburn,Red wine,Salami,Pepperoni,Strawberry jam,Red velvet cake,Licorice|Red licorice`,
+`Ferrari,Vermilion,Cinnabar,Garnet,Carmine,Cochineal,Paprika,Sriracha,Harissa,Hot sauce,Red Square,Kremlin walls,Golden Gate Bridge,Torii gate,Lantern|Chinese lantern,Firecracker,Red envelope,Matador's cape,Red card,Red Cross,Communist flag,Red Planet,Betelgeuse,Antares,Red giant,Blood moon,Red tide,Red Sea,Uluru,Red kite,Scarlet tanager,Red-eyed tree frog,Poison dart frog,Red snapper,Red mullet,Sea anemone,Coral,Ruby-throated hummingbird,Red admiral`],
+
+["Name something that's yellow",
+`Banana,Sun,Lemon,Corn,Taxi|Cab,School bus,Sunflower,Duck|Rubber duck,Cheese,Butter,Egg yolk|Yolk,Pineapple`,
+`Bee,Daffodil,Canary,Chick,Mustard,Pikachu,SpongeBob,Minions,Big Bird,Tweety,Highlighter,Pencil,Tennis ball,Smiley face|Emoji,Gold,Honey,Lemonade,Bananas,Dandelion,Traffic light|Amber light,Caution sign,Hard hat,Raincoat,Post-it note|Sticky note,Rubber gloves,Corn on the cob,Popcorn,Mango,Grapefruit|Yellow grapefruit,Star`,
+`Marigold,Buttercup,Tulip,Goldfinch,Lemon shark,Yellow tang,Butterfly|Brimstone butterfly,Wasp,Hornet,Giraffe,Leopard,Cheetah,The Simpsons,Homer Simpson,Bart Simpson,Pac-Man,Winnie the Pooh,Belle's dress,Snow White's skirt,Cheerios box,McDonald's arches|Golden Arches,IKEA,Shell logo,DHL,Snapchat logo,Brazil jersey,Sweden flag,Ukraine flag,Mustard gas,Saffron,Turmeric,Curry,Custard,Scrambled eggs,Omelette,Lemon meringue,Bananas Foster,Sand,Hay,Straw,Wheat`,
+`Topaz,Citrine,Amber,Sulfur,Canary diamond,Yellow jacket,Yellow warbler,Goldcrest,Oriole,Weaver bird,Yellow labrador,Golden retriever,Yellowstone,Yellow River,Yellow Sea,Yellow Submarine,Yellow Brick Road,Coldplay's Yellow,Tour de France jersey|Maillot jaune,Yellow card,Yellow pages,Yellow fever,Jaundice,Forsythia,Goldenrod,Rapeseed|Canola,Mimosa,Acacia,Ginkgo leaves,Quince,Yuzu,Starfruit,Plantain,Spaghetti squash,Golden beet,Yellow pepper,Corn syrup,Ghee,Egg custard,Lemon curd`],
+
+["Name something with wheels",
+`Car,Bike|Bicycle,Bus,Truck|Lorry,Train,Skateboard,Motorcycle|Motorbike,Scooter,Wheelchair,Shopping cart|Trolley,Stroller|Pram|Buggy`,
+`Wheelbarrow,Roller skates,Rollerblades,Tractor,Van,Taxi,Ambulance,Fire truck,Police car,Tricycle,Unicycle,Go-kart,Wagon,Suitcase,Office chair,Lawn mower,Plane|Airplane,Golf cart,Forklift,Bulldozer|Digger,Cement mixer,Tram,Subway train,Toy car,Hot Wheels,Segway,Hoverboard,Carriage,Cart`,
+`Chariot,Stagecoach,Rickshaw,Tuk-tuk,Penny-farthing,Tandem,BMX,Quad bike|ATV,Dune buggy,Monster truck,Limousine,RV|Motorhome,Caravan,Trailer,Semi truck|Articulated lorry,Tanker,Dump truck,Steamroller,Combine harvester,Snowplow,Garbage truck|Bin lorry,Ice cream truck|Ice cream van,Food truck,Hand truck|Dolly,Pallet jack,Hospital bed,Gurney,Baby walker,Rolling pin,Pizza cutter,Hamster wheel,Ferris wheel,Roulette wheel,Spinning wheel,Mill|Water wheel,Lunar rover,Mars rover,Rocket launcher`,
+`Velocipede,Draisine,Handcar,Hansom cab,Phaeton,Landau,Buggy,Gig,Trap,Sulky,Surrey,Brougham,Jinrikisha,Bath chair,Invalid carriage,Bassinet stroller,Soapbox car,Pedal car,Kick scooter,Kickbike,Recumbent bike,Velomobile,Unimog,Humvee,Jeep,Land Rover,Tank,Half-track,Gun carriage,Cannon,Siege tower,Battering ram,Trebuchet,Gyroscope car,Moon buggy|Lunar Roving Vehicle,Curiosity,Perseverance,Sojourner,Lunokhod`],
+
+["Name something that flies",
+`Bird,Plane|Airplane|Aeroplane,Helicopter,Kite,Butterfly,Bee,Fly,Rocket,Balloon|Hot air balloon,Superman,Bat,Drone`,
+`Eagle,Mosquito,Dragonfly,Moth,Wasp,Ladybug,Pigeon,Owl,Hawk,Parrot,Seagull,Paper airplane,Frisbee,Glider,Blimp,Jet,Space shuttle,Satellite,UFO,Dragon,Pegasus,Fairy,Peter Pan,Harry Potter,Witch on a broom|Broomstick,Angel,Cupid,Santa's sleigh,Reindeer|Rudolph,Iron Man`,
+`Hang glider,Paraglider,Parachute,Skydiver,Zeppelin,Jetpack,Seaplane,Biplane,Fighter jet,Concorde,Jumbo jet|Boeing 747,Airship,Cropduster,Hummingbird,Albatross,Swallow,Swift,Falcon,Flying squirrel,Flying fish,Sugar glider,Colugo,Locust,Firefly,Hornet,Cicada,Dandelion seed,Sycamore seed,Pollen,Bubble,Boomerang,Shuttlecock,Arrow,Javelin,Football|Ball,Thor,Captain Marvel,Storm,Falcon,Wonder Woman's jet,Mary Poppins,Aladdin's carpet|Magic carpet,Dumbo,Hedwig,Buckbeak,Fawkes,Toothless`,
+`Ornithopter,Autogyro,Gyrocopter,Tiltrotor|Osprey,Quadcopter,Weather balloon,Sky lantern,Chinese lantern,Montgolfier balloon,Wright Flyer,Spirit of St. Louis,Enola Gay,Air Force One,Hindenburg,Sputnik,Apollo 11,Voyager,Hubble,Draco lizard,Flying snake,Flying frog,Pteranodon,Quetzalcoatlus,Archaeopteryx,Meganeura,Sky burial vulture,Andean condor,Bar-headed goose,Arctic tern,Bumblebee,Bat-eared fox,Mothra,Rodan,Smaug,Falkor,Appa,Thestral,Hippogriff,Garuda,Griffin`],
+
+["Name a kitchen appliance",
+`Fridge|Refrigerator,Oven,Microwave,Toaster,Stove|Cooker,Dishwasher,Kettle,Blender,Coffee maker|Coffee machine,Freezer`,
+`Air fryer,Mixer|Stand mixer,Food processor,Slow cooker|Crock-Pot,Rice cooker,Toaster oven,Juicer,Waffle iron|Waffle maker,Sandwich maker|Panini press,Hand blender|Immersion blender,Electric whisk|Hand mixer,Instant Pot|Pressure cooker,Espresso machine,Grill|George Foreman grill,Deep fryer,Popcorn maker,Bread maker|Breadmaker,Kitchen scale,Can opener,Range hood|Extractor fan`,
+`Ice maker,Water dispenser,Water filter,Garbage disposal|Waste disposal,Trash compactor,Wine cooler|Wine fridge,Chest freezer,Hot plate,Induction hob,Griddle,Smoker,Sous vide,Dehydrator,Yogurt maker,Ice cream maker,Pasta maker,Egg cooker,Milk frother,Soda maker|SodaStream,Coffee grinder,Spice grinder,Electric knife,Meat grinder|Mincer,Food steamer,Bottle warmer,Sterilizer,Warming drawer,Salamander,Rotisserie,Fondue set`,
+`Thermomix,Combi oven,Convection oven,Steam oven,Plate warmer,Chafing dish,Samovar,Urn,Percolator,Moka pot,Siphon brewer,Cold brew maker,Kimchi fridge,Rice warmer,Tortilla press,Crepe maker,Pizzelle iron,Takoyaki maker,Raclette grill,Hot pot,Tabletop grill,Vacuum sealer,Blast chiller,Proofing box,Dough sheeter,Mandoline,Spiralizer,Salad spinner,Nutcracker,Butter churn`],
+
+["Name a breakfast cereal",
+`Cheerios,Frosted Flakes|Frosties,Corn Flakes|Cornflakes,Lucky Charms,Froot Loops,Cinnamon Toast Crunch,Rice Krispies,Cocoa Puffs|Coco Pops,Special K,Cap'n Crunch|Captain Crunch`,
+`Honey Nut Cheerios,Raisin Bran,Fruity Pebbles,Cocoa Pebbles,Trix,Golden Grahams,Weetabix,Shreddies,Shredded Wheat,Frosted Mini-Wheats,Kix,Apple Jacks,Corn Pops,Honey Smacks|Sugar Smacks,Count Chocula,Reese's Puffs,Chex,Grape-Nuts,Life,Crunchy Nut,Coco Pops,Bran Flakes,Muesli,Granola,Oatmeal|Porridge,Cookie Crisp,Honey Bunches of Oats,Alpha-Bits,Cracklin' Oat Bran`,
+`Boo Berry,Franken Berry,Corn Chex,Rice Chex,Wheaties,Total,Product 19,Smart Start,Kashi,Puffed Wheat,Puffed Rice,Sugar Puffs|Honey Monster Puffs,Ready Brek,Cheerios Multigrain,Krave,Shreddies Frosted,Golden Nuggets,Clusters,Oatibix,Alpen,Fruit 'n Fibre,Optivita,Just Right,Crispix,Corn Bursts,Waffle Crisp,French Toast Crunch,Oreo O's,Teddy Grahams,Peanut Butter Crunch,Crunch Berries,Cinnamon Life,Honeycomb,Golden Crisp,Rice Bubbles,Nutri-Grain`,
+`Quisp,Quake,Sir Grapefellow,Baron Von Redberry,Fruit Brute,Yummy Mummy,Freakies,Kaboom,Sprinkle Spangles,Urkel-Os,Nerds Cereal,Smurf-Berry Crunch,Pac-Man cereal,Mr. T Cereal,C-3PO's,E.T. Cereal,Ghostbusters cereal,Ice Cream Cones cereal,Pop-Tarts Crunch,Hidden Treasures,Oreo O's,Post Toasties,Kellogg's Pep,Maypo,Wheatena,Cream of Wheat,Malt-O-Meal,Farina,Mueslix,Uncle Sam,Ezekiel,Nature's Path,Barbara's Puffins,Cascadian Farm,Bear Naked,Oatios`],
+
+["Name a soft drink brand",
+`Coca-Cola|Coke,Pepsi,Sprite,Fanta,Dr Pepper,7 Up|7Up,Mountain Dew,Red Bull`,
+`Diet Coke,Coke Zero,Pepsi Max,Canada Dry,Schweppes,A&W,Mug,Barq's,Sunkist,Crush,Squirt,Fresca,Monster,Gatorade,Powerade,Lucozade,Tango,Irn-Bru,Vimto,Ribena,Snapple,Arizona,Lipton,Nestea,San Pellegrino,Perrier,La Croix|LaCroix,Capri Sun,Kool-Aid,Hawaiian Punch,Minute Maid,Tropicana,Mello Yello,Sierra Mist,Starry,Pibb Xtra|Mr. Pibb`,
+`Sprite Zero,Dr Pepper Zero,Vernors,Faygo,Shasta,RC Cola|Royal Crown,Big Red,Cheerwine,Moxie,Jones Soda,Stewart's,IBC,Dad's,Hires,Frostie,Bundaberg,Fentimans,Ting,Inca Kola,Guaraná Antarctica,Kuat,Jarritos,Sidral Mundet,Mirinda,Thums Up,Limca,Maaza,Frooti,Appy Fizz,Ramune,Calpis,Pocari Sweat,Lipovitan,Yakult,Oronamin C,Almdudler,Sinalco,Fritz-Kola,Club-Mate,Afri-Cola,Orangina,Oasis,Fever-Tree`,
+`Tab,Crystal Pepsi,Surge,OK Soda,Josta,Pepsi Blue,Coca-Cola BlaK,New Coke,Clearly Canadian,Zima,Slice,Mr. Pibb,Kist,Nehi,Grapette,Bubble Up,Kickapoo Joy Juice,Ale-8-One,Blenheim,Moxie,Sun Drop,Double Cola,Red Rock,Polar,Boylan,Reed's,Hansen's,Izze,Spindrift,Bubly,Olipop,Poppi,Zevia,Celsius,Bang,Reign,Prime,Rockstar,Burn,NOS,Relentless`],
+
+["Name a clothing brand",
+`Nike,Adidas,Gucci,Zara,H&M,Levi's|Levis,Gap,Puma,Under Armour,Louis Vuitton,Chanel,Prada`,
+`Ralph Lauren|Polo,Tommy Hilfiger,Calvin Klein,Versace,Burberry,Hermès|Hermes,Dior,Armani,Uniqlo,Old Navy,Forever 21,Abercrombie & Fitch|Abercrombie,Hollister,American Eagle,Lacoste,The North Face|North Face,Patagonia,Columbia,Champion,Vans,Converse,Reebok,New Balance,Supreme,Off-White,Balenciaga,Fendi,Hugo Boss,Primark,Shein,Lululemon,Gymshark,Fila,Kappa,Superdry,Topshop`,
+`Givenchy,Saint Laurent|YSL,Valentino,Dolce & Gabbana,Moschino,Moncler,Canada Goose,Stone Island,Carhartt,Dickies,Wrangler,Lee,Diesel,True Religion,Guess,Michael Kors,Kate Spade,Coach,Tory Burch,J.Crew,Banana Republic,Brooks Brothers,Ted Baker,Paul Smith,Barbour,Hackett,Jack Wills,Fred Perry,Ben Sherman,Kenzo,Stüssy|Stussy,BAPE|A Bathing Ape,Palace,Kith,Fear of God,Mango,Pull&Bear,Bershka,Massimo Dutti,Asos,Boohoo,Pretty Little Thing,Urban Outfitters,Anthropologie,Free People,Aritzia`,
+`Comme des Garçons,Yohji Yamamoto,Issey Miyake,Rick Owens,Maison Margiela,Acne Studios,A.P.C.,Our Legacy,Lemaire,Jil Sander,The Row,Loewe,Bottega Veneta,Celine,Chloé,Miu Miu,Marni,Etro,Missoni,Brunello Cucinelli,Loro Piana,Zegna,Kiton,Brioni,Thom Browne,Rag & Bone,Theory,Vince,Everlane,Reformation,Ganni,Sandro,Maje,Sézane,Arket,COS,& Other Stories,Weekday,Muji,Engineered Garments,Visvim`],
+
+["Name a shoe brand",
+`Nike,Adidas,Converse,Vans,Puma,Reebok,New Balance,Crocs,Skechers,Timberland,Dr. Martens|Doc Martens`,
+`Ugg,Birkenstock,Clarks,Asics,Fila,Jordan|Air Jordan,Under Armour,Steve Madden,Nine West,Jimmy Choo,Christian Louboutin|Louboutin,Manolo Blahnik,Gucci,Prada,Balenciaga,Hoka,Brooks,Saucony,Salomon,Merrell,Keds,Toms,Sperry,Hush Puppies,Kickers,Lacoste,Allbirds,On|On Running,Mizuno,Payless`,
+`Red Wing,Wolverine,Caterpillar|Cat,Columbia,Keen,Teva,Chaco,Havaianas,Ecco,Geox,Rockport,Florsheim,Allen Edmonds,Church's,Cole Haan,Johnston & Murphy,Bally,Tod's,Ferragamo,Bottega Veneta,Golden Goose,Common Projects,Veja,Axel Arigato,Onitsuka Tiger,Diadora,Le Coq Sportif,Lotto,K-Swiss,Etnies,DC Shoes,Heelys,Kangaroos,British Knights,LA Gear,Stride Rite,Buster Brown,Hey Dude,Sorel,Hunter`,
+`Grenson,Tricker's,Loake,Crockett & Jones,John Lobb,Edward Green,Gaziano & Girling,Alden,Viberg,Wesco,White's,Danner,Blundstone,R.M. Williams,Paraboot,Heschung,J.M. Weston,Berluti,Santoni,Sergio Rossi,Gianvito Rossi,Aquazzura,René Caovilla,Roger Vivier,Stuart Weitzman,Sam Edelman,Vince Camuto,Marc Fisher,Rothy's,Tieks,Margaux,Birdies,Atoms,Brooks Heritage,Karhu,Saucony Originals,Hi-Tec,Merrell 1TRL,Altra,Topo`],
+
+["Name a tech company",
+`Apple,Google,Microsoft,Amazon,Samsung,Meta|Facebook,Tesla,Netflix,Sony,Intel,IBM`,
+`Nvidia,Dell,HP|Hewlett-Packard,Lenovo,Asus,Acer,LG,Huawei,Xiaomi,OnePlus,Nokia,Motorola,BlackBerry,Cisco,Oracle,Adobe,Salesforce,SAP,Spotify,Uber,Lyft,Airbnb,PayPal,eBay,Twitter|X,Snap,TikTok|ByteDance,Alibaba,Tencent,Baidu,OpenAI,Anthropic,Nintendo,AMD,Qualcomm,Zoom,Slack,Dropbox,Shopify,Stripe`,
+`Logitech,Razer,Corsair,Western Digital,Seagate,Kingston,Micron,TSMC,ARM,Broadcom,Texas Instruments,Panasonic,Toshiba,Fujitsu,Hitachi,Sharp,Philips,Siemens,Bosch,Dyson,GoPro,Fitbit,Garmin,Canon,Nikon,Epson,Xerox,Kodak,Polaroid,Atari,Sega,Valve,Epic Games,Activision,Electronic Arts|EA,Ubisoft,Roblox,Unity,Palantir,Snowflake,Atlassian,GitHub,Reddit,Pinterest,LinkedIn,Yahoo,AOL,DoorDash,Instacart,Square|Block`,
+`Fairchild,Xerox PARC,Bell Labs,Commodore,Amiga,Sinclair,Acorn,Tandy,Compaq,Gateway,Packard Bell,Sun Microsystems,Silicon Graphics|SGI,Novell,Borland,Lotus,WordPerfect,Netscape,Palm,Handspring,Psion,Nortel,Lucent,3Com,Iomega,Creative,Diamond Multimedia,3dfx,Matrox,S3,Cyrix,Transmeta,MySpace,Friendster,Vine,Theranos,Magic Leap,Rivian,Nothing,Framework,Teenage Engineering,Raspberry Pi,Arduino,Fairphone,Pebble,Jawbone,Nest`]
 ];
 
 const TIERS = [
@@ -1442,7 +1502,7 @@ let accent = [166, 107, 255], accentTarget = [166, 107, 255];
 let gridSpeed = 1;
 const blobs = Array.from({ length: LITE ? 3 : 5 }, (_, i) => ({
   fx: rand(.00007, .00016), fy: rand(.00006, .00014), ph: rand(0, 6.28), r: rand(.32, .55),
-  col: [[95, 30, 170], null, [150, 40, 150], [60, 30, 140], [120, 30, 95]][i],
+  col: [[70, 20, 130], null, [110, 30, 120], [45, 20, 100], [85, 20, 80]][i],
 }));
 const motes = Array.from({ length: reduceMotion ? 25 : isMobile ? 45 : 120 }, () => ({ x: Math.random(), y: Math.random(), z: Math.random(), tw: rand(0, 6.28) }));
 const RIBBON_PASSES = LITE ? [[70, 0.035], [14, 0.07]] : [[110, 0.025], [50, 0.04], [12, 0.07]];
@@ -1451,7 +1511,7 @@ function drawBackground(t, dt) {
   const c = bctx;
   c.setTransform(BDPR, 0, 0, BDPR, 0, 0);
   c.globalCompositeOperation = "source-over";
-  c.fillStyle = "#0d0618";
+  c.fillStyle = "#050309";
   c.fillRect(0, 0, W, H);
   for (let k = 0; k < 3; k++) accent[k] += (accentTarget[k] - accent[k]) * Math.min(1, 0.03 * dt / 16.67);
   const [ar, ag, ab] = accent.map(Math.round);
@@ -1463,7 +1523,7 @@ function drawBackground(t, dt) {
     const r = Math.max(W, H) * b.r * (1 + energy * 0.25);
     const col = b.col || [ar, ag, ab];
     const g = c.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, `rgba(${col[0]},${col[1]},${col[2]},${0.16 + energy * 0.22})`);
+    g.addColorStop(0, `rgba(${col[0]},${col[1]},${col[2]},${0.09 + energy * 0.2})`);
     g.addColorStop(1, "rgba(0,0,0,0)");
     c.fillStyle = g;
     c.fillRect(0, 0, W, H);
@@ -1500,7 +1560,7 @@ function drawBackground(t, dt) {
   for (let i = -14; i <= 14; i++) { c.moveTo(W / 2 + i * 6, horizon); c.lineTo(W / 2 + i * (W / 10), H); }
   c.stroke();
   const fade = c.createLinearGradient(0, horizon - 10, 0, horizon + 60);
-  fade.addColorStop(0, "rgba(13,6,24,1)"); fade.addColorStop(1, "rgba(13,6,24,0)");
+  fade.addColorStop(0, "rgba(5,3,9,1)"); fade.addColorStop(1, "rgba(5,3,9,0)");
   c.globalCompositeOperation = "source-over";
   c.fillStyle = fade; c.fillRect(0, horizon - 10, W, 70);
 
@@ -1522,7 +1582,7 @@ function drawBackground(t, dt) {
 
   c.globalCompositeOperation = "source-over";
   const v = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.max(W, H) * 0.8);
-  v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,0.55)");
+  v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,0.72)");
   c.fillStyle = v; c.fillRect(0, 0, W, H);
 }
 
