@@ -57,6 +57,7 @@
   }
   .view > * { flex-shrink: 0; }
   .view > :first-child { margin-top: auto; }
+  #stage > #dailyMap + #dailyMapLbl + .meta { margin-top: auto; }
   .view > :last-child { margin-bottom: auto; }
   .hidden { display: none !important; }
   .view.exit > * { animation: scatter .38s cubic-bezier(.6, 0, .9, .4) both !important; }
@@ -268,6 +269,91 @@
   .rall .chip.mine { background: var(--accent); color: #0d0618; font-weight: 700; box-shadow: 0 0 14px var(--accent); }
   .rall .chip.mine small { color: #0d0618; }
   .rall-h { width: 100%; font-size: 12px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+
+  /* ---------- intro overlays (daily title card, multiplayer countdown) ---------- */
+  #intro { position: fixed; inset: 0; z-index: 5; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; background: radial-gradient(ellipse at center, rgba(34, 12, 60, .9), rgba(13, 6, 24, .98)); cursor: pointer; padding: 16px; text-align: center; }
+  #intro.show { display: flex; animation: introIn .35s ease-out both; }
+  #intro.out { animation: introOut .45s ease-in both; }
+  @keyframes introIn { from { opacity: 0; } }
+  @keyframes introOut { to { opacity: 0; transform: scale(1.15); filter: blur(8px); } }
+  .intro-k { font-size: 13px; letter-spacing: .3em; color: var(--muted); text-transform: uppercase; animation: fadeUp .6s .1s both; }
+  .intro-t { font-size: clamp(44px, 12vw, 110px); font-weight: 700; letter-spacing: .06em; line-height: 1; perspective: 600px; }
+  .intro-t .l { display: inline-block; animation: converge 1s cubic-bezier(.2, .9, .2, 1.1) both; animation-delay: calc(var(--i) * 45ms); }
+  @keyframes converge { from { opacity: 0; transform: translate(calc((var(--i) - 3) * 60px), calc((var(--i) % 2 * 2 - 1) * 120px)) scale(.3) rotate(calc((var(--i) - 3) * 25deg)); filter: blur(10px); } }
+  .intro-s { color: var(--muted); font-size: 16px; animation: fadeUp .6s 1.4s both; }
+  .intro-s b { color: var(--t2); }
+  .intro-map { width: min(520px, 92vw); height: auto; overflow: visible; }
+  .count-n { font-size: clamp(120px, 34vw, 260px); font-weight: 700; line-height: 1; background: linear-gradient(135deg, #fff, var(--t2), var(--t3)); -webkit-background-clip: text; background-clip: text; color: transparent; animation: countPop .9s cubic-bezier(.2, .9, .2, 1) both; }
+  @keyframes countPop { 0% { opacity: 0; transform: scale(3.2) rotate(-8deg); filter: blur(14px); } 35% { opacity: 1; transform: scale(1); filter: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: scale(.6); } }
+  .intro-avs { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .intro-avs .av { animation: cometIn .7s cubic-bezier(.2, 1.3, .4, 1) both; animation-delay: calc(var(--i) * 110ms + 200ms); }
+  @keyframes cometIn { from { opacity: 0; transform: translate(-60vw, -30px) scale(.4); filter: blur(4px); } }
+
+  /* ---------- constellation star maps ---------- */
+  .smap line { stroke: rgba(255, 255, 255, .5); stroke-width: .5; stroke-linecap: round; }
+  .smap line.ghost { stroke: rgba(255, 255, 255, .1); stroke-dasharray: 1 1.5; }
+  .smap line.draw { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: drawLine .7s ease-out forwards; animation-delay: var(--d, 0s); }
+  @keyframes drawLine { to { stroke-dashoffset: 0; } }
+  .smap circle.st { fill: rgba(255, 255, 255, .18); transition: fill .4s; }
+  .smap circle.lit { animation: starFlare .9s cubic-bezier(.2, 1.6, .4, 1) both; animation-delay: var(--d, 0s); transform-box: fill-box; transform-origin: center; }
+  @keyframes starFlare { 0% { transform: scale(0); } 50% { transform: scale(2.6); } 100% { transform: scale(1); } }
+  .smap circle.halo { opacity: .35; animation: halo 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes halo { 50% { opacity: .1; transform: scale(1.8); } }
+  .smap circle.now { animation: nowPulse 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; fill: #fff; }
+  @keyframes nowPulse { 50% { transform: scale(1.8); opacity: .5; } }
+  #dailyMap { position: absolute; top: 10px; right: 14px; width: 170px; height: 102px; z-index: 1; pointer-events: none; animation: fadeUp .6s both; }
+  #dailyMapLbl { position: absolute; top: 112px; right: 14px; font-size: 10px; letter-spacing: .14em; color: var(--muted); text-transform: uppercase; z-index: 1; width: 170px; text-align: center; }
+  .endmap { width: min(520px, 100%); }
+  .cname { font-size: 20px; font-weight: 700; color: var(--t2); letter-spacing: .04em; text-shadow: 0 0 18px rgba(255, 211, 110, .5); animation: fadeUp .8s both; min-height: 1em; }
+  @media (max-width: 640px) { #dailyMap { width: 110px; height: 66px; top: 6px; right: 8px; } #dailyMapLbl { display: none; } }
+  body.kb #dailyMap { display: none; }
+
+  /* ---------- multiplayer: lobby orbit, live lock-ins, race bars, podium ---------- */
+  .orbitwrap { position: relative; width: min(340px, 86vw); aspect-ratio: 1; display: grid; place-items: center; }
+  .orbitwrap .codebox { position: relative; z-index: 2; font-size: clamp(26px, 8vw, 40px); padding: 6px 6px 6px 16px; }
+  .orbit-ring { position: absolute; inset: 0; border-radius: 50%; border: 1px dashed rgba(255,255,255,.1); animation: spinR var(--dur, 20s) linear infinite; }
+  .orbit-ring:nth-child(2) { inset: 13%; --dur: 14s; animation-direction: reverse; }
+  .orbit-ring .av { position: absolute; transform: translate(-50%, -50%); }
+  .orbit-ring .av b { display: grid; place-items: center; width: 100%; height: 100%; color: #0d0618; animation: spinR var(--dur, 20s) linear infinite reverse; }
+  .orbit-ring:nth-child(2) .av b { animation-direction: normal; }
+  .av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 15px; color: #0d0618; box-shadow: 0 0 14px currentColor; }
+  .av.new { animation: planetIn .9s cubic-bezier(.2, 1.4, .4, 1) both; }
+  @keyframes planetIn { from { opacity: 0; transform: translate(-50%, -50%) translateY(-140px) scale(.2); } }
+  .mprow { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; min-height: 40px; }
+  .mprow .pp { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; color: var(--muted); max-width: 64px; }
+  .mprow .pp .av { opacity: .45; filter: grayscale(.6); transition: opacity .3s, filter .3s; box-shadow: none; }
+  .mprow .pp.in .av { opacity: 1; filter: none; animation: lockPop .6s cubic-bezier(.2, 1.8, .4, 1); box-shadow: 0 0 16px currentColor; }
+  .mprow .pp.in::after { content: "✓"; position: absolute; top: -4px; right: 6px; width: 16px; height: 16px; border-radius: 50%; background: var(--t1); color: #0d0618; font-size: 11px; font-weight: 700; display: grid; place-items: center; animation: lockPop .5s .1s both cubic-bezier(.2, 1.8, .4, 1); }
+  .mprow .pp span.nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 64px; }
+  @keyframes lockPop { 0% { transform: scale(.6); } 60% { transform: scale(1.35); } 100% { transform: scale(1); } }
+  .brow { position: relative; overflow: hidden; animation: raceIn .7s cubic-bezier(.2, 1.1, .3, 1) both !important; animation-delay: calc(var(--i) * 130ms) !important; }
+  @keyframes raceIn { from { opacity: 0; transform: translateX(110%) skewX(-12deg); } 70% { transform: translateX(-2%) skewX(2deg); } }
+  .brow .bar { position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); background: linear-gradient(90deg, transparent, var(--c)); opacity: .22; transform-origin: left; animation: barGrow 1.1s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * 130ms + .35s); z-index: 0; }
+  .brow .bar::after { content: ""; position: absolute; right: -3px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--c); box-shadow: 0 0 12px 3px var(--c); }
+  .brow > span { position: relative; z-index: 1; }
+  @keyframes barGrow { from { transform: scaleX(0); } }
+  .brow.head { animation: none !important; }
+  .podium3 { display: flex; align-items: flex-end; justify-content: center; gap: 10px; width: min(460px, 100%); height: 220px; margin-bottom: 6px; }
+  .pod { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; }
+  .pod .col { width: 100%; border-radius: 12px 12px 4px 4px; background: linear-gradient(180deg, var(--c), rgba(255,255,255,.04)); display: flex; align-items: flex-start; justify-content: center; padding-top: 8px; font-weight: 700; font-size: 26px; color: #0d0618; transform-origin: bottom; animation: rise 1s cubic-bezier(.2, 1.3, .4, 1) both; animation-delay: var(--d); box-shadow: 0 0 30px -6px var(--c); }
+  @keyframes rise { from { transform: scaleY(0); } }
+  .pod .who { font-weight: 700; font-size: 15px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; animation: fadeUp .5s both; animation-delay: calc(var(--d) + .6s); }
+  .pod .pts2 { color: var(--muted); font-size: 13px; animation: fadeUp .5s both; animation-delay: calc(var(--d) + .7s); }
+  .pod .crown { font-size: 34px; animation: crownDrop 1s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(var(--d) + 1s); }
+  @keyframes crownDrop { from { opacity: 0; transform: translateY(-160px) rotate(-30deg); } }
+
+  /* ---------- prompt entrance variants ---------- */
+  #prompt.fx-rain .l { animation: rainIn .9s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: calc(var(--i) * 40ms + 100ms); }
+  @keyframes rainIn { from { opacity: 0; transform: translateY(-70vh) scaleY(2.2); filter: blur(3px); color: var(--t2); } 70% { transform: translateY(6px) scaleY(.85); } }
+  #prompt.fx-swirl .l { animation: swirlIn 1s cubic-bezier(.2, .9, .3, 1) both; animation-delay: calc(var(--i) * 22ms + 100ms); }
+  @keyframes swirlIn { from { opacity: 0; transform: rotate(calc(var(--i) * 40deg + 180deg)) translate(160px) scale(.2); filter: blur(6px); color: var(--t3); } }
+  #prompt.fx-type .l { animation: typeIn .01s steps(1) both; animation-delay: calc(var(--i) * 45ms + 150ms); }
+  #prompt.fx-type .l:last-child::after { content: ""; }
+  @keyframes typeIn { from { opacity: 0; } }
+  #prompt.fx-type::after { content: "▍"; color: var(--t2); animation: blink .8s steps(1) infinite; margin-left: 2px; }
+  @keyframes blink { 50% { opacity: 0; } }
+  #prompt.fx-zoom .l { animation: zoomIn .8s cubic-bezier(.2, .9, .3, 1.2) both; animation-delay: calc(var(--i) * 18ms + 100ms); }
+  @keyframes zoomIn { from { opacity: 0; transform: translateZ(400px) scale(4); filter: blur(12px); } }
   #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(120px); z-index: 5; background: var(--panel); border: 1px solid var(--line); padding: 12px 18px; border-radius: 12px; transition: transform .35s cubic-bezier(.2, 1.4, .4, 1); backdrop-filter: blur(8px); max-width: calc(100% - 32px); text-align: center; }
   #toast.show { transform: translateX(-50%) translateY(0); }
 
@@ -374,7 +460,7 @@
     <!-- LOBBY -->
     <section id="lobby" class="view hidden">
       <div class="small">ROOM CODE · TAP TO COPY</div>
-      <div class="codebox" id="lobbyCode" title="Copy code"></div>
+      <div class="orbitwrap"><div class="orbit-ring" id="orbitA"></div><div class="orbit-ring" id="orbitB"></div><div class="codebox" id="lobbyCode" title="Copy code"></div></div>
       <div class="small" id="lobbyHint"></div>
       <div class="plist" id="lobbyList"></div>
       <button class="btn primary" id="lobbyStart" style="width:min(420px,100%)">Start game</button>
@@ -384,7 +470,10 @@
 
     <!-- QUESTION -->
     <section id="stage" class="view hidden">
+      <svg id="dailyMap" class="smap hidden" viewBox="0 0 100 60" aria-hidden="true"></svg>
+      <div id="dailyMapLbl" class="hidden"></div>
       <div class="meta" id="meta"></div>
+      <div class="mprow hidden" id="mpRow"></div>
       <h1 id="prompt"></h1>
       <div class="timer" id="timer"><div class="timebar"><i id="timeFill"></i></div><span id="timeNum">30</span></div>
       <div class="entry">
@@ -435,6 +524,9 @@
       <div class="bigscore" id="endScore">0</div>
       <div class="small" id="endSub"></div>
       <div class="emojis" id="endEmojis"></div>
+      <svg id="endMap" class="smap endmap hidden" viewBox="0 0 100 60" aria-hidden="true"></svg>
+      <div class="cname hidden" id="endCName"></div>
+      <div class="podium3 hidden" id="podium"></div>
       <div class="board podium hidden" id="endBoard"></div>
       <div class="rlist" id="endList"></div>
       <div class="btnrow" id="endBtns"></div>
@@ -443,6 +535,7 @@
 </div>
 <canvas id="fx"></canvas>
 <div id="flash"></div>
+<div id="intro" aria-live="polite"></div>
 <div id="toast" role="status"></div>
 
 <script>
@@ -616,6 +709,72 @@ const PROMPTS = [
 `Millimeter|Millimetre,Milliliter|Millilitre,Pint,Quart,Cup,Tablespoon,Teaspoon,Acre,Watt,Volt,Ampere|Amp,Celsius,Fahrenheit,Kelvin,Calorie,Joule,Newton,Byte,Bit,Megabyte,Gigabyte,Hertz,Decibel,Knot,Horsepower,Light year,Hectare,Fluid ounce,Week,Day,Year,Decade,Century,Millennium,Stone`,
 `Mole,Candela,Pascal,Ohm,Coulomb,Farad,Henry,Tesla,Weber,Siemens,Lumen,Lux,Becquerel,Gray,Sievert,Katal,Radian,Steradian,Parsec,Astronomical unit|AU,Angstrom,Micron|Micrometer,Nanometer,Furlong,Fathom,Nautical mile,League,Rod,Chain,Hand,Carat|Karat,Grain,Dram,Bushel,Peck,Barrel,Hogshead,Gill,Bar,Atmosphere,Torr,BTU,Erg,Dyne,Electronvolt,Kilowatt hour,Therm,Rankine,Mach,Fortnight`,
 `Smoot,Barn,Shed,Jiffy,Mickey,Cubit,Span,Ell,Perch,Pole,Rood,Minim,Scruple,Pennyweight,Slug,Poundal,Stokes,Poise,Gauss,Maxwell,Oersted,Gilbert,Debye,Rem,Rad,Roentgen,Curie,Rutherford,Jansky,Sverdrup,Dobson,Shake,Planck length,Firkin,Kilderkin,Butt,Tun,Noggin,Jigger,Dash,Pinch,Smidgen,Verst,Shaku,Tsubo,Pood,Catty|Jin,Tael,Picul,Mil|Thou,Twip,Pica,Point,Em,Bel,Neper,Kip`],
+
+["Name a mammal",
+`Dog,Cat,Lion,Tiger,Elephant,Horse,Cow,Bear,Monkey,Whale,Dolphin,Giraffe,Wolf,Mouse,Rabbit,Pig,Sheep,Goat,Human`,
+`Zebra,Kangaroo,Koala,Panda|Giant panda,Rhinoceros|Rhino,Hippopotamus|Hippo,Gorilla,Chimpanzee,Deer,Fox,Squirrel,Bat,Camel,Cheetah,Leopard,Rat,Hamster,Otter,Raccoon,Skunk,Moose,Bison|Buffalo,Seal,Walrus,Beaver,Hedgehog,Sloth,Orangutan,Llama,Donkey`,
+`Platypus,Armadillo,Anteater,Porcupine,Lemur,Meerkat,Mongoose,Badger,Weasel,Ferret,Mole,Chipmunk,Opossum|Possum,Wombat,Tasmanian devil,Wallaby,Hyena,Jaguar,Lynx,Puma|Cougar|Mountain lion,Ocelot,Caribou|Reindeer,Elk,Antelope,Gazelle,Wildebeest|Gnu,Tapir,Manatee,Dugong,Narwhal,Beluga,Alpaca,Yak,Baboon,Mandrill,Gibbon,Capybara,Chinchilla,Gerbil,Guinea pig,Vole,Shrew,Marmot,Groundhog,Prairie dog`,
+`Aye-aye,Okapi,Pangolin,Saiga,Quokka,Numbat,Fossa,Binturong,Kinkajou,Coati,Tarsier,Slow loris|Loris,Gerenuk,Dik-dik,Bongo,Markhor,Takin,Solenodon,Tenrec,Aardvark,Aardwolf,Hyrax,Dhole,Serval,Caracal,Margay,Oncilla,Pika,Jerboa,Echidna,Bilby,Quoll,Cuscus,Sugar glider,Vicuna,Guanaco,Babirusa,Pudu,Muntjac,Chevrotain|Mouse deer,Zorilla,Genet,Civet,Olinguito,Colugo,Gundi,Desman,Hutia,Agouti,Paca,Viscacha,Degu,Tuco-tuco`],
+
+["Name a board game",
+`Monopoly,Chess,Checkers|Draughts,Scrabble,Clue|Cluedo,Candy Land,Battleship,Connect Four,Trivial Pursuit,Risk,Sorry!|Sorry,Snakes and Ladders|Chutes and Ladders`,
+`Backgammon,Go,The Game of Life|Game of Life|Life,Operation,Guess Who?|Guess Who,Mouse Trap,Catan|Settlers of Catan,Ticket to Ride,Pictionary,Boggle,Yahtzee,Mancala,Parcheesi|Ludo,Stratego,Othello|Reversi,Mastermind,Jenga,Twister,Pandemic,Uno,Taboo,Balderdash,Cranium,Hungry Hungry Hippos,Trouble,Chinese checkers`,
+`Carcassonne,Codenames,Dominion,Azul,Splendor,Mahjong,Shogi,Xiangqi|Chinese chess,Cribbage,Rummikub,Sequence,Blokus,Qwirkle,Dixit,Kingdomino,Wingspan,7 Wonders,Agricola,Puerto Rico,Small World,King of Tokyo,Dead of Winter,Betrayal at House on the Hill,Gloomhaven,Terraforming Mars,Power Grid,Axis & Allies,Diplomacy,Acquire,Scattergories,Upwords,Perfection,Don't Break the Ice,Kerplunk,Payday,Masterpiece,Stratego`,
+`Twilight Imperium,Brass,Through the Ages,Root,Spirit Island,Scythe,Everdell,Patchwork,Hive,Onitama,Tsuro,Takenoko,Mysterium,Arkham Horror,Eldritch Horror,Mansions of Madness,Sagrada,Santorini,Jaipur,Lost Cities,Hanabi,The Resistance,Coup,Love Letter,Senet,Nine men's morris,Hnefatafl,Pachisi,Fox and geese,Halma,Crokinole,Carrom,Abalone,Quoridor,Tigris & Euphrates,El Grande,Tikal,Caylus,Le Havre,Concordia,Viticulture,Castles of Burgundy,Great Western Trail`],
+
+["Name a car brand",
+`Ford,Toyota,Honda,Chevrolet|Chevy,BMW,Mercedes-Benz|Mercedes,Tesla,Audi,Volkswagen|VW,Nissan,Ferrari,Porsche`,
+`Hyundai,Kia,Jeep,Dodge,Lamborghini,Mazda,Subaru,Lexus,Volvo,Jaguar,Land Rover,Range Rover,Cadillac,Buick,GMC,Chrysler,Mitsubishi,Fiat,Mini,Bentley,Rolls-Royce,Maserati,Aston Martin,Bugatti,McLaren,Peugeot,Renault,Citroën|Citroen,Acura,Infiniti,Lincoln`,
+`Alfa Romeo,Lotus,Pagani,Koenigsegg,Skoda,SEAT,Opel,Vauxhall,Dacia,Genesis,Polestar,Rivian,Lucid,BYD,Geely,Chery,Great Wall,Tata,Mahindra,Suzuki,Isuzu,Daihatsu,Holden,Saab,Smart,Lancia,Cupra,DS,Ram,Pontiac,Saturn,Oldsmobile,Plymouth,Hummer,Mercury,Scion,Datsun,Lada,Proton,Perodua`,
+`Spyker,Rimac,Zenvo,Hennessey,SSC,Noble,Morgan,TVR,Caterham,Ariel,Ginetta,De Tomaso,Lagonda,Bristol,Wiesmann,Gumpert,Studebaker,Packard,DeLorean,AMC,Hudson,Nash,Tucker,Duesenberg,Hispano-Suiza,Talbot,Simca,Trabant,Wartburg,Moskvitch,Zastava,Yugo,Tatra,Borgward,NSU,Facel Vega,Panhard,Matra,Iso,Bizzarrini,Vector,Saleen,Fisker,Karma,NIO,XPeng,Li Auto,Hongqi,Zeekr,VinFast,Togg`],
+
+["Name a superhero",
+`Superman,Batman,Spider-Man|Spiderman,Wonder Woman,Iron Man,Captain America,Hulk|The Hulk,Thor,Black Panther,Wolverine,The Flash|Flash`,
+`Aquaman,Green Lantern,Black Widow,Hawkeye,Doctor Strange,Ant-Man,Captain Marvel,Deadpool,Daredevil,Cyclops,Storm,Jean Grey|Phoenix,Professor X,Robin,Batgirl,Supergirl,Cyborg,Shazam,Green Arrow,Scarlet Witch,Vision,Falcon,Star-Lord,Gamora,Groot,Rocket|Rocket Raccoon,Silver Surfer,Mister Fantastic,Invisible Woman,Human Torch,The Thing|Thing,Ghost Rider,Blade,Punisher,Luke Cage,Iron Fist,Jessica Jones`,
+`Nightcrawler,Beast,Rogue,Gambit,Colossus,Iceman,Kitty Pryde|Shadowcat,Psylocke,Cable,Bishop,Jubilee,Hawkman,Hawkgirl,Martian Manhunter,Zatanna,Blue Beetle,Booster Gold,Nightwing,Red Hood,Catwoman,Black Canary,Static|Static Shock,Raven,Starfire,Beast Boy,Ms. Marvel,Moon Knight,She-Hulk,Shang-Chi,Winter Soldier|Bucky,War Machine,Wasp,Quicksilver,Spider-Gwen|Ghost-Spider,Miles Morales,Squirrel Girl,Black Bolt,Namor,Captain Britain`,
+`The Spectre|Spectre,Doctor Fate,Plastic Man,Elongated Man,The Atom|Atom,Firestorm,Captain Atom,Mister Miracle,Big Barda,Swamp Thing,Animal Man,Metamorpho,Black Lightning,Vixen,Huntress,Question|The Question,Rorschach,Nite Owl,Doctor Manhattan,Silk Spectre,Hellboy,Spawn,Invincible,Omni-Man,Atom Eve,Savage Dragon,The Tick|Tick,Darkhawk,Nova,Quasar,Sentry,Moondragon,Adam Warlock,Howard the Duck,Dazzler,Longshot,Forge,Banshee,Havok,Polaris,Sunspot,Cannonball,Magik,Wolfsbane,Warlock,Domino,X-23`],
+
+["Name a type of bread",
+`White bread,Whole wheat|Wholemeal,Sourdough,Baguette,Bagel,Croissant,Rye,Pita,Tortilla,Brioche,Ciabatta,Naan`,
+`Focaccia,Pumpernickel,Challah,Cornbread,Banana bread,English muffin,Multigrain,Flatbread,Garlic bread,Bun,Roll,Breadstick,Soda bread,Rye bread,Brown bread,French bread,Italian bread,Pretzel,Biscuit,Scone,Crumpet,Muffin,Zucchini bread,Monkey bread`,
+`Chapati|Roti,Paratha,Lavash,Matzo|Matzah,Injera,Arepa,Pandesal,Bolillo,Teleras,Fougasse,Pain de mie,Pain au chocolat,Kaiser roll,Hoagie roll,Ficelle,Batard,Boule,Stollen,Panettone,Pandoro,Babka,Kulich,Bannock,Damper,Piadina,Ciabattina,Grissini,Simit,Lepinja,Pogaca,Khachapuri,Bao|Mantou,Hokkaido milk bread|Shokupan,Pan dulce,Concha,Johnnycake,Hushpuppy`,
+`Lefse,Knäckebröd|Knackebrod,Pumpernickel,Vollkornbrot,Brötchen|Brotchen,Laugenbrezel,Zopf,Pulla,Limpa,Barmbrack,Bara brith,Stottie cake,Bap,Cob,Barm cake,Pikelet,Oatcake,Farl,Puri,Bhatura,Kulcha,Appam,Dosa,Sangak,Barbari,Taftoon,Markook,Khubz,Pane carasau,Pane di Altamura,Michetta,Coppia ferrarese,Tsoureki,Pita bread,Borodinsky,Bazlama,Gözleme|Gozleme,Sopaipilla,Cemita,Pan de muerto,Roscón|Roscon,Teacake`],
+
+["Name a color",
+`Red,Blue,Green,Yellow,Orange,Purple,Pink,Black,White,Brown,Gray|Grey`,
+`Gold,Silver,Violet,Indigo,Turquoise,Teal,Navy|Navy blue,Maroon,Beige,Tan,Cyan,Magenta,Lavender,Lime,Olive,Peach,Coral,Cream,Ivory,Burgundy,Crimson,Scarlet,Aqua,Mint,Salmon,Khaki`,
+`Mauve,Lilac,Periwinkle,Chartreuse,Fuchsia,Vermilion,Ochre,Sepia,Taupe,Charcoal,Ebony,Mahogany,Rust,Amber,Saffron,Mustard,Emerald,Jade,Sapphire,Cobalt,Cerulean,Azure,Ultramarine,Plum,Eggplant|Aubergine,Wine,Ruby,Rose,Blush,Champagne,Sand,Sienna,Umber,Burnt orange,Sky blue,Baby blue,Royal blue,Forest green,Sea green,Hunter green`,
+`Vantablack,Gamboge,Glaucous,Smaragdine,Coquelicot,Falu red,Eau de nil,Wenge,Zaffre,Fulvous,Xanadu,Mikado yellow,Bistre,Caput mortuum,Celadon,Feldgrau,Gainsboro,Heliotrope,Isabelline,Jasmine,Liseran,Malachite,Nankeen,Orpiment,Puce,Razzmatazz,Sarcoline,Tyrian purple,Verdigris,Wisteria,Cinnabar,Carmine,Cochineal,Alizarin,Viridian,Prussian blue,Payne's grey,Mummy brown,Indian yellow,Arsenic,Davy's grey,International Klein Blue|Klein blue`],
+
+["Name an Olympic sport",
+`Swimming,Athletics|Track and field,Gymnastics,Basketball,Soccer|Football,Boxing,Tennis,Volleyball,Cycling,Diving`,
+`Wrestling,Judo,Fencing,Rowing,Sailing,Archery,Shooting,Weightlifting,Equestrian,Golf,Rugby|Rugby sevens,Field hockey|Hockey,Handball,Water polo,Table tennis,Badminton,Triathlon,Taekwondo,Canoeing|Kayaking,Skiing,Snowboarding,Figure skating,Ice hockey,Speed skating,Bobsled|Bobsleigh,Curling`,
+`Modern pentathlon,Synchronized swimming|Artistic swimming,Trampoline,Rhythmic gymnastics,BMX,Mountain biking,Skateboarding,Surfing,Sport climbing|Climbing,Karate,Baseball,Softball,Breaking|Breakdancing,Biathlon,Luge,Skeleton,Ski jumping,Nordic combined,Cross-country skiing,Freestyle skiing,Alpine skiing,Short track,Marathon swimming,Beach volleyball,3x3 basketball,Decathlon,Heptathlon,Marathon,Steeplechase,Pole vault,Javelin,Discus,Hammer throw,Shot put,Long jump,Triple jump,High jump,Race walking`,
+`Tug of war,Cricket,Lacrosse,Polo,Rugby union,Jeu de paume,Rackets,Roque,Motorboating,Pelota,Croquet,Golf,Art competitions,Solo synchronized swimming,Plunge for distance,Live pigeon shooting,Rope climbing,Club swinging,Standing high jump,Standing long jump,Military patrol,Skijoring,Speed skiing,Ballooning,Kiteboarding,Flag football,Squash,Kabaddi,Ski mountaineering,Bandy,Korfball,Pesäpallo|Pesapallo,Glima,Budo,Demonstration sports`],
+
+["Name a dance style",
+`Ballet,Hip hop,Salsa,Tango,Waltz,Tap,Jazz,Breakdance|Breaking,Ballroom,Swing`,
+`Contemporary,Modern,Flamenco,Cha-cha|Cha-cha-cha,Rumba,Samba,Foxtrot,Quickstep,Line dancing,Square dance,Belly dance,Irish dance|Irish step dance,Bachata,Merengue,Disco,Twerking,Pole dance,Krumping,Popping,Locking,Moonwalk,Macarena,Polka,Jive,Lindy hop,Charleston,Zumba,Paso doble,Mambo`,
+`Kathak,Bharatanatyam,Odissi,Kuchipudi,Bhangra,Garba,Hula,Haka,Capoeira,Kizomba,Zouk,Cumbia,Forró|Forro,Lambada,Reggaeton,Dancehall,Vogue|Voguing,Waacking,House dance,Shuffle,Clogging,Morris dance,Ceilidh,Highland dance,Sword dance,Can-can,Bolero,Fandango,Sardana,Jota,Tarantella,Hora,Kazachok,Hopak,Cossack dance,Mazurka,Krakowiak,Czardas,Bossa nova,Shimmy,Twist,Mashed potato,Electric slide`,
+`Butoh,Kabuki,Noh,Bon Odori,Kecak,Legong,Pendet,Apsara,Khon,Lion dance,Dragon dance,Yangge,Fan dance,Tinikling,Cariñosa|Carinosa,Joropo,Marinera,Cueca,Zamba,Chacarera,Malambo,Danzón|Danzon,Son jarocho,Huapango,Jarabe tapatío|Mexican hat dance,Batuque,Frevo,Maracatu,Lundu,Semba,Kuduro,Coupé-décalé|Coupe-decale,Azonto,Gwara gwara,Pantsula,Gumboot dance,Sabar,Adumu,Dabke,Khattak,Attan,Raqs sharqi,Sema|Whirling,Zeibekiko,Syrtos,Kalamatianos,Sirtaki,Halling,Schuhplattler,Ländler|Landler,Volta,Pavane,Galliard,Allemande,Courante,Sarabande,Minuet,Gavotte,Bourrée|Bourree,Quadrille,Cotillion`],
+
+["Name a kitchen utensil",
+`Spoon,Fork,Knife,Spatula,Whisk,Ladle,Tongs,Peeler,Grater,Rolling pin,Can opener,Colander`,
+`Measuring cup,Measuring spoon,Cutting board,Strainer|Sieve,Pizza cutter,Garlic press,Potato masher,Bottle opener,Corkscrew,Scissors|Kitchen shears,Thermometer,Timer,Mixing bowl,Turner,Slotted spoon,Wooden spoon,Pastry brush,Ice cream scoop,Melon baller,Zester,Mandoline,Funnel,Skewer,Baster,Oven mitt|Oven glove,Pot holder`,
+`Mortar and pestle,Microplane,Sifter,Salad spinner,Apple corer,Egg slicer,Cheese slicer,Pastry blender,Bench scraper,Dough scraper,Piping bag,Rolling cutter,Fish spatula,Offset spatula,Spider|Skimmer,Chinois,Ricer,Food mill,Meat tenderizer|Meat mallet,Nutcracker,Lemon squeezer|Juicer,Pepper mill|Grinder,Salt cellar,Trivet,Splatter screen,Steamer basket,Chopsticks,Cleaver,Paring knife,Chef's knife,Bread knife,Santoku,Honing steel|Sharpening steel,Knife sharpener,Kitchen scale,Egg separator,Herb scissors,Cookie cutter,Biscuit cutter`,
+`Mezzaluna,Tamis,Spurtle,Molcajete,Suribachi,Tawa,Comal,Mandolin slicer,Lame,Couche,Banneton,Peel|Pizza peel,Docker,Pie bird,Pastry wheel,Crimper,Larding needle,Trussing needle,Butter curler,Cherry pitter,Olive pitter,Strawberry huller,Corn stripper,Avocado slicer,Grapefruit spoon,Spork,Splayd,Tomato knife,Boning knife,Fillet knife,Nakiri,Usuba,Deba,Yanagiba,Ulu,Tortilla press,Tamagoyaki pan,Takoyaki pan,Chasen,Dashi strainer`],
+
+["Name a social media app or website",
+`Facebook,Instagram,TikTok,Twitter|X,YouTube,Snapchat,WhatsApp,LinkedIn,Reddit,Pinterest`,
+`Discord,Telegram,Tumblr,Twitch,Threads,BeReal,WeChat,Messenger|Facebook Messenger,Signal,Quora,Vine,Myspace,Bluesky,Mastodon,Clubhouse,Line,Viber,Kik,Skype,Flickr,Vimeo,Medium,Substack,Weibo,QQ,VK|VKontakte,Douyin`,
+`Periscope,Google+|Google Plus,Friendster,Bebo,Orkut,Xanga,LiveJournal,Hi5,Ello,Path,Yik Yak,Whisper,Peach,Gab,Truth Social,Parler,Mewe,Nextdoor,Strava,Letterboxd,Goodreads,Untappd,Behance,Dribbble,DeviantArt,Imgur,9GAG,Steam,Patreon,OnlyFans,Cameo,Lemon8,Xiaohongshu|RedNote,Kuaishou,Bilibili,Zhihu,Mixi,KakaoTalk,Naver Band,Tagged`,
+`Vero,Minds,Diaspora,Lemmy,Kbin,Cohost,Plurk,Hyves,StudiVZ,Nasza Klasa,Odnoklassniki,Qzone,Renren,Kaixin001,Cyworld,Me2day,Jaiku,Pownce,Digg,Delicious,StumbleUpon,Myspace Music,Del.icio.us,FriendFeed,Google Buzz,Google Wave,Orkut,Ning,Dodgeball,Gowalla,Foursquare,Swarm,Yubo,Wizz,Poparazzi,Dispo,Hive Social,Post News,Spoutible,T2,Noplace,Airchat`],
+
+["Name a fast food chain",
+`McDonald's|McDonalds,Burger King,KFC|Kentucky Fried Chicken,Subway,Taco Bell,Wendy's|Wendys,Pizza Hut,Domino's|Dominos,Starbucks,Chick-fil-A`,
+`Dunkin'|Dunkin|Dunkin Donuts,Popeyes,Arby's|Arbys,Sonic,Five Guys,Chipotle,Panda Express,Jack in the Box,Papa John's|Papa Johns,Little Caesars,Dairy Queen,In-N-Out|In-N-Out Burger,Shake Shack,Whataburger,Carl's Jr.|Carls Jr,Hardee's|Hardees,White Castle,Culver's|Culvers,Wingstop,Panera|Panera Bread,Jimmy John's|Jimmy Johns,Del Taco,Quiznos,Long John Silver's,Krispy Kreme,Tim Hortons`,
+`Raising Cane's|Raising Canes,Zaxby's|Zaxbys,Bojangles,Church's Chicken|Churchs,El Pollo Loco,Checkers,Rally's,Krystal,Steak 'n Shake,Freddy's,Smashburger,Jersey Mike's,Firehouse Subs,Potbelly,Qdoba,Moe's|Moes,Taco John's,Taco Cabana,Noodles & Company,Pret A Manger|Pret,Greggs,Nando's|Nandos,Wimpy,Hesburger,Jollibee,MOS Burger,Lotteria,Max,Red Rooster,Hungry Jack's,Harvey's,A&W,Mary Brown's,Pollo Tropical,Captain D's,Wienerschnitzel,Portillo's,Cook Out,Biscuitville`,
+`Burgerville,Skyline Chili,Gold Star Chili,Tudor's Biscuit World,Runza,Lion's Choice,Dick's Drive-In,Bob's Big Boy,Pal's Sudden Service,Rax,Burger Chef,Sandy's,Chicken Delight,Henry's Hamburgers,Gino's Hamburgers,Arthur Treacher's,Roy Rogers,Nathan's Famous,Carvel,Tastee-Freez,Lee's Famous Recipe,Golden Chick,Bush's Chicken,Chicken Express,Telepizza,Quick,Kotipizza,Pollo Campero,Chowking,Mang Inasal,Yoshinoya,Sukiya,Matsuya,CoCo Ichibanya,Freshness Burger,Dicos,Kungfu,Chester's,Galito's,Steers,Debonairs,Chicken Licken,Spur`]
 ];
 
 const TIERS = [
@@ -645,24 +804,36 @@ function norm(s) {
 function tierOf(score) { return score >= 800 ? 5 : score >= 580 ? 4 : score >= 380 ? 3 : score >= 200 ? 2 : score >= 80 ? 1 : 0; }
 function singular(k) { return k.length > 3 && k.endsWith("s") ? k.slice(0, -1) : k; }
 
+// Prompts come in two shapes: hand-written [q, tier1, tier2, tier3, tier4] (comma lists, "|" aliases)
+// and generated { q, a: [names most-known first], k: "p" for people }. Both become { q, list: [[name, ...aliases]], people }.
+function toPromptObj(p) {
+  if (!Array.isArray(p)) return { q: p.q, list: p.a.map(x => Array.isArray(x) ? x : [x]), people: p.k === "p" };
+  const list = [];
+  for (let t = 1; t <= 4; t++) for (const entry of (p[t] || "").split(",")) {
+    const names = entry.split("|").map(x => x.trim()).filter(Boolean);
+    if (names.length) list.push(names);
+  }
+  return { q: p[0], list, people: false };
+}
+const SUFFIX = /^(jr|sr|ii|iii|iv)$/i;
 function buildIndex(p) {
-  const answers = [], map = new Map();
-  for (let tier = 0; tier < 4; tier++) {
-    const raw = p[tier + 1].trim();
-    if (!raw) continue;
-    for (const entry of raw.split(",")) {
-      const names = entry.split("|").map(x => x.trim()).filter(Boolean);
-      if (!names.length) continue;
-      if (map.has(norm(names[0]))) continue;
-      const ans = { id: answers.length, name: names[0], tier };
-      answers.push(ans);
-      for (const n of names) {
-        const k = norm(n);
-        if (!k) continue;
-        if (!map.has(k)) map.set(k, ans);
-        const s = singular(k);
-        if (!map.has(s)) map.set(s, ans);
-      }
+  const P = toPromptObj(p);
+  const answers = [], map = new Map(), alias = new Map();
+  for (const names of P.list) {
+    if (map.has(norm(names[0]))) continue;
+    const ans = { id: answers.length, name: names[0], tier: 0 };
+    answers.push(ans);
+    for (const n of names) {
+      const k = norm(n);
+      if (!k) continue;
+      if (!map.has(k)) map.set(k, ans);
+      const s = singular(k);
+      if (!map.has(s)) map.set(s, ans);
+    }
+    if (P.people) {   // "Messi" for Lionel Messi: surname goes to the best-known person with it
+      const words = names[0].replace(/[.,]/g, " ").split(/\s+/).filter(w => w && !SUFFIX.test(w));
+      const last = words.length > 1 ? norm(words[words.length - 1]) : "";
+      if (last.length >= 3 && !alias.has(last)) alias.set(last, ans);
     }
   }
   // Per-answer rarity score: position in the list, curved so the rare end pays off.
@@ -673,7 +844,7 @@ function buildIndex(p) {
     a.curated = a.score;
     a.tier = tierOf(a.score);  // label comes from the score
   }
-  return { q: p[0], answers, map };
+  return { q: P.q, answers, map, alias };
 }
 
 // Damerau (optimal string alignment) distance with early exit: swapped letters count as one typo.
@@ -720,6 +891,8 @@ function lookup(round, guess) {
   if (!k) return null;
   const exact = round.map.get(k) || round.map.get(singular(k));
   if (exact) return { ans: exact, fuzzy: false };
+  const sur = round.alias && round.alias.get(k);
+  if (sur) return { ans: sur, fuzzy: true };   // surname only: confirm the full name
 
   // 1. typos (scaled to word length)
   const max = allowedTypos(k.length);
@@ -800,7 +973,51 @@ function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = 
 function shuffled(n, rng) { const a = [...Array(n).keys()]; for (let i = n - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function todayKey() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
 function dailyNumber(key) { const [y, m, d] = key.split("-").map(Number); return Math.floor((Date.UTC(y, m - 1, d) - Date.UTC(2026, 11, 1)) / 864e5) + 1; }
-function dailyPrompts(key) { return shuffled(PROMPTS.length, mulberry32(hashStr("deepcut-daily-" + key))).slice(0, ROUNDS); }
+// ---- prompt store: hand-written ones live in this file, the rest in prompts/w/<n>.json ----
+const HAND_PER_GAME = 3;   // quick games mix a few broad hand-written prompts with generated ones
+let promptIndex = null;
+const promptCache = new Map();
+async function loadPromptIndex() {
+  if (promptIndex) return promptIndex;
+  try { const r = await fetch("prompts/index.json"); if (!r.ok) throw 0; promptIndex = await r.json(); }
+  catch { promptIndex = { count: 0, hand: PROMPTS.length, order: PROMPTS.map((_, i) => "h" + i) }; }
+  return promptIndex;
+}
+const normId = id => typeof id === "number" ? "h" + id : String(id);
+async function getPrompt(id) {
+  id = normId(id);
+  if (id[0] === "h") return PROMPTS[+id.slice(1)] || PROMPTS[0];
+  if (promptCache.has(id)) return promptCache.get(id);
+  const r = await fetch(`prompts/w/${id.slice(1)}.json`);
+  if (!r.ok) throw new Error("missing prompt " + id);
+  const pr = await r.json();
+  promptCache.set(id, pr);
+  return pr;
+}
+// Fetch all of a game's prompts up front; anything that fails to load is swapped for a hand-written one.
+async function loadGamePrompts(ids) {
+  const used = new Set(ids);
+  return Promise.all(ids.map(async id => {
+    try { return await getPrompt(id); }
+    catch { let h; do { h = "h" + Math.floor(Math.random() * PROMPTS.length); } while (used.has(h)); used.add(h); return PROMPTS[+h.slice(1)]; }
+  }));
+}
+async function randomPromptIds() {
+  const idx = await loadPromptIndex();
+  const hand = shuffled(PROMPTS.length, Math.random).slice(0, idx.count ? HAND_PER_GAME : ROUNDS).map(i => "h" + i);
+  const gen = [];
+  // the schedule is ordered best-known first; bias picks toward the front so quick games stay recognisable
+  const wOrder = idx.order.filter(x => x[0] === "w");
+  while (gen.length < ROUNDS - hand.length && wOrder.length) { const id = wOrder[Math.floor(wOrder.length * Math.pow(Math.random(), 2.2))]; if (!gen.includes(id)) gen.push(id); }
+  return shuffled(ROUNDS, Math.random).map(i => [...hand, ...gen][i]);
+}
+// The daily walks through one fixed shuffled schedule of every prompt, 10 a day, so nothing repeats
+// until the whole schedule has been used (about 1,000 days).
+async function dailyPrompts(key) {
+  const idx = await loadPromptIndex();
+  const o = idx.order, start = ((dailyNumber(key) - 1) * ROUNDS) % o.length;
+  return Array.from({ length: ROUNDS }, (_, k) => o[(start + k) % o.length]);
+}
 
 // ================= viewport (phone keyboard) =================
 let maxVH = 0;
@@ -831,7 +1048,7 @@ function resize() {
 addEventListener("resize", resize);
 resize();
 
-let energy = 0;
+let energy = 0, warp = 0, warpTarget = 0;
 let accent = [166, 107, 255], accentTarget = [166, 107, 255];
 let gridSpeed = 1;
 const blobs = Array.from({ length: LITE ? 3 : 5 }, (_, i) => ({
@@ -905,7 +1122,13 @@ function drawBackground(t, dt) {
     if (m.y < -0.02) { m.y = 1.02; m.x = Math.random(); }
     const a = (0.25 + 0.5 * Math.abs(Math.sin(t * 0.002 + m.tw))) * (0.4 + m.z * 0.6);
     c.fillStyle = `rgba(${200 + ar / 5 | 0},${190 + ag / 6 | 0},255,${a})`;
-    c.fillRect(m.x * W, m.y * H, 1 + m.z * 2.4, 1 + m.z * 2.4);
+    if (warp > 0.04) {   // hyperspace: stars stretch into streaks flying out from the centre
+      const dx = m.x * W - W / 2, dy = m.y * H - H / 2, d = Math.hypot(dx, dy) || 1, len = warp * (20 + m.z * 160) * (d / Math.max(W, H) + .2);
+      m.x += dx / d * warp * m.z * 0.004 * dt / 16; m.y += dy / d * warp * m.z * 0.004 * dt / 16;
+      if (m.x < -.05 || m.x > 1.05 || m.y < -.05 || m.y > 1.05) { m.x = .5 + rand(-.08, .08); m.y = .5 + rand(-.08, .08); }
+      c.strokeStyle = c.fillStyle; c.lineWidth = 1 + m.z * 1.6;
+      c.beginPath(); c.moveTo(m.x * W, m.y * H); c.lineTo(m.x * W - dx / d * len, m.y * H - dy / d * len); c.stroke();
+    } else c.fillRect(m.x * W, m.y * H, 1 + m.z * 2.4, 1 + m.z * 2.4);
   }
 
   c.globalCompositeOperation = "source-over";
@@ -1002,6 +1225,7 @@ let lastT = performance.now(), bgAcc = 0;
 function loop(now) {
   const dt = Math.min(50, now - lastT); lastT = now; frame++;
   energy *= Math.pow(0.985, dt / 16.67);
+  warp += (warpTarget - warp) * Math.min(1, dt / 220);
   bgAcc += dt;
   if (!isMobile || frame % 2 === 0) { drawBackground(now, bgAcc); bgAcc = 0; }   // phones: background at half rate
   drawParticles(dt);
@@ -1066,7 +1290,7 @@ function showMenu() {
   go("menu");
 }
 $("mDaily").onclick = () => startDaily();
-$("mQuick").onclick = () => startGame("quick", shuffled(PROMPTS.length, Math.random).slice(0, ROUNDS));
+$("mQuick").onclick = async () => startGame("quick", await randomPromptIds());
 $("mMulti").onclick = () => showMP();
 $("mBoard").onclick = () => showBoards();
 $("logo").onclick = () => {
@@ -1075,19 +1299,26 @@ $("logo").onclick = () => {
   showMenu();
 };
 
-function startDaily() {
+async function startDaily() {
   const key = todayKey();
   const done = load("deepcut-daily-" + key, null);
   if (done) { showEndSingle({ mode: "daily", dateKey: key, results: done.results, total: done.total }, true); return; }
-  startGame("daily", dailyPrompts(key), { dateKey: key });
+  startGame("daily", await dailyPrompts(key), { dateKey: key });
 }
 
 // ================= game =================
 let game = null;        // { mode, prompts, i, results, total, dateKey }
 let round = null, state = "menu", pending = null;
 
-function startGame(mode, prompts, extra = {}) {
-  game = { mode, prompts, i: -1, results: [], total: 0, ...extra };
+let loadingGame = false;
+async function startGame(mode, prompts, extra = {}) {
+  if (loadingGame) return;
+  loadingGame = true;
+  toast("Loading prompts…", 1200);
+  const data = await loadGamePrompts(prompts);
+  loadingGame = false;
+  game = { mode, prompts: prompts.map(normId), data, i: -1, results: [], total: 0, ...extra };
+  await playIntro(mode);
   playRound(0);
 }
 function modeLabel() {
@@ -1102,17 +1333,21 @@ async function playRound(i) {
   fastForward = false;
   clearPending();
   game.i = i;
-  round = buildIndex(PROMPTS[game.prompts[i]]);
+  round = buildIndex(game.data[i]);
   applyCounts(round, countCache.get(round.q));
   refreshCounts(round);
   setHeader(modeLabel(), `${i + 1}/${ROUNDS}`, game.total);
-  if (currentView === "reveal") burst(W / 2, H / 2, `rgb(${accent.map(Math.round).join(",")})`, 40, 10, { g: 0 });
+  if (currentView === "reveal") { burst(W / 2, H / 2, `rgb(${accent.map(Math.round).join(",")})`, 40, 10, { g: 0 }); warpTarget = .8; setTimeout(() => warpTarget = 0, 420); }
+  if ($("dailyMap").parentElement !== $("stage")) { $("stage").prepend($("dailyMapLbl")); $("stage").prepend($("dailyMap")); }
   await go("stage");
   setAccent("#a66bff");
   const st = $("stage");
   st.classList.remove("leaving");
   for (const el of st.querySelectorAll(".meta,.entry,.keys,.timer,#stageBtns")) { el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; }
+  $("prompt").className = promptFxFor(i);
   $("prompt").innerHTML = letters(round.q);
+  updateDailyMap(false);
+  if (game.mode === "multi") { MP.locked = new Set(); renderMpRow(); } else $("mpRow").classList.add("hidden");
   $("meta").textContent = `Round ${i + 1} of ${ROUNDS} · ${round.answers.length} accepted answers`;
   $("msg").textContent = "";
   const g = $("guess");
@@ -1124,6 +1359,8 @@ async function playRound(i) {
   state = "input";
   startTimer();
 }
+
+async function playIntro(mode) {}
 
 // ---------- timer ----------
 const timer = { running: false, deadline: 0, lastNum: 30 };
@@ -1259,6 +1496,7 @@ async function reveal(hit, reason) {
   name.className = "ans-name";
   name.innerHTML = letters(ans ? ans.name : reason === "timeout" ? "Time's up" : "Skipped");
   await go("reveal", { exit: false });
+  if (game.mode === "daily") { const m = $("dailyMap"), l = $("dailyMapLbl"); $("reveal").prepend(l); $("reveal").prepend(m); updateDailyMap(true); }
   $("stage").classList.remove("leaving");
   await sleep(ans ? 600 : 300);
 
@@ -1319,6 +1557,7 @@ async function reveal(hit, reason) {
     void stamp.offsetWidth; stamp.classList.add("in");
   }
   setHeader(modeLabel(), `${game.i + 1}/${ROUNDS}`, game.total, score > 0);
+  if (game.mode === "daily") { $("dailyMap").classList.remove("hidden"); }
   await sleep(ans ? 600 : 150);
 
   // 5. ranking strip
@@ -1396,7 +1635,7 @@ function finishSingle() {
   if (game.mode === "quick") { const b = load("deepcut-best-quick", 0); game.newBest = game.total > b; if (game.newBest) save("deepcut-best-quick", game.total); }
   showEndSingle(game, false);
 }
-function promptIndexFor(r) { if (r.p !== undefined && PROMPTS[r.p]) return r.p; return PROMPTS.findIndex(x => x[0] === r.q); }
+function promptIdFor(r) { if (r.p !== undefined && r.p !== null) return normId(r.p); const i = PROMPTS.findIndex(x => x[0] === r.q); return i >= 0 ? "h" + i : null; }
 function renderRoundList(results) {
   const list = $("endList");
   list.innerHTML = (results || []).map((r, i) => {
@@ -1405,12 +1644,15 @@ function renderRoundList(results) {
   }).join("") + (results && results.length ? `<div class="small" style="margin-top:4px">Tap a round to see every answer</div>` : "");
   list.querySelectorAll(".rrow").forEach(btn => btn.onclick = () => toggleAllAnswers(btn, results[+btn.dataset.i]));
 }
-function toggleAllAnswers(btn, r) {
+async function toggleAllAnswers(btn, r) {
   const open = btn.nextElementSibling && btn.nextElementSibling.classList.contains("rall");
   if (open) { btn.nextElementSibling.remove(); btn.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); return; }
-  const pi = promptIndexFor(r);
-  if (pi < 0) return;
-  const R = applyCounts(buildIndex(PROMPTS[pi]), countCache.get(PROMPTS[pi][0]));
+  const pid = promptIdFor(r);
+  if (!pid) return;
+  let src;
+  try { src = await getPrompt(pid); } catch { return; }
+  if (btn.nextElementSibling && btn.nextElementSibling.classList.contains("rall")) return;
+  const R = applyCounts(buildIndex(src), countCache.get(toPromptObj(src).q));
   const mine = r.ans ? norm(r.ans.name) : null;
   const all = [...R.answers].reverse();
   const div = document.createElement("div");
@@ -1423,7 +1665,7 @@ function toggleAllAnswers(btn, r) {
 }
 function emojiLine(results) { return results.map(r => r && r.ans ? TIERS[tierOf(r.ans.score)].emoji : "⬛").join(""); }
 function shareText(g) {
-  return `Constellation Daily #${dailyNumber(g.dateKey)} · ${g.total}/${ROUNDS * 1000}\n${emojiLine(g.results)}\n${location.origin}${location.pathname}`;
+  return `Constellation Daily #${dailyNumber(g.dateKey)} · ${constellationFor(g.dateKey).name}\n${g.total}/${ROUNDS * 1000}\n${emojiLine(g.results)}\n${location.origin}${location.pathname}`;
 }
 async function showEndSingle(g, fromMenu) {
   state = "end";
@@ -1433,6 +1675,10 @@ async function showEndSingle(g, fromMenu) {
   $("endLabel").textContent = g.mode === "daily" ? (fromMenu ? "TODAY'S DAILY · ALREADY PLAYED" : "DAILY COMPLETE") : "GAME OVER";
   $("endSub").textContent = g.mode === "quick" ? (g.newBest ? "New best game!" : `Best: ${load("deepcut-best-quick", 0)}`) : `out of ${ROUNDS * 1000}`;
   $("endEmojis").textContent = emojiLine(g.results);
+  $("podium").classList.add("hidden");
+  const isDaily = g.mode === "daily";
+  $("endMap").classList.toggle("hidden", !isDaily); $("endCName").classList.toggle("hidden", !isDaily);
+  if (isDaily) { $("endMap").innerHTML = ""; $("endCName").textContent = ""; }
   $("endBoard").classList.add("hidden");
   renderRoundList(g.results);
   const btns = $("endBtns");
@@ -1442,10 +1688,16 @@ async function showEndSingle(g, fromMenu) {
   if ($("eSave")) $("eSave").onclick = () => showAuth("end");
   $("eMenu").onclick = showMenu;
   if ($("eShare")) $("eShare").onclick = async () => toast(await copyText(shareText(g)) ? "Copied! Paste it anywhere." : "Couldn't copy, sorry.");
-  if ($("eAgain")) $("eAgain").onclick = () => startGame("quick", shuffled(PROMPTS.length, Math.random).slice(0, ROUNDS));
+  if ($("eAgain")) $("eAgain").onclick = async () => startGame("quick", await randomPromptIds());
   $("endScore").textContent = "0";
   await go("end");
   setAccent(g.total >= 5000 ? "#e05cff" : g.total >= 2500 ? "#ffd36e" : "#5ad1e6");
+  if (isDaily) {
+    drawStarMap($("endMap"), g.dateKey, g.results, { slow: true });
+    const r = $("endMap").getBoundingClientRect(), { pts, name } = constellationFor(g.dateKey);
+    pts.forEach(([x, y], i) => { const res = g.results[i]; if (res && res.ans) setTimeout(() => { burst(r.left + x / 100 * r.width, r.top + y / 60 * r.height, TIERS[tierOf(res.ans.score)].color, 12, 3, { g: 0 }); }, 200 + i * 320); });
+    setTimeout(() => { $("endCName").textContent = `✦ You lit ${name} ✦`; }, 200 + ROUNDS * 320);
+  }
   await tween(1600, e => { $("endScore").textContent = Math.round(g.total * e); });
   if (!fromMenu) {
     const c = centerOf($("endScore"));
@@ -1571,6 +1823,7 @@ function showLobby() {
   go("lobby");
 }
 function renderLobby() {
+  renderOrbit();
   $("lobbyList").innerHTML = MP.players.map((p, i) => `<div class="pl"><span class="av" style="background:${AV_COLORS[i % AV_COLORS.length]}">${esc(p.name[0] || "?").toUpperCase()}</span>${esc(p.name)}${i === 0 ? ' <span class="small">(host)</span>' : ""}${p.id === MP.myId ? '<span class="you">you</span>' : ""}</div>`).join("");
   $("lobbyStart").textContent = MP.players.length > 1 ? `Start game · ${MP.players.length} players` : "Start game (waiting for friends…)";
 }
@@ -1606,6 +1859,7 @@ function hostMsg(from, m) {
     pushLobby();
   } else if (m.t === "answer" && game && m.i === game.i && !MP.resultsSent) {
     MP.answers[from] = sanitizeAns(m.ans);
+    MP.tr.broadcast({ t: "locked", id: from }); markLocked(from);
     hostCheckAllIn();
   }
 }
@@ -1621,11 +1875,11 @@ function hostLeave(id) {
   if (!MP.started) pushLobby();
   else hostCheckAllIn();
 }
-function hostStart() {
+async function hostStart() {
   if (!MP.isHost) return;
   MP.started = true;
   for (const p of MP.players) p.total = 0;
-  const prompts = shuffled(PROMPTS.length, Math.random).slice(0, ROUNDS);
+  const prompts = await randomPromptIds();
   MP.tr.broadcast({ t: "start", prompts });
   startGame("multi", prompts);
 }
@@ -1653,7 +1907,8 @@ function standings() { return MP.players.map(p => ({ id: p.id, name: p.name, tot
 
 // ---- both sides ----
 function mpSendAnswer(i, ans) {
-  if (MP.isHost) { MP.answers[MP.myId] = ans; hostCheckAllIn(); }
+  markLocked(MP.myId);
+  if (MP.isHost) { MP.answers[MP.myId] = ans; MP.tr.broadcast({ t: "locked", id: MP.myId }); hostCheckAllIn(); }
   else MP.tr && MP.tr.send({ t: "answer", i, ans });
 }
 function renderBoard() {
@@ -1662,7 +1917,7 @@ function renderBoard() {
   if (!MP.rows) { b.innerHTML = `<div class="small">Waiting for everyone to answer…</div>`; return; }
   const rows = [...MP.rows].sort((a, c) => (c.ans ? c.ans.score : 0) - (a.ans ? a.ans.score : 0));
   b.innerHTML = `<div class="brow head"><span>#</span><span>Player</span><span>Answer</span><span style="text-align:right">Pts</span><span style="text-align:right">Total</span></div>` +
-    rows.map((r, i) => { const t = r.ans ? TIERS[tierOf(r.ans.score)] : null; return `<div class="brow${r.id === MP.myId ? " me" : ""}" style="--i:${i}"><span>${i + 1}</span><span class="nm">${esc(r.name)}</span><span class="an">${r.ans ? esc(r.ans.name) : "—"}</span><span class="pt" style="color:${t ? t.color : "var(--muted)"}">${r.ans ? r.ans.score : 0}</span><span class="tt">${r.total}</span></div>`; }).join("");
+    rows.map((r, i) => { const t = r.ans ? TIERS[tierOf(r.ans.score)] : null; return `<div class="brow${r.id === MP.myId ? " me" : ""}" style="--i:${i}"><i class="bar" style="--w:${Math.max(2, (r.ans ? r.ans.score : 0) / 10)}%;--c:${t ? t.color : "#5a4a7a"}"></i><span>${i + 1}</span><span class="nm">${esc(r.name)}</span><span class="an">${r.ans ? esc(r.ans.name) : "—"}</span><span class="pt" style="color:${t ? t.color : "var(--muted)"}">${r.ans ? r.ans.score : 0}</span><span class="tt">${r.total}</span></div>`; }).join("");
   b.style.visibility = state === "done" || state === "reveal" ? "visible" : "hidden";
 }
 
@@ -1672,7 +1927,8 @@ async function guestMsg(m) {
   switch (m.t) {
     case "lobby": MP.players = m.players.map(p => ({ ...p, total: 0 })); if (state === "lobby") renderLobby(); break;
     case "full": toast(m.started ? "That game already started." : "That room is full.", 3500); leaveRoom(false); showMenu(); break;
-    case "start": MP.started = true; MP.rows = null; MP.resultsSent = false; startGame("multi", m.prompts); break;
+    case "start": MP.started = true; MP.rows = null; MP.resultsSent = false; startGame("multi", (m.prompts || []).slice(0, ROUNDS).map(normId)); break;
+    case "locked": markLocked(m.id); break;
     case "results":
       if (!game || m.i !== game.i) return;
       if (state === "input") reveal(null, "timeout");
@@ -1702,6 +1958,8 @@ async function showEndMulti(rows) {
   $("endEmojis").textContent = game ? emojiLine(game.results) : "";
   if (game) { renderRoundList(game.results); submitGame({ ...game, total: game.results.reduce((t, r) => t + (r && r.ans ? r.ans.score : 0), 0) }); }
   else $("endList").innerHTML = "";
+  $("endMap").classList.add("hidden"); $("endCName").classList.add("hidden");
+  renderPodium(rows);
   const b = $("endBoard");
   b.classList.remove("hidden");
   b.innerHTML = rows.map((r, i) => `<div class="brow${r.id === MP.myId ? " me" : ""}" style="--i:${i + 3};grid-template-columns:2em 1fr auto"><span>${["🥇", "🥈", "🥉"][i] || i + 1}</span><span class="nm">${esc(r.name)}</span><span class="pt">${r.total}</span></div>`).join("");
@@ -1946,9 +2204,150 @@ async function loadBoard(kind) {
   } catch (e) { list.innerHTML = `<div class="err">${esc(e.message || "Couldn't load the leaderboard.")}</div>`; }
 }
 
+
+// ================= mode intros, constellation maps, multiplayer visuals =================
+const STAR_ADJ = ["Wandering", "Silent", "Burning", "Hidden", "Crimson", "Frozen", "Golden", "Restless", "Sleeping", "Shattered", "Velvet", "Lonely", "Electric", "Ancient", "Drifting", "Howling", "Gilded", "Hollow", "Radiant", "Midnight"];
+const STAR_NOUN = ["Fox", "Lantern", "Serpent", "Harp", "Crown", "Whale", "Archer", "Moth", "Comet", "Raven", "Compass", "Lighthouse", "Dragon", "Violin", "Owl", "Kite", "Stag", "Anchor", "Phoenix", "Wolf"];
+function constellationFor(key) {
+  const rng = mulberry32(hashStr("constellation-" + key));
+  const pts = [];
+  let y = 18 + rng() * 24;
+  for (let i = 0; i < ROUNDS; i++) {
+    y = Math.max(8, Math.min(52, y + (rng() - .5) * 26));
+    pts.push([8 + i * 9.3 + (rng() - .5) * 4, y]);
+  }
+  const name = `The ${STAR_ADJ[Math.floor(rng() * STAR_ADJ.length)]} ${STAR_NOUN[Math.floor(rng() * STAR_NOUN.length)]}`;
+  return { pts, name };
+}
+// results: array (may be shorter than 10); lit stars get their tier colour; `animateFrom` = index to animate onward
+function drawStarMap(svg, key, results, { animateFrom = 0, current = -1, slow = false } = {}) {
+  const { pts } = constellationFor(key);
+  let html = "";
+  for (let i = 1; i < pts.length; i++) {
+    const [x1, y1] = pts[i - 1], [x2, y2] = pts[i], len = Math.hypot(x2 - x1, y2 - y1).toFixed(1);
+    const lit = results[i] !== undefined && results[i - 1] !== undefined;
+    const d = slow ? (i * .32).toFixed(2) : 0;
+    html += lit
+      ? `<line class="${i >= animateFrom ? "draw" : ""}" style="--len:${len};--d:${d}s" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`
+      : `<line class="ghost" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  }
+  pts.forEach(([x, y], i) => {
+    const r = results[i];
+    if (r === undefined) { html += `<circle class="st${i === current ? " now" : ""}" cx="${x}" cy="${y}" r="${i === current ? 1.3 : 1}"/>`; return; }
+    const sc = r && r.ans ? r.ans.score : 0, col = r && r.ans ? TIERS[tierOf(sc)].color : "#5a4a7a", rad = r && r.ans ? .9 + sc / 900 : .7;
+    const d = slow ? (i * .32 + .2).toFixed(2) : 0;
+    if (r && r.ans) html += `<circle class="halo" cx="${x}" cy="${y}" r="${(rad * 1.7).toFixed(2)}" fill="${col}"/>`;
+    html += `<circle class="${i >= animateFrom ? "lit" : ""}" style="--d:${d}s" cx="${x}" cy="${y}" r="${rad}" fill="${col}"/>`;
+  });
+  svg.innerHTML = html;
+}
+
+let introSkip = null;
+function introWait(ms) { return new Promise(res => { const t = setTimeout(res, ms); introSkip = () => { clearTimeout(t); res(); }; }); }
+async function showIntro(html, ms) {
+  const el = $("intro");
+  el.innerHTML = html; el.classList.remove("out"); el.classList.add("show");
+  el.onclick = () => introSkip && introSkip();
+  await introWait(ms);
+  el.classList.add("out"); await wait(420);
+  el.classList.remove("show", "out"); el.innerHTML = ""; introSkip = null;
+}
+async function playIntro(mode) {
+  if (reduceMotion) return;
+  state = "intro";
+  if (mode === "daily") {
+    const n = dailyNumber(game.dateKey), { name } = constellationFor(game.dateKey);
+    setAccent("#ffd36e");
+    const svg = `<svg class="smap intro-map" id="introMap" viewBox="0 0 100 60"></svg>`;
+    const p = showIntro(`<div class="intro-k">Tonight's sky · ${game.dateKey}</div><div class="intro-t">${[..."DAILY #" + n].map((c, i) => `<span class="l" style="--i:${i}">${c === " " ? "&nbsp;" : esc(c)}</span>`).join("")}</div>${svg}<div class="intro-s">Light all 10 stars of <b>${esc(name)}</b></div>`, 3200);
+    await wait(30);
+    if ($("introMap")) {
+      const { pts } = constellationFor(game.dateKey);
+      $("introMap").innerHTML = pts.map(([x, y], i) => `<circle class="halo" cx="${x}" cy="${y}" r="1.6" fill="#ffd36e" style="animation-delay:${i * .12}s"/><circle class="lit" style="--d:${(.5 + i * .12).toFixed(2)}s" cx="${x}" cy="${y}" r=".75" fill="#fff"/>`).join("") +
+        pts.slice(1).map(([x2, y2], i) => { const [x1, y1] = pts[i]; return `<line class="ghost" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }).join("");
+      const r = $("introMap").getBoundingClientRect();
+      pts.forEach(([x, y], i) => setTimeout(() => burst(r.left + x / 100 * r.width, r.top + y / 60 * r.height, "#ffd36e", 6, 2.5, { g: 0 }), 500 + i * 120));
+    }
+    warpTarget = .35;
+    await p;
+    warpTarget = 0;
+  } else if (mode === "multi") {
+    const avs = MP.players.map((pl, i) => `<span class="av" style="--i:${i};background:${AV_COLORS[i % AV_COLORS.length]};color:${AV_COLORS[i % AV_COLORS.length]}"><b style="color:#0d0618">${esc((pl.name[0] || "?").toUpperCase())}</b></span>`).join("");
+    warpTarget = .6;
+    for (const n of ["3", "2", "1"]) {
+      await showIntro(`<div class="intro-k">Room ${esc(MP.code)} · ${MP.players.length} players</div><div class="count-n">${n}</div><div class="intro-avs">${avs}</div>`, 650);
+      burst(W / 2, H / 2, TIERS[5 - +n].color, 30, 9, { g: 0 }); shakeAmp = Math.max(shakeAmp, 3);
+    }
+    warpTarget = 1; flash(.35, 350); await wait(450); warpTarget = 0;
+  } else {
+    warpTarget = 1; await wait(520); warpTarget = 0;
+  }
+}
+
+const PROMPT_FX = ["", "fx-rain", "fx-swirl", "fx-type", "fx-zoom"];
+function promptFxFor(i) { return game && game.mode === "daily" ? PROMPT_FX[(i + dailyNumber(game.dateKey)) % PROMPT_FX.length] : PROMPT_FX[Math.floor(Math.random() * PROMPT_FX.length)]; }
+
+function updateDailyMap(animateLast) {
+  const show = game && game.mode === "daily";
+  $("dailyMap").classList.toggle("hidden", !show); $("dailyMapLbl").classList.toggle("hidden", !show);
+  if (!show) return;
+  const res = game.results.slice(0, game.i + (animateLast ? 1 : 0));
+  drawStarMap($("dailyMap"), game.dateKey, res, { animateFrom: animateLast ? game.i : 99, current: animateLast ? -1 : game.i });
+  $("dailyMapLbl").textContent = `${constellationFor(game.dateKey).name} · ${res.filter(r => r && r.ans).length}/${ROUNDS}`;
+}
+
+// ---- multiplayer: live "locked in" row ----
+MP.locked = new Set();
+function renderMpRow() {
+  const row = $("mpRow");
+  const on = game && game.mode === "multi";
+  row.classList.toggle("hidden", !on);
+  if (!on) return;
+  row.innerHTML = MP.players.map((p, i) => `<div class="pp${MP.locked.has(p.id) ? " in" : ""}" data-id="${esc(p.id)}"><span class="av" style="background:${AV_COLORS[i % AV_COLORS.length]};color:${AV_COLORS[i % AV_COLORS.length]}"><b style="color:#0d0618">${esc((p.name[0] || "?").toUpperCase())}</b></span><span class="nm">${esc(p.name)}</span></div>`).join("");
+}
+function markLocked(id) {
+  if (MP.locked.has(id)) return;
+  MP.locked.add(id);
+  const el = [...$("mpRow").children].find(c => c.dataset.id === id);
+  if (el) { el.classList.add("in"); const c = centerOf(el); burst(c.x, c.y, "#5ad1e6", 18, 4, { g: 0 }); ring(c.x, c.y, "#5ad1e6", 40, 2); }
+  if (id !== MP.myId && state === "input") { const p = MP.players.find(x => x.id === id); if (p) toast(`${p.name} locked in`, 1200); }
+}
+
+// ---- multiplayer: lobby orbit ----
+let orbitSeen = new Set();
+function renderOrbit() {
+  const a = $("orbitA"), b = $("orbitB");
+  const inner = MP.players.filter((_, i) => i % 2 === 1), outer = MP.players.filter((_, i) => i % 2 === 0);
+  const put = (el, list, radius) => {
+    el.innerHTML = list.map((p, k) => {
+      const i = MP.players.indexOf(p), col = AV_COLORS[i % AV_COLORS.length], isNew = !orbitSeen.has(p.id);
+      const ang = (k / list.length) * Math.PI * 2 - Math.PI / 2;
+      return `<div class="av${isNew ? " new" : ""}" style="left:${50 + 50 * Math.cos(ang)}%;top:${50 + 50 * Math.sin(ang)}%;background:${col};color:${col}"><b>${esc((p.name[0] || "?").toUpperCase())}</b></div>`;
+    }).join("");
+  };
+  put(a, outer); put(b, inner);
+  MP.players.forEach(p => orbitSeen.add(p.id));
+}
+
+// ---- multiplayer: podium ----
+function renderPodium(rows) {
+  const pd = $("podium");
+  const top = rows.slice(0, 3);
+  if (rows.length < 2) { pd.classList.add("hidden"); return; }
+  pd.classList.remove("hidden");
+  const order = [1, 0, 2].filter(i => top[i]);
+  const max = Math.max(1, top[0].total);
+  pd.innerHTML = order.map(i => {
+    const r = top[i], h = [100, 72, 52][i], d = [1.0, .5, .2][i], col = ["#ffd36e", "#c9c3e6", "#ff9a5c"][i];
+    return `<div class="pod" style="--d:${d}s;--c:${col}">${i === 0 ? '<div class="crown">👑</div>' : ""}<div class="who">${esc(r.name)}</div><div class="pts2">${r.total.toLocaleString()}</div><div class="col" style="height:${h}%">${i + 1}</div></div>`;
+  }).join("");
+  setTimeout(() => { const c = centerOf(pd); confetti(c.x, c.r.top + 40, 80); }, 1700);
+}
+
 // ================= keyboard =================
 document.addEventListener("keydown", e => {
   const tag = document.activeElement && document.activeElement.tagName;
+  if (state === "intro" && (e.key === "Enter" || e.key === " " || e.key === "Escape")) { e.preventDefault(); introSkip && introSkip(); return; }
   if (e.key === "Enter") {
     if (state === "input") { e.preventDefault(); submit(); }
     else if (state === "reveal") { e.preventDefault(); fastForward = true; }
