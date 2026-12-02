@@ -384,11 +384,42 @@
   .shoot.s3 { top: 55%; left: 70%; --d: 5.5s; --t: 8s; --c: #e05cff; } .shoot.s4 { top: 70%; left: 30%; --d: 7s; --t: 10s; --c: #8b5cf6; }
   @keyframes shoot { 0% { opacity: 0; transform: rotate(-24deg) translateX(-160px); } 6% { opacity: 1; } 18% { opacity: 0; transform: rotate(-24deg) translateX(260px); } 100% { opacity: 0; transform: rotate(-24deg) translateX(260px); } }
   #menu > :not(.sky) { position: relative; z-index: 1; }
+  #menu .sky { z-index: 0; }
+  @media (max-width: 640px) { .planet { opacity: .28; transform: scale(.7); } .planet.p1 { left: -20px; top: 6%; } .planet.p2 { right: -10px; } }
   .mode { border-color: color-mix(in srgb, var(--mc) 40%, transparent); background: linear-gradient(135deg, color-mix(in srgb, var(--mc) 16%, transparent), rgba(10, 6, 18, .85) 70%); box-shadow: 0 0 0 1px color-mix(in srgb, var(--mc) 20%, transparent), 0 8px 30px -10px var(--mc); }
   .mode:hover { border-color: var(--mc); box-shadow: 0 0 0 1px var(--mc), 0 10px 40px -6px var(--mc); transform: translateY(-2px) scale(1.01); }
   .mode .ico { background: color-mix(in srgb, var(--mc) 30%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mc) 60%, transparent); }
   .mode .mt { color: var(--mc); }
   .mode .md { color: color-mix(in srgb, var(--mc) 35%, #d8cdee); }
+
+  /* ---------- menu links, packs, stats, settings, reactions ---------- */
+  .menulinks { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .menulinks .btn { min-height: 40px; padding: 8px 14px; font-size: 14px; }
+  .packgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; width: min(640px, 100%); }
+  .pack { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 14px; border-color: color-mix(in srgb, var(--mc) 45%, transparent); background: linear-gradient(135deg, color-mix(in srgb, var(--mc) 18%, transparent), rgba(10, 6, 18, .85) 70%); }
+  .pack .pi { font-size: 26px; } .pack .pt { font-weight: 700; color: var(--mc); } .pack .pn { font-size: 12px; color: var(--muted); }
+  .statgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; width: min(640px, 100%); }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; animation: chipIn .4s both; animation-delay: calc(var(--i) * 30ms); }
+  .stat b { display: block; font-size: 26px; font-variant-numeric: tabular-nums; }
+  .stat span { font-size: 12px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+  .badgegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; width: min(640px, 100%); }
+  .badge2 { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); opacity: .45; filter: grayscale(1); }
+  .badge2.got { opacity: 1; filter: none; border-color: var(--t2); box-shadow: 0 0 16px -6px var(--t2); }
+  .badge2 .bi { font-size: 24px; } .badge2 .bt { font-weight: 700; font-size: 14px; } .badge2 .bd { font-size: 12px; color: var(--muted); }
+  .setlist { width: min(520px, 100%); display: flex; flex-direction: column; gap: 8px; }
+  .setrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+  .setrow .sl { font-weight: 500; } .setrow .sd { font-size: 12px; color: var(--muted); }
+  .seg { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+  .seg .btn { min-height: 36px; padding: 6px 12px; font-size: 14px; }
+  .seg .btn.on { border-color: var(--accent); background: rgba(166, 107, 255, .22); color: #fff; }
+  .reacts { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+  .reacts .btn { min-height: 40px; padding: 4px 12px; font-size: 20px; }
+  #floaters { position: fixed; inset: 0; pointer-events: none; z-index: 6; overflow: hidden; }
+  .floater { position: absolute; bottom: -40px; font-size: 34px; display: flex; flex-direction: column; align-items: center; animation: floatUp 2.6s ease-out forwards; }
+  .floater small { font-size: 11px; color: #fff; background: rgba(0,0,0,.45); padding: 1px 6px; border-radius: 6px; }
+  @keyframes floatUp { 0% { transform: translateY(0) scale(.6); opacity: 0; } 15% { opacity: 1; transform: translateY(-15vh) scale(1.1); } 100% { transform: translateY(-75vh) translateX(var(--dx, 0)) scale(1); opacity: 0; } }
+  #hintBtn { flex: none; }
+  .timer.off { display: none; }
   #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(120px); z-index: 5; background: var(--panel); border: 1px solid var(--line); padding: 12px 18px; border-radius: 12px; transition: transform .35s cubic-bezier(.2, 1.4, .4, 1); backdrop-filter: blur(8px); max-width: calc(100% - 32px); text-align: center; }
   #toast.show { transform: translateX(-50%) translateY(0); }
 
@@ -451,9 +482,12 @@
       <p class="tagline">Name something everyone knows and score nothing. Name something only a few players think of and score big. Rarity comes from what real players answer. 10 rounds, 30 seconds each, one answer per round.</p>
       <button class="btn mode" id="mDaily" style="--mc:#c9a6ff"><span class="ico">📅</span><span class="mt">Daily</span><span class="md" id="mDailyDesc">Same 10 prompts for everyone today</span><span class="badge" id="mDailyBadge"></span></button>
       <button class="btn mode" id="mQuick" style="--mc:#a66bff"><span class="ico">⚡</span><span class="mt">Quick game</span><span class="md">10 random prompts, play as often as you like</span><span class="badge" id="mQuickBadge"></span></button>
+      <button class="btn mode" id="mPacks" style="--mc:#c9a6ff"><span class="ico">🎒</span><span class="mt">Themed packs</span><span class="md">Music, movies, animals, food, places, words and more</span><span class="badge"></span></button>
+      <button class="btn mode" id="mPractice" style="--mc:#8b5cf6"><span class="ico">🧘</span><span class="mt">Practice</span><span class="md">No timer, no pressure, nothing saved</span><span class="badge"></span></button>
       <button class="btn mode" id="mMulti" style="--mc:#e05cff"><span class="ico">👥</span><span class="mt">Multiplayer</span><span class="md">Make a room, share the code, play live with friends</span><span class="badge"></span></button>
       <button class="btn mode" id="mBoard" style="--mc:#8b5cf6"><span class="ico">🏆</span><span class="mt">Leaderboards</span><span class="md">Today's daily, best games, total points, supernovas</span><span class="badge"></span></button>
       <div class="acct" id="acctLine"></div>
+      <div class="menulinks"><button class="btn" id="mStats">📊 Stats & badges</button><button class="btn" id="mSettings">⚙ Settings</button></div>
       <div class="small keys desk"><kbd>1</kbd> Daily · <kbd>2</kbd> Quick · <kbd>3</kbd> Multiplayer · <kbd>4</kbd> Leaderboards</div>
     </section>
 
@@ -501,6 +535,33 @@
       <button class="btn" id="lbBack">← Back</button>
     </section>
 
+    <!-- PACKS -->
+    <section id="packs" class="view hidden">
+      <h2 style="margin:0;font-size:32px">Themed packs</h2>
+      <div class="small">10 prompts from one theme. Prompts you've played are saved for later.</div>
+      <div class="packgrid" id="packGrid"></div>
+      <button class="btn" id="packsBack">← Back</button>
+    </section>
+
+    <!-- STATS -->
+    <section id="stats" class="view hidden">
+      <h2 style="margin:0;font-size:32px">Your stats</h2>
+      <div class="statgrid" id="statGrid"></div>
+      <h3 class="rare-h">Your rarest answers</h3>
+      <div class="rlist" id="statRare"></div>
+      <h3 class="rare-h" id="badgeH">Badges</h3>
+      <div class="badgegrid" id="badgeGrid"></div>
+      <button class="btn" id="statsBack">← Back</button>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="settings" class="view hidden">
+      <h2 style="margin:0;font-size:32px">Settings</h2>
+      <div class="setlist" id="setList"></div>
+      <div class="small">Motion and colour changes reload the page.</div>
+      <button class="btn" id="settingsBack">← Back</button>
+    </section>
+
     <!-- LOBBY -->
     <section id="lobby" class="view hidden">
       <div class="small">ROOM CODE · TAP TO COPY</div>
@@ -525,6 +586,7 @@
       </div>
       <div class="btnrow" id="stageBtns">
         <button class="btn" id="skipBtn">Skip</button>
+        <button class="btn" id="hintBtn" title="Get a hint for 100 points">💡 Hint</button>
         <button class="btn primary grow2" id="lockBtn">Lock it in</button>
       </div>
       <div id="msg" aria-live="polite"></div>
@@ -556,6 +618,7 @@
       <div class="board hidden" id="board"></div>
       <h3 class="rare-h" id="rareH">Rarest answers</h3>
       <div class="chips" id="rareChips"></div>
+      <div class="reacts hidden" id="reactBar"><button class="btn" data-e="🔥">🔥</button><button class="btn" data-e="😂">😂</button><button class="btn" data-e="😮">😮</button><button class="btn" data-e="👏">👏</button><button class="btn" data-e="💀">💀</button><button class="btn" data-e="✦">✦</button></div>
       <div class="nextbar" id="nextBar">
         <button class="btn primary" id="nextBtn">Next round</button>
         <div class="small keys desk" id="nextHint"><kbd>Enter</kbd> continue</div>
@@ -581,6 +644,7 @@
 <div id="flash"></div>
 <div id="intro" aria-live="polite"></div>
 <div id="toast" role="status"></div>
+<div id="floaters" aria-hidden="true"></div>
 
 <script>
 // Each prompt: [question, obvious, solid, sharp, deep cut]
@@ -1650,8 +1714,17 @@ const TIERS = [
   { name: "Supernova", color: "#ff5fd2", shake: 18, emoji: "🟪" },
 ];
 const TOP = TIERS.length - 1;
-const ROUNDS = 10, ROUND_MS = 30000;
-const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Player settings (Settings screen). Read straight from localStorage so they apply before anything draws.
+const SET = (() => { const d = { sound: true, music: false, motion: "auto", timer: 30, colorblind: false };
+  try { return { ...d, ...JSON.parse(localStorage.getItem("constellation-settings") || "{}") }; } catch { return d; } })();
+function saveSettings() { try { localStorage.setItem("constellation-settings", JSON.stringify(SET)); } catch {} }
+if (SET.colorblind) {   // Okabe-Ito based palette, easy to tell apart with colour-vision deficiency
+  ["#bbbbbb", "#56b4e9", "#009e73", "#f0e442", "#e69f00", "#cc79a7"].forEach((c, i) => TIERS[i].color = c);
+  document.documentElement.style.cssText += ";--r0:#bbbbbb;--r1:#56b4e9;--r2:#009e73;--r3:#f0e442;--r4:#e69f00;--r5:#cc79a7";
+}
+const ROUNDS = 10;
+let ROUND_MS = 30000;
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches || SET.motion === "reduced";
 const isMobile = matchMedia("(pointer: coarse)").matches || innerWidth < 700;
 const LITE = isMobile || reduceMotion;     // lighter effects for phones
 const PF = reduceMotion ? .25 : isMobile ? .45 : 1;   // particle factor
@@ -2044,13 +2117,18 @@ fitViewport();
 const bg = $("bg"), bctx = bg.getContext("2d");
 const fx = $("fx"), fctx = fx.getContext("2d");
 let W = 0, H = 0, BDPR = 1, FDPR = 1;
+// Phones fire "resize" every time the address bar slides in or out, and resizing a canvas wipes it, which showed
+// as the whole screen flickering. Only resize when the width changes or the page gets taller, and redraw at once.
 function resize() {
   const dpr = window.devicePixelRatio || 1;
   BDPR = isMobile ? Math.min(1, dpr) * .75 : Math.min(2, dpr);   // the background is soft; render it small on phones
   FDPR = isMobile ? Math.min(1.5, dpr) : Math.min(2, dpr);
-  W = innerWidth; H = innerHeight;
-  bg.width = W * BDPR; bg.height = H * BDPR;
-  fx.width = W * FDPR; fx.height = H * FDPR;
+  const nw = innerWidth, nh = isMobile ? Math.max(innerHeight, screen.height || 0) : innerHeight;
+  if (Math.abs(nw - W) < 2 && nh <= H + 1 && bg.width) return;
+  W = nw; H = nh;
+  bg.width = Math.round(W * BDPR); bg.height = Math.round(H * BDPR);
+  fx.width = Math.round(W * FDPR); fx.height = Math.round(H * FDPR);
+  if (typeof drawBackground === "function") try { drawBackground(performance.now(), 16); } catch {}
 }
 addEventListener("resize", resize);
 resize();
@@ -2234,7 +2312,7 @@ function loop(now) {
   energy *= Math.pow(0.985, dt / 16.67);
   warp += (warpTarget - warp) * Math.min(1, dt / 220);
   bgAcc += dt;
-  if (!isMobile || frame % 2 === 0) { drawBackground(now, bgAcc); bgAcc = 0; }   // phones: background at half rate
+  if (!isMobile || frame % 2 === 0) { drawBackground(now, bgAcc); bgAcc = 0; }   // phones: background at half rate (the canvas keeps its last frame in between)
   drawParticles(dt);
   if (shakeAmp > 0.2 && !reduceMotion) {
     const sx = rand(-1, 1) * shakeAmp, sy = rand(-1, 1) * shakeAmp, rot = rand(-1, 1) * shakeAmp * 0.04;
@@ -2246,7 +2324,12 @@ function loop(now) {
 }
 requestAnimationFrame(loop);
 
-function flash(strength = .6, dur = 350) { $("flash").animate([{ opacity: strength * (LITE ? .6 : 1) }, { opacity: 0 }], { duration: dur, easing: "ease-out" }); }
+// Full-screen flashes are kept soft (and skipped for small moments on phones / reduced motion) so nothing strobes.
+function flash(strength = .6, dur = 350) {
+  const k = reduceMotion ? 0 : LITE ? .3 : .55;
+  if (k * strength < .06) return;
+  $("flash").animate([{ opacity: strength * k }, { opacity: 0 }], { duration: Math.max(dur, 350), easing: "ease-out" });
+}
 function setAccent(hex) { accentTarget = hexToRgb(hex); document.documentElement.style.setProperty("--accent", hex); }
 
 // ================= views =================
@@ -2289,7 +2372,8 @@ function showMenu() {
   $("menuTitle").innerHTML = `<span class="star">✦</span>` + `<span class="rainbow">${[..."CONSTELLATION"].map((c, i) => `<span class="l" style="--i:${i}">${c}</span>`).join("")}</span>`;
   const key = todayKey(), done = load("deepcut-daily-" + key, null);
   $("mDailyDesc").textContent = done ? `Done for today. Come back tomorrow for #${dailyNumber(key) + 1}` : `Daily #${dailyNumber(key)}: same 10 prompts for everyone`;
-  $("mDailyBadge").innerHTML = done ? `today<b>${done.total}</b>` : "";
+  const streak = currentStreak();
+  $("mDailyBadge").innerHTML = done ? `${streak ? "🔥 " + streak + " · " : ""}today<b>${done.total}</b>` : streak ? `streak<b>🔥 ${streak}</b>` : "";
   const bestQ = load("deepcut-best-quick", 0);
   $("mQuickBadge").innerHTML = bestQ ? `best<b>${bestQ}</b>` : "";
   setHeader("", null, undefined);
@@ -2325,6 +2409,7 @@ async function startGame(mode, prompts, extra = {}) {
   const data = await loadGamePrompts(prompts);
   loadingGame = false;
   game = { mode, prompts: prompts.map(normId), data, i: -1, results: [], total: 0, ...extra };
+  ROUND_MS = mode === "daily" || mode === "multi" ? 30000 : mode === "practice" ? 0 : (SET.timer || 0) * 1000;
   markSeen(game.prompts);
   await playIntro(mode);
   playRound(0);
@@ -2333,6 +2418,8 @@ function modeLabel() {
   if (!game) return "";
   if (game.mode === "daily") return `Daily #${dailyNumber(game.dateKey)}`;
   if (game.mode === "multi") return `Room ${MP.code}`;
+  if (game.mode === "pack") return `${game.packName} pack`;
+  if (game.mode === "practice") return "Practice";
   return "Quick game";
 }
 
@@ -2368,6 +2455,8 @@ async function playRound(i) {
   energy = Math.max(energy, .5);
   if (game.mode === "multi" && MP.isHost) hostRoundStarted(i);
   state = "input";
+  round.startedAt = performance.now(); round.hintUsed = false;
+  $("hintBtn").disabled = false; $("hintBtn").classList.toggle("hidden", game.mode === "multi");
   startTimer();
 }
 
@@ -2375,7 +2464,11 @@ async function playIntro(mode) {}
 
 // ---------- timer ----------
 const timer = { running: false, deadline: 0, lastNum: 30 };
-function startTimer() { timer.running = true; timer.deadline = performance.now() + ROUND_MS; timer.lastNum = 31; $("timer").classList.remove("low"); }
+function startTimer() {
+  $("timer").classList.toggle("off", ROUND_MS <= 0);
+  if (ROUND_MS <= 0) { timer.running = false; return; }
+  timer.running = true; timer.deadline = performance.now() + ROUND_MS; timer.lastNum = Math.ceil(ROUND_MS / 1000) + 1; $("timer").classList.remove("low");
+}
 function stopTimer() { timer.running = false; }
 function tickTimer(now) {
   if (!timer.running) return;
@@ -2389,6 +2482,7 @@ function tickTimer(now) {
     if (num <= 5) {
       tEl.classList.add("low");
       tEl.classList.remove("tick"); void tEl.offsetWidth; tEl.classList.add("tick");
+      if (num > 0) Sound.play("tick", num);
       if (num > 0) { const c = centerOf($("timeNum")); burst(c.x, c.y, "#ff6b6b", 8, 3, { g: .1 }); shakeAmp = Math.max(shakeAmp, (6 - num) * .8); }
     }
   }
@@ -2405,10 +2499,11 @@ function caretPoint() {
 }
 $("guess").addEventListener("input", () => {
   if (state !== "input") return;
+  Sound.play("key");
   if (pending && $("guess").value.trim() !== pending.text) clearPending();
   const p = caretPoint();
   for (let i = 0; i < 5; i++) ember(p.x, p.y, ["#a66bff", "#e05cff", "#5ad1e6"][i % 3]);
-  energy = Math.min(1, energy + .03);
+  energy = Math.min(LITE ? .5 : 1, energy + (LITE ? .01 : .03));
 });
 $("guess").addEventListener("animationend", () => $("guess").classList.remove("shake"));
 $("guess").addEventListener("focus", () => setTimeout(() => { fitViewport(); $("guess").scrollIntoView({ block: "center", behavior: "smooth" }); }, 250));
@@ -2431,6 +2526,7 @@ function showConfirm(hit) {
   burst(p.x, p.y, "#ffd36e", 14, 4, { g: 0 });
 }
 function wrong(text) {
+  Sound.play("wrong");
   const g = $("guess");
   g.classList.remove("shake"); void g.offsetWidth; g.classList.add("shake");
   const m = $("msg");
@@ -2507,12 +2603,15 @@ async function reveal(hit, reason) {
   $("lockBtn").disabled = true; $("skipBtn").disabled = true;
 
   const isStar = !!(ans && round.star && ans.id === round.star.id);
-  const score = ans ? ans.score + (isStar ? STAR_BONUS : 0) : 0;      // locked in now; your own pick is counted after
+  const score = ans ? Math.max(0, ans.score + (isStar ? STAR_BONUS : 0) - (round.hintUsed ? HINT_COST : 0)) : 0;      // locked in now; your own pick is counted after
+  const remainingMs = timer.running || ROUND_MS > 0 ? Math.max(0, timer.deadline - performance.now()) : null;
+  if (ans) Sound.play("lock");
   const finalTier = ans ? ans.tier : 0;
   if (ans) recordPick(round.q, ans.name);
   const result = { p: game.prompts[game.i], q: round.q, ans: ans ? { name: ans.name, score, tier: ans.tier, star: isStar || undefined } : null, reason: ans ? "answer" : reason };
   game.results[game.i] = result;
   game.total += score;
+  if (game.mode !== "practice") onRoundStats(result, round.startedAt, remainingMs);
   if (game.mode === "multi") mpSendAnswer(game.i, result.ans);
 
   // 1. collapse the question
@@ -2531,6 +2630,7 @@ async function reveal(hit, reason) {
   $("nextBar").classList.add("hidden-bar"); $("nextBar").style.visibility = "hidden";
   $("pct").innerHTML = ""; $("strip").innerHTML = ""; $("rareChips").innerHTML = "";
   $("board").classList.toggle("hidden", game.mode !== "multi"); $("board").innerHTML = "";
+  $("reactBar").classList.toggle("hidden", game.mode !== "multi");
   name.className = "ans-name";
   name.innerHTML = letters(ans ? ans.name : reason === "timeout" ? "Time's up" : "Skipped");
   await go("reveal", { exit: false });
@@ -2557,6 +2657,7 @@ async function reveal(hit, reason) {
       if (!fastForward) for (let i = 0; i < 2 + tier; i++) ember(tx, ty, col);
       energy = Math.min(1.2, energy + 0.01 + tier * 0.004);
       if (tier !== lastTier) {
+        Sound.play("tier", tier);
         lastTier = tier;
         setAccent(col);
         wrap.classList.remove("pulse"); void wrap.offsetWidth; wrap.classList.add("pulse");
@@ -2575,6 +2676,7 @@ async function reveal(hit, reason) {
   const rc = centerOf($("ringWrap"));
   if (ans) {
     stamp.textContent = isStar ? `✦ North Star +${STAR_BONUS}` : T.name; stamp.style.color = isStar ? "#ffd36e" : T.color;
+    Sound.play(isStar ? "star" : "impact", finalTier);
     void stamp.offsetWidth; stamp.classList.add("in");
     energy = 1 + lvl * .4;
     shakeAmp = Math.max(shakeAmp, T.shake);
@@ -2678,7 +2780,9 @@ function next() {
 // ================= end screens =================
 function finishSingle() {
   if (game.mode === "daily") save("deepcut-daily-" + game.dateKey, { total: game.total, results: game.results });
-  submitGame(game);
+  onGameStats(game);
+  Sound.play("end");
+  if (game.mode !== "practice") submitGame(game);
   if (game.mode === "quick") { const b = load("deepcut-best-quick", 0); game.newBest = game.total > b; if (game.newBest) save("deepcut-best-quick", game.total); }
   showEndSingle(game, false);
 }
@@ -2718,9 +2822,10 @@ async function showEndSingle(g, fromMenu) {
   state = "end";
   stopTimer();
   game = { ...g, i: ROUNDS - 1 };
-  setHeader(g.mode === "daily" ? `Daily #${dailyNumber(g.dateKey)}` : "Quick game", null, undefined);
+  setHeader(g.mode === "daily" ? `Daily #${dailyNumber(g.dateKey)}` : g.mode === "pack" ? `${g.packName} pack` : g.mode === "practice" ? "Practice" : "Quick game", null, undefined);
   $("endLabel").textContent = g.mode === "daily" ? (fromMenu ? "TODAY'S DAILY · ALREADY PLAYED" : "DAILY COMPLETE") : "GAME OVER";
-  $("endSub").textContent = g.mode === "quick" ? (g.newBest ? "New best game!" : `Best: ${load("deepcut-best-quick", 0)}`) : `out of ${ROUNDS * 1000}`;
+  const streak = currentStreak();
+  $("endSub").textContent = g.mode === "quick" ? (g.newBest ? "New best game!" : `Best: ${load("deepcut-best-quick", 0)}`) : g.mode === "practice" ? "Practice round: not saved" : `out of ${ROUNDS * 1000}` + (g.mode === "daily" && streak ? ` · 🔥 ${streak}-day streak` : "");
   $("endEmojis").textContent = emojiLine(g.results);
   $("podium").classList.add("hidden");
   const isDaily = g.mode === "daily";
@@ -2729,12 +2834,17 @@ async function showEndSingle(g, fromMenu) {
   renderRoundList(g.results);
   const btns = $("endBtns");
   const saveBtn = Cloud.enabled && !Cloud.user && pendingSave ? `<button class="btn" id="eSave">Sign in to save score</button>` : "";
-  if (g.mode === "daily") btns.innerHTML = `<button class="btn primary grow2" id="eShare">Copy score</button>${saveBtn}<button class="btn" id="eMenu">Menu</button>`;
-  else btns.innerHTML = `<button class="btn primary grow2" id="eAgain">Play again</button>${saveBtn}<button class="btn" id="eMenu">Menu</button>`;
+  const imgBtn = `<button class="btn" id="eImage">🖼 Share image</button>`;
+  if (g.mode === "daily") btns.innerHTML = `<button class="btn primary grow2" id="eShare">Copy score</button>${imgBtn}${saveBtn}<button class="btn" id="eMenu">Menu</button>`;
+  else btns.innerHTML = `<button class="btn primary grow2" id="eAgain">Play again</button>${g.mode === "practice" ? "" : imgBtn}${saveBtn}<button class="btn" id="eMenu">Menu</button>`;
+  if ($("eImage")) $("eImage").onclick = () => shareImage(g, g.mode === "daily" ? `Daily #${dailyNumber(g.dateKey)}` : g.mode === "pack" ? `${g.packName} pack` : "Quick game");
   if ($("eSave")) $("eSave").onclick = () => showAuth("end");
   $("eMenu").onclick = showMenu;
   if ($("eShare")) $("eShare").onclick = async () => toast(await copyText(shareText(g)) ? "Copied! Paste it anywhere." : "Couldn't copy, sorry.");
-  if ($("eAgain")) $("eAgain").onclick = async () => startGame("quick", await randomPromptIds());
+  if ($("eAgain")) $("eAgain").onclick = async () => {
+    if (g.mode === "pack") { const pk = PACKS.find(x => x[0] === g.pack); if (pk) return startPack(pk); }
+    startGame(g.mode === "practice" ? "practice" : "quick", await randomPromptIds());
+  };
   $("endScore").textContent = "0";
   await go("end");
   setAccent(g.total >= 5000 ? "#e05cff" : g.total >= 2500 ? "#ffd36e" : "#5ad1e6");
@@ -2890,6 +3000,7 @@ function pushLobby() {
 }
 function hostMsg(from, m) {
   if (!m || typeof m !== "object") return;
+  if (m.t === "react" && REACT_OK.has(m.e)) { const pl = MP.players.find(x => x.id === from); if (pl) { MP.tr.broadcast({ t: "react", id: from, e: m.e }); showReaction(pl.name, m.e); } return; }
   if (m.t === "hello") {
     if (MP.started || MP.players.length >= 8) { MP.tr.send(from, { t: "full", started: MP.started }); return; }
     if (!MP.players.some(p => p.id === from)) {
@@ -2965,6 +3076,7 @@ function renderBoard() {
 async function guestMsg(m) {
   if (!m || typeof m !== "object") return;
   switch (m.t) {
+    case "react": if (REACT_OK.has(m.e) && m.id !== MP.myId) { const pl = MP.players.find(x => x.id === m.id); showReaction(pl ? pl.name : "?", m.e); } break;
     case "lobby": MP.players = m.players.map(p => ({ ...p, total: 0 })); if (state === "lobby") renderLobby(); break;
     case "full": toast(m.started ? "That game already started." : "That room is full.", 3500); leaveRoom(false); showMenu(); break;
     case "start": MP.started = true; MP.rows = null; MP.resultsSent = false; startGame("multi", (m.prompts || []).slice(0, ROUNDS).map(normId)); break;
@@ -2996,7 +3108,7 @@ async function showEndMulti(rows) {
   $("endLabel").textContent = "FINAL STANDINGS";
   $("endSub").textContent = me === 0 ? "You win! 🏆" : me > 0 ? `You came #${me + 1} of ${rows.length}` : "";
   $("endEmojis").textContent = game ? emojiLine(game.results) : "";
-  if (game) { renderRoundList(game.results); submitGame({ ...game, total: game.results.reduce((t, r) => t + (r && r.ans ? r.ans.score : 0), 0) }); }
+  if (game) { renderRoundList(game.results); const mine = { ...game, total: game.results.reduce((t, r) => t + (r && r.ans ? r.ans.score : 0), 0) }; submitGame(mine); onGameStats(mine); Sound.play("end"); }
   else $("endList").innerHTML = "";
   $("endMap").classList.add("hidden"); $("endCName").classList.add("hidden");
   renderPodium(rows);
@@ -3006,6 +3118,7 @@ async function showEndMulti(rows) {
   $("endBtns").innerHTML = MP.isHost
     ? `<button class="btn primary grow2" id="eAgain">New game, same room</button><button class="btn" id="eLobby">Lobby</button><button class="btn" id="eMenu">Leave</button>`
     : `<button class="btn" id="eMenu">Leave room</button>`;
+  if (game) { $("endBtns").insertAdjacentHTML("afterbegin", `<button class="btn" id="eImage">🖼 Share image</button>`); const mine = { ...game, total: game.results.reduce((t, r) => t + (r && r.ans ? r.ans.score : 0), 0) }; $("eImage").onclick = () => shareImage(mine, `Room ${MP.code} · #${me + 1} of ${rows.length}`); }
   if (Cloud.enabled && !Cloud.user && pendingSave) { $("endBtns").insertAdjacentHTML("afterbegin", `<button class="btn" id="eSave">Sign in to save score</button>`); $("eSave").onclick = () => showAuth("end"); }
   $("eMenu").onclick = () => { leaveRoom(true); showMenu(); };
   if ($("eAgain")) $("eAgain").onclick = () => hostStart();
@@ -3623,6 +3736,272 @@ async function wdCheck(prompt, guess) {
   clearTimeout(t);
   wdCache.set(key, out);
   return out;
+}
+
+
+// ================= sound effects + ambient music (all synthesized, no audio files) =================
+const Sound = {
+  ctx: null, master: null, music: null,
+  ensure() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      this.ctx = new AC(); this.master = this.ctx.createGain(); this.master.gain.value = .45; this.master.connect(this.ctx.destination);
+    }
+    if (this.ctx.state === "suspended") this.ctx.resume();
+    return this.ctx;
+  },
+  tone(f, d = .12, type = "sine", g = .14, at = 0, to = null) {
+    const c = this.ensure(); if (!c) return;
+    const t = c.currentTime + at, o = c.createOscillator(), v = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
+    v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + .008); v.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(v); v.connect(this.master); o.start(t); o.stop(t + d + .02);
+  },
+  play(name, arg = 0) {
+    if (!SET.sound) return;
+    const N = [523.3, 587.3, 659.3, 784, 880, 1046.5, 1174.7, 1318.5];   // C major pentatonic-ish
+    switch (name) {
+      case "key": this.tone(1600 + Math.random() * 300, .03, "sine", .025); break;
+      case "lock": this.tone(660, .08, "triangle", .12); this.tone(990, .12, "triangle", .1, .06); break;
+      case "tier": this.tone(N[Math.min(7, arg + 1)], .16, "triangle", .1); break;
+      case "impact": [0, 2, 4].forEach((k, i) => this.tone(N[Math.min(7, arg + k)] / (arg < 2 ? 2 : 1), .5 + arg * .08, "sine", .09, i * .05)); if (arg >= TOP) { [0, 1, 2, 3, 4, 5, 6, 7].forEach(i => this.tone(N[i] * 2, .18, "triangle", .05, .15 + i * .05)); this.tone(80, .9, "sine", .18, 0, 40); } break;
+      case "star": [0, 2, 4, 5, 7].forEach((i, k) => this.tone(N[i] * 2, .35, "triangle", .08, k * .07)); this.tone(1568, 1.2, "sine", .06, .4); break;
+      case "wrong": this.tone(200, .18, "square", .05, 0, 120); break;
+      case "tick": this.tone(arg <= 2 ? 1320 : 990, .05, "square", .035); break;
+      case "badge": [784, 988, 1175, 1568].forEach((f, i) => this.tone(f, .22, "triangle", .08, i * .08)); break;
+      case "end": [523, 659, 784, 1046].forEach((f, i) => this.tone(f, .4, "triangle", .09, i * .12)); break;
+      case "pop": this.tone(700 + Math.random() * 400, .07, "sine", .08, 0, 1400); break;
+      case "hint": this.tone(880, .1, "sine", .08); this.tone(660, .14, "sine", .07, .09); break;
+    }
+  },
+  setMusic(on) {
+    const c = on ? this.ensure() : this.ctx;
+    if (!c) return;
+    if (!on) { if (this.music) { const m = this.music; m.gain.gain.setTargetAtTime(0, c.currentTime, .6); setTimeout(() => { m.oscs.forEach(o => o.stop()); clearInterval(m.timer); }, 2500); this.music = null; } return; }
+    if (this.music) return;
+    const gain = c.createGain(), filt = c.createBiquadFilter(), lfo = c.createOscillator(), lfoG = c.createGain();
+    gain.gain.value = 0; gain.gain.setTargetAtTime(.05, c.currentTime, 2);
+    filt.type = "lowpass"; filt.frequency.value = 700; lfo.frequency.value = .07; lfoG.gain.value = 300;
+    lfo.connect(lfoG); lfoG.connect(filt.frequency); lfo.start();
+    filt.connect(gain); gain.connect(this.master);
+    const CH = [[110, 130.8, 164.8, 220], [87.3, 130.8, 174.6, 220], [65.4, 130.8, 196, 261.6], [98, 146.8, 196, 246.9]];
+    const oscs = CH[0].map((f, i) => { const o = c.createOscillator(); o.type = i % 2 ? "triangle" : "sine"; o.frequency.value = f; o.detune.value = (i - 1.5) * 6; o.connect(filt); o.start(); return o; });
+    let k = 0;
+    const timer = setInterval(() => { k = (k + 1) % CH.length; oscs.forEach((o, i) => o.frequency.setTargetAtTime(CH[k][i], c.currentTime, 1.2)); }, 7000);
+    this.music = { gain, oscs: [...oscs, lfo], timer };
+  },
+};
+document.addEventListener("pointerdown", () => { if (SET.sound || SET.music) Sound.ensure(); if (SET.music) Sound.setMusic(true); }, { once: true });
+document.addEventListener("keydown", () => { if (SET.sound || SET.music) Sound.ensure(); if (SET.music) Sound.setMusic(true); }, { once: true });
+
+// ================= stats, daily streak, badges =================
+const STAT_KEY = "constellation-stats";
+function stats() { return load(STAT_KEY, { games: 0, rounds: 0, points: 0, best: 0, supernovas: 0, stars: 0, rare: [], dailyDays: [], bestStreak: 0, badges: {}, multis: 0, wordNovas: 0 }); }
+function saveStats(st) { save(STAT_KEY, st); }
+function dayDiff(a, b) { const [y1, m1, d1] = a.split("-").map(Number), [y2, m2, d2] = b.split("-").map(Number); return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 864e5); }
+function currentStreak(st = stats()) {
+  const days = [...new Set(st.dailyDays)].sort(); if (!days.length) return 0;
+  const today = todayKey(); if (dayDiff(days[days.length - 1], today) > 1) return 0;
+  let n = 1; for (let i = days.length - 1; i > 0; i--) { if (dayDiff(days[i - 1], days[i]) === 1) n++; else break; }
+  return n;
+}
+const BADGES = [
+  ["first", "🌱", "First light", "Finish your first game"],
+  ["nova", "💥", "Supernova", "Land a Supernova answer"],
+  ["star", "✦", "North Star", "Find a North Star"],
+  ["star5", "🌟", "Star chaser", "Find 5 North Stars"],
+  ["streak3", "🔥", "On fire", "3-day daily streak"],
+  ["streak7", "☄️", "Unstoppable", "7-day daily streak"],
+  ["g5k", "🏅", "5K club", "Score 5,000+ in one game"],
+  ["g8k", "🏆", "8K legend", "Score 8,000+ in one game"],
+  ["deep", "🔭", "Deep sky", "Every round Faint or rarer in one game"],
+  ["speedy", "⚡", "Quick draw", "Lock in an answer within 3 seconds"],
+  ["clutch", "⏱️", "Clutch", "Lock in with 1 second left"],
+  ["clean", "🧹", "No skips", "Finish a game without skipping or timing out"],
+  ["owl", "🦉", "Night owl", "Play between midnight and 5am"],
+  ["words", "📖", "Wordsmith", "Supernova on a word prompt"],
+  ["social", "👥", "Social star", "Finish a multiplayer game"],
+  ["fifty", "🌌", "Galaxy brain", "Finish 50 games"],
+];
+function award(id) {
+  const st = stats(); if (st.badges[id]) return;
+  st.badges[id] = todayKey(); saveStats(st);
+  const b = BADGES.find(x => x[0] === id); if (!b) return;
+  setTimeout(() => { toast(`${b[1]} Badge unlocked: ${b[2]}`, 3000); Sound.play("badge"); }, 900);
+}
+function onRoundStats(result, startedAt, remainingMs) {
+  const st = stats(), got = [];
+  st.rounds++;
+  if (result.ans) {
+    st.points += result.ans.score;
+    if (tierOf(result.ans.score) === TOP) { st.supernovas++; got.push("nova"); if (/^x/.test(result.p || "")) { st.wordNovas++; got.push("words"); } }
+    if (result.ans.star) { st.stars++; got.push("star"); if (st.stars >= 5) got.push("star5"); }
+    st.rare.push({ n: result.ans.name, q: result.q, s: result.ans.score }); st.rare.sort((a, b) => b.s - a.s); st.rare = st.rare.slice(0, 15);
+    if (startedAt && performance.now() - startedAt < 3000) got.push("speedy");
+    if (ROUND_MS > 0 && remainingMs !== null && remainingMs < 1500) got.push("clutch");
+  }
+  saveStats(st);            // save first, then award, so badges aren't overwritten
+  got.forEach(award);
+}
+function onGameStats(g) {
+  if (g.mode === "practice") return;
+  const st = stats(); st.games++; st.best = Math.max(st.best, g.total);
+  if (g.mode === "daily") st.dailyDays.push(g.dateKey);
+  if (g.mode === "multi") st.multis++;
+  const streak = currentStreak(st); st.bestStreak = Math.max(st.bestStreak, streak);
+  saveStats(st);
+  award("first");
+  if (g.total >= 5000) award("g5k"); if (g.total >= 8000) award("g8k");
+  if (g.results.length === ROUNDS && g.results.every(r => r && r.ans && r.ans.score >= 380)) award("deep");
+  if (g.results.length === ROUNDS && g.results.every(r => r && r.ans)) award("clean");
+  if (new Date().getHours() < 5) award("owl");
+  if (streak >= 3) award("streak3"); if (streak >= 7) award("streak7");
+  if (g.mode === "multi") award("social");
+  if (st.games >= 50) award("fifty");
+}
+function showStats() {
+  state = "stats";
+  const st = stats(), streak = currentStreak(st);
+  const cells = [["Games", st.games], ["Rounds", st.rounds], ["Total points", st.points.toLocaleString()], ["Best game", st.best.toLocaleString()],
+    ["Avg per round", st.rounds ? Math.round(st.points / st.rounds) : 0], ["Supernovas", st.supernovas], ["North Stars", st.stars],
+    ["Daily streak", (streak ? "🔥 " : "") + streak], ["Best streak", st.bestStreak], ["Badges", `${Object.keys(st.badges).length}/${BADGES.length}`]];
+  $("statGrid").innerHTML = cells.map(([k, v], i) => `<div class="stat" style="--i:${i}"><b>${v}</b><span>${k}</span></div>`).join("");
+  $("statRare").innerHTML = st.rare.length ? st.rare.map((r, i) => `<div class="rrow" style="--i:${i};border-left-color:${TIERS[tierOf(r.s)].color};grid-template-columns:1.8em minmax(0,1fr) minmax(0,1fr) 3.5em !important;cursor:default"><span class="q">${i + 1}</span><span class="a">${esc(r.n)}</span><span class="q">${esc(r.q.replace(/^Name (a|an) /, ""))}</span><span class="p" style="color:${TIERS[tierOf(r.s)].color}">${r.s}</span></div>`).join("") : `<div class="small">Play a game to start your list.</div>`;
+  $("badgeGrid").innerHTML = BADGES.map(([id, ic, nm, d]) => `<div class="badge2${st.badges[id] ? " got" : ""}"><span class="bi">${ic}</span><span><div class="bt">${nm}</div><div class="bd">${d}</div></span></div>`).join("");
+  setHeader("Stats", null, undefined);
+  go("stats");
+}
+$("mStats").onclick = showStats;
+$("statsBack").onclick = () => showMenu();
+
+// ================= settings =================
+function showSettings() {
+  state = "settings";
+  const row = (key, label, desc, opts) => `<div class="setrow"><div><div class="sl">${label}</div><div class="sd">${desc}</div></div><div class="seg">${opts.map(([v, t]) => `<button class="btn${String(SET[key]) === String(v) ? " on" : ""}" data-k="${key}" data-v="${v}">${t}</button>`).join("")}</div></div>`;
+  $("setList").innerHTML = [
+    row("sound", "Sound effects", "Clicks, chimes and reveals", [[true, "On"], [false, "Off"]]),
+    row("music", "Music", "Soft ambient background", [[true, "On"], [false, "Off"]]),
+    row("timer", "Round timer", "Daily and multiplayer always use 30s", [[20, "20s"], [30, "30s"], [45, "45s"], [60, "60s"], [0, "Off"]]),
+    row("motion", "Motion", "Reduced turns off shaking, flashes and most particles", [["auto", "Full"], ["reduced", "Reduced"]]),
+    row("colorblind", "Colourblind tiers", "Easier-to-tell-apart rarity colours", [[false, "Off"], [true, "On"]]),
+    `<div class="setrow"><div><div class="sl">Seen prompts</div><div class="sd">Let quick games show prompts you've already played</div></div><div class="seg"><button class="btn" id="resetSeen">Reset</button></div></div>`,
+  ].join("");
+  $("setList").querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
+    const k = b.dataset.k, raw = b.dataset.v, v = raw === "true" ? true : raw === "false" ? false : isNaN(+raw) ? raw : +raw;
+    SET[k] = v; saveSettings();
+    if (k === "music") Sound.setMusic(v);
+    if (k === "sound" && v) Sound.play("lock");
+    if (k === "motion" || k === "colorblind") { location.reload(); return; }
+    showSettings();
+  });
+  $("resetSeen").onclick = () => { save("constellation-seen", []); toast("Seen prompts reset"); };
+  setHeader("Settings", null, undefined);
+  if (currentView !== "settings") go("settings");
+}
+$("mSettings").onclick = showSettings;
+$("settingsBack").onclick = () => showMenu();
+
+// ================= hints =================
+const HINT_COST = 100;
+function useHint() {
+  if (state !== "input" || !round || round.hintUsed) return;
+  const pool = round.answers.filter(a => a.hand && a.score >= 300 && a.score <= 850 && (!round.star || a.id !== round.star.id));
+  const a = (pool.length ? pool : round.answers.filter(x => x.score >= 200))[Math.floor(Math.random() * Math.max(1, pool.length))];
+  if (!a) return;
+  round.hintUsed = true; $("hintBtn").disabled = true;
+  const words = a.name.split(/\s+/).length, letters = a.name.replace(/[^a-z]/gi, "").length;
+  const m = $("msg"); m.dataset.kind = "hint"; m.style.color = "var(--t2)";
+  m.innerHTML = `💡 Try something starting with <b>“${esc(a.name[0].toUpperCase())}”</b>: ${letters} letters${words > 1 ? `, ${words} words` : ""}. (−${HINT_COST} if you score)`;
+  Sound.play("hint");
+}
+$("hintBtn").addEventListener("pointerdown", e => { if (document.activeElement === $("guess")) e.preventDefault(); });
+$("hintBtn").onclick = useHint;
+
+// ================= themed packs =================
+const PACKS = [
+  ["music", "🎵", "Music", "#e05cff", /rapper|band|singer|musician|\bDJ\b|jazz|K-pop|pop star|album|music|composer|reggae|punk|metal|rock|R&B|country singer|instrument|festival/i],
+  ["screen", "🎬", "Movies & TV", "#ff9a5c", /movie|film|TV|actor|anime|YouTuber|cartoon|Disney|character|villain|superhero|Star Wars|Harry Potter|Pokémon|director|comedian|channel|comic/i],
+  ["animals", "🐾", "Animals", "#7ee08a", /animal|mammal|bird|fish|insect|reptile|sea creature|dog breed|cat breed|dinosaur|shark|snake|spider|butterfly|beetle|whale|monkey|parrot|owl|wild cat|rodent|frog|lizard|horse breed/i],
+  ["food", "🍕", "Food & drink", "#ffd36e", /food|fruit|vegetable|cheese|bread|dessert|candy|soup|sandwich|pasta|cocktail|drink|sauce|spice|pizza|ice cream|breakfast|cereal|nut|mushroom|kitchen/i],
+  ["places", "🗺️", "Places", "#5ad1e6", /country|city|capital|US state|river|mountain|island|lake|volcano|desert|waterfall|landmark|bridge|castle|museum|skyscraper|national park|sea or ocean|stadium|cathedral|theme park|university/i],
+  ["people", "🧑‍🎤", "People", "#ff5fd2", /famous person|president|scientist|painter|philosopher|poet|writer|politician|king|athlete|architect|explorer|inventor|astronaut|chef|fashion designer|girl's name|boy's name/i],
+  ["science", "🔬", "Science & space", "#a66bff", /element|planet|moon|\bstar\b|galaxy|spacecraft|constellation|bone|part of the body|disease|unit of|programming|night sky/i],
+  ["games", "🎮", "Sports & games", "#8b5cf6", /sport|NBA|NFL|Premier|soccer|Olympic|board game|card game|video game|toy|martial art|console/i],
+  ["words", "🔤", "Words", "#c9a6ff", null],
+];
+function packIds(pk) {
+  const [, , , , re] = pk, seen = seenSet();
+  if (!re) return null;
+  const hand = PROMPTS.map((p, i) => re.test(p[0]) ? "h" + i : null).filter(Boolean);
+  const der = derived().map((d, i) => re.test(PROMPTS[d[0]][0]) ? "d" + i : null).filter(Boolean);
+  return { hand, der, seen };
+}
+function showPacks() {
+  state = "packs";
+  $("packGrid").innerHTML = PACKS.map((pk, i) => {
+    const ids = packIds(pk), n = ids ? ids.hand.length + ids.der.length : 10000;
+    return `<button class="btn pack" data-i="${i}" style="--mc:${pk[3]}"><span class="pi">${pk[1]}</span><span class="pt">${pk[2]}</span><span class="pn">${n.toLocaleString()} prompts</span></button>`;
+  }).join("");
+  $("packGrid").querySelectorAll(".pack").forEach(b => b.onclick = () => startPack(PACKS[+b.dataset.i]));
+  setHeader("Themed packs", null, undefined);
+  go("packs");
+}
+async function startPack(pk) {
+  let ids;
+  if (!pk[4]) { const n = await wordCount(); const seen = seenSet(); ids = []; for (let t = 0; ids.length < ROUNDS && t < 5000; t++) { const id = "x" + Math.floor(Math.random() * n); if (!ids.includes(id) && (!seen.has(id) || t > 4000)) ids.push(id); } }
+  else { const { hand, der, seen } = packIds(pk); const h = pickUnseen(hand, Math.min(6, hand.length), seen, "h"); ids = [...h, ...pickUnseen(der, ROUNDS - h.length, seen, "d")]; ids = shuffled(ids.length, Math.random).map(i => ids[i]); }
+  startGame("pack", ids, { pack: pk[0], packName: pk[2] });
+}
+$("mPacks").onclick = showPacks;
+$("packsBack").onclick = () => showMenu();
+$("mPractice").onclick = async () => startGame("practice", await randomPromptIds());
+
+// ================= multiplayer reactions =================
+function showReaction(name, e) {
+  const el = document.createElement("div");
+  el.className = "floater"; el.style.left = rand(10, 85) + "%"; el.style.setProperty("--dx", rand(-40, 40) + "px");
+  el.innerHTML = `${esc(e)}<small>${esc(name)}</small>`;
+  $("floaters").appendChild(el); setTimeout(() => el.remove(), 2700);
+  Sound.play("pop");
+}
+let lastReact = 0;
+$("reactBar").querySelectorAll("[data-e]").forEach(b => b.onclick = () => {
+  if (!game || game.mode !== "multi" || !MP.tr || performance.now() - lastReact < 500) return;
+  lastReact = performance.now();
+  const e = b.dataset.e;
+  showReaction(MP.name || "You", e);
+  if (MP.isHost) MP.tr.broadcast({ t: "react", id: MP.myId, e }); else MP.tr.send({ t: "react", e });
+});
+const REACT_OK = new Set(["🔥", "😂", "😮", "👏", "💀", "✦"]);
+
+// ================= share image =================
+async function shareImage(g, title) {
+  const c = document.createElement("canvas"); c.width = 1080; c.height = 1350;
+  const x = c.getContext("2d");
+  const gr = x.createLinearGradient(0, 0, 1080, 1350); gr.addColorStop(0, "#14082a"); gr.addColorStop(1, "#050309");
+  x.fillStyle = gr; x.fillRect(0, 0, 1080, 1350);
+  for (let i = 0; i < 160; i++) { x.fillStyle = `rgba(220,200,255,${Math.random() * .7})`; const r = Math.random() * 2.4; x.beginPath(); x.arc(Math.random() * 1080, Math.random() * 1350, r, 0, 7); x.fill(); }
+  const font = (w, sz) => `${w} ${sz}px "Space Grotesk", system-ui, sans-serif`;
+  x.textAlign = "center";
+  x.fillStyle = "#ffd36e"; x.font = font(700, 60); x.fillText("✦", 540, 150);
+  x.fillStyle = "#f3ecff"; x.font = font(700, 76); x.fillText("CONSTELLATION", 540, 240);
+  x.fillStyle = "#9d8cc0"; x.font = font(500, 40); x.fillText(title, 540, 310);
+  const sg = x.createLinearGradient(300, 0, 780, 0); sg.addColorStop(0, "#fff"); sg.addColorStop(.5, "#ffd36e"); sg.addColorStop(1, "#e05cff");
+  x.fillStyle = sg; x.font = font(700, 220); x.fillText(g.total.toLocaleString(), 540, 560);
+  x.fillStyle = "#9d8cc0"; x.font = font(500, 36); x.fillText(`out of ${(ROUNDS * 1000).toLocaleString()}`, 540, 620);
+  const sq = 70, gap = 14, x0 = 540 - (ROUNDS * sq + (ROUNDS - 1) * gap) / 2;
+  g.results.forEach((r, i) => { x.fillStyle = r && r.ans ? TIERS[tierOf(r.ans.score)].color : "#2e1f4a"; x.beginPath(); x.roundRect ? x.roundRect(x0 + i * (sq + gap), 680, sq, sq, 14) : x.rect(x0 + i * (sq + gap), 680, sq, sq); x.fill(); if (r && r.ans && r.ans.star) { x.fillStyle = "#050309"; x.font = font(700, 40); x.fillText("✦", x0 + i * (sq + gap) + sq / 2, 730); } });
+  const best = g.results.filter(r => r && r.ans).sort((a, b) => b.ans.score - a.ans.score).slice(0, 3);
+  x.font = font(500, 34); x.fillStyle = "#9d8cc0"; x.fillText("RAREST PICKS", 540, 860);
+  best.forEach((r, i) => { x.fillStyle = TIERS[tierOf(r.ans.score)].color; x.font = font(700, 44); x.fillText(`${r.ans.name}  ·  ${r.ans.score}`, 540, 930 + i * 95); x.fillStyle = "#9d8cc0"; x.font = font(400, 26); x.fillText(r.q.replace(/^Name (a|an) /, ""), 540, 970 + i * 95); });
+  x.fillStyle = "#c9a6ff"; x.font = font(500, 32); x.fillText(location.host + location.pathname.replace(/index\.html$/, ""), 540, 1280);
+  const blob = await new Promise(r => c.toBlob(r, "image/png"));
+  const file = new File([blob], "constellation.png", { type: "image/png" });
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "Constellation" }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "constellation.png"; document.body.appendChild(a); a.click(); a.remove();
+  toast("Image saved");
 }
 
 // ================= keyboard =================
