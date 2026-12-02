@@ -2200,7 +2200,7 @@ function drawBackground(t, dt) {
     const baseY = H * (0.22 + k * 0.13);
     c.beginPath();
     for (let x = -20; x <= W + 40; x += 40) {
-      const y = baseY + Math.sin(x * 0.0035 + t * 0.00035 * (k + 1)) * (50 + energy * 40) + Math.sin(x * 0.011 - t * 0.0007 + k) * 18;
+      const y = baseY + Math.sin(x * 0.0035 + t * 0.00018 * (k + 1)) * (50 + energy * 40) + Math.sin(x * 0.011 - t * 0.00035 + k) * 14;
       x === -20 ? c.moveTo(x, y) : c.lineTo(x, y);
     }
     for (const [lw, al] of RIBBON_PASSES) { c.strokeStyle = `rgba(${ar},${ag},${ab},${al * (1 + energy * 2)})`; c.lineWidth = lw; c.stroke(); }
@@ -2210,7 +2210,7 @@ function drawBackground(t, dt) {
   gridSpeed += ((1 + energy * 8) - gridSpeed) * 0.05;
   c.lineWidth = 1;
   const rows = 12;
-  const off = (t * 0.00025 * gridSpeed) % 1;
+  const off = (t * 0.00012 * gridSpeed) % 1;
   for (let i = 0; i < rows; i++) {
     const z = (i + off) / rows;
     const y = horizon + (H - horizon) * z * z;
@@ -2228,10 +2228,10 @@ function drawBackground(t, dt) {
   const mc = `rgb(${200 + ar / 5 | 0},${190 + ag / 6 | 0},255)`;
   c.fillStyle = mc; c.strokeStyle = mc;
   for (const m of motes) {
-    m.y -= (0.00002 + m.z * 0.00006) * dt * (1 + energy * 6);
+    m.y -= (0.00001 + m.z * 0.00003) * dt * (1 + energy * 4);
     m.x += Math.sin(t * 0.0003 + m.tw) * 0.00003 * dt;
     if (m.y < -0.02) { m.y = 1.02; m.x = Math.random(); }
-    c.globalAlpha = (0.25 + 0.5 * Math.abs(Math.sin(t * 0.002 + m.tw))) * (0.4 + m.z * 0.6);
+    c.globalAlpha = (0.35 + 0.35 * Math.abs(Math.sin(t * 0.0008 + m.tw))) * (0.4 + m.z * 0.6);
     if (warp > 0.04) {   // hyperspace: stars stretch into streaks flying out from the centre
       const dx = m.x * W - W / 2, dy = m.y * H - H / 2, d = Math.hypot(dx, dy) || 1, len = warp * (20 + m.z * 160) * (d / Math.max(W, H) + .2);
       m.x += dx / d * warp * m.z * 0.004 * dt / 16; m.y += dy / d * warp * m.z * 0.004 * dt / 16;
@@ -2338,7 +2338,10 @@ function loop(now) {
   energy *= Math.pow(0.985, dt / 16.67);
   warp += (warpTarget - warp) * Math.min(1, dt / 220);
   bgAcc += dt;
-  if (frame % (SMOOTH ? 6 : 2) === 0) { drawBackground(now, bgAcc); bgAcc = 0; }   // background at ~30fps (~10fps in smooth mode); the canvas keeps its last frame in between
+  // Moving things must redraw every frame: skipping frames made the waves, grid and stars step and look like flicker.
+  // Smooth mode instead freezes the background's motion and only refreshes its colour now and then.
+  if (!SMOOTH) { drawBackground(now, bgAcc); bgAcc = 0; }
+  else if (frame % 20 === 0) { drawBackground(0, 0); bgAcc = 0; }
   if (SET.graphics === "auto" && !SMOOTH && frame > 30 && frame < 240) { perfSamples.push(dt); if (perfSamples.length === 150) { const sorted = [...perfSamples].sort((a, b) => a - b); if (sorted[75] > 24) { SMOOTH = true; document.body.classList.add("smooth"); toast("Switched to smooth graphics so the game runs faster (change in Settings)", 3500); } } }
   drawParticles(dt);
   if (shakeAmp > 0.2 && !reduceMotion) {
