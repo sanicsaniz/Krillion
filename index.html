@@ -2376,7 +2376,8 @@ function loop(now) {
   bgAcc += dt;
   // Moving things must redraw every frame: skipping frames made the waves, grid and stars step and look like flicker.
   // Smooth mode instead freezes the background's motion and only refreshes its colour now and then.
-  if (!SMOOTH) { drawBackground(now, bgAcc); bgAcc = 0; }
+  if (state === "comet") bgAcc = 0;   // Snake screen: background holds still so the game gets the frames
+  else if (!SMOOTH) { drawBackground(now, bgAcc); bgAcc = 0; }
   else if (frame % 20 === 0) { drawBackground(0, 0); bgAcc = 0; }
   if (SET.graphics === "auto" && !SMOOTH && frame > 30 && frame < 240) { perfSamples.push(dt); if (perfSamples.length === 150) { const sorted = [...perfSamples].sort((a, b) => a - b); if (sorted[75] > 24) { SMOOTH = true; document.body.classList.add("smooth"); toast("Switched to smooth graphics so the game runs faster (change in Settings)", 3500); } } }
   drawParticles(dt);
@@ -4089,7 +4090,7 @@ const Comet = {
   reset() {
     const m = this.N >> 1;
     this.body = [[m - 3, m], [m - 4, m], [m - 5, m]]; this.prev = this.body.map(p => [...p]); this.dir = [1, 0]; this.queue = []; this.score = 0;
-    this.gold = null; this.star = null; this.alive = true; this.paused = false; this.dead = false; this.acc = 0;
+    this.steps = 0; this.gold = null; this.star = null; this.alive = true; this.paused = false; this.dead = false; this.acc = 0;
     this.star = [m + 3, m]; this.hud();
   },
   free() { let p; do { p = [Math.floor(Math.random() * this.N), Math.floor(Math.random() * this.N)]; } while (this.body.some(b => b[0] === p[0] && b[1] === p[1]) || (this.star && this.star[0] === p[0] && this.star[1] === p[1]) || (this.gold && this.gold.p[0] === p[0] && this.gold.p[1] === p[1])); return p; },
@@ -4120,7 +4121,7 @@ const Comet = {
     const willGrow = (this.star && nx === this.star[0] && ny === this.star[1]) || (this.gold && nx === this.gold.p[0] && ny === this.gold.p[1]);
     const bodyToCheck = willGrow ? this.body : this.body.slice(0, -1);
     if (hitWall || bodyToCheck.some(b => b[0] === nx && b[1] === ny)) return this.die();
-    this.prev = this.body.map(p => [...p]);
+    this.prev = this.body.map(p => [...p]); this.steps++;
     this.body.unshift([nx, ny]);
     if (this.star && nx === this.star[0] && ny === this.star[1]) {
       this.score += 10; const c = this.screenPos(this.star); burst(c.x, c.y, "#ff4d5e", 14, 4, { g: 0 }); Sound.play("tier", Math.min(5, this.body.length >> 3)); this.placeStar();
@@ -4166,49 +4167,94 @@ const Comet = {
       x.fillStyle = "rgba(255,255,255,.5)"; x.beginPath(); x.arc(cx + (ox - .14) * r, cy + (oy - .14) * r, r * .1, 0, 7); x.fill();
     }
   },
+  // The board never changes, so it's drawn once into its own canvas and copied each frame.
+  boardImg(k) {
+    const c = $("cometCanvas");
+    if (!this._board || this._board.width !== c.width) { const b = document.createElement("canvas"); b.width = b.height = c.width; this.board(b.getContext("2d"), k); this._board = b; }
+    return this._board;
+  },
+  // The snake's centre line: head (sliding), the cells it covers, and the tail (sliding), split where it wraps.
+  spine(k, t) {
+    const B = this.body, P = this.prev, n = B.length, c = p => [(p[0] + .5) * k, (p[1] + .5) * k];
+    // Unwrap cells so neighbours are always next to each other; across a wrap edge the snake runs off the board
+    // and draw() paints a second copy on the other side.
+    const near = (p, ref) => { const q = [...p]; for (const d of [0, 1]) { if (q[d] - ref[d] > 1) q[d] -= this.N; else if (ref[d] - q[d] > 1) q[d] += this.N; } return q; };
+    const U = [B[0]]; for (let i = 1; i < n; i++) U.push(near(B[i], U[i - 1]));
+    const mix = (a, b) => [(a[0] + (b[0] - a[0]) * t + .5) * k, (a[1] + (b[1] - a[1]) * t + .5) * k];
+    const pts = [mix(near(P[0] || B[0], U[0]), U[0])];
+    for (let i = 1; i < n; i++) pts.push(c(U[i]));
+    if (P.length >= n && n > 1) pts.push(mix(near(P[n - 1], U[n - 1]), U[n - 1]));
+    const runs = [[pts[0]]];
+    for (let i = 1; i < pts.length; i++) { const a = runs[0], q = a[a.length - 1]; if (Math.hypot(pts[i][0] - q[0], pts[i][1] - q[1]) >= .5) a.push(pts[i]); }
+    // round each corner with a curve, then sample the whole line evenly
+    const out = [], step = k / 5;
+    for (const run of runs) {
+      const dense = [];
+      const add = p => { const q = dense[dense.length - 1]; if (!q) { dense.push(p); return; } const d = Math.hypot(p[0] - q[0], p[1] - q[1]), m = Math.max(1, Math.ceil(d / step)); for (let j = 1; j <= m; j++) dense.push([q[0] + (p[0] - q[0]) * j / m, q[1] + (p[1] - q[1]) * j / m]); };
+      add(run[0]);
+      for (let i = 1; i < run.length - 1; i++) {
+        const A = run[i - 1], V = run[i], C = run[i + 1];
+        const l1 = Math.hypot(V[0] - A[0], V[1] - A[1]), l2 = Math.hypot(C[0] - V[0], C[1] - V[1]);
+        const r = Math.min(k * .5, i === 1 ? l1 : l1 / 2, i === run.length - 2 ? l2 : l2 / 2);
+        const s = [V[0] + (A[0] - V[0]) / l1 * r, V[1] + (A[1] - V[1]) / l1 * r], e = [V[0] + (C[0] - V[0]) / l2 * r, V[1] + (C[1] - V[1]) / l2 * r];
+        add(s);
+        if (Math.abs((A[0] - V[0]) * (C[1] - V[1]) - (A[1] - V[1]) * (C[0] - V[0])) > 1e-6) for (let j = 1; j <= 4; j++) { const u = j / 4, w = 1 - u; dense.push([w * w * s[0] + 2 * w * u * V[0] + u * u * e[0], w * w * s[1] + 2 * w * u * V[1] + u * u * e[1]]); }
+        else add(e);
+      }
+      if (run.length > 1) add(run[run.length - 1]);
+      out.push(dense);
+    }
+    return out;
+  },
   draw(now) {
     const c = $("cometCanvas"), x = c.getContext("2d"), k = this.cellPx();
-    this.board(x, k);
+    x.drawImage(this.boardImg(k), 0, 0);
     // food
     if (this.star) this.apple(x, (this.star[0] + .5) * k, (this.star[1] + .5) * k, k * .4 * (1 + .05 * Math.sin(now / 220)));
     if (this.gold) { const left = (this.gold.until - now) / 7000; if (left > .3 || Math.floor(now / 140) % 2) this.cherries(x, (this.gold.p[0] + .5) * k, (this.gold.p[1] + .5) * k, k * .42 * (1 + .08 * Math.sin(now / 130))); }
-    // snake: positions slide smoothly between cells
-    const tick = this.tickMs(), t = this.alive && !this.paused ? Math.min(1, this.acc / tick) : this.alive ? Math.min(1, this.acc / tick) : 1;
-    const pts = this.body.map((b, i) => {
-      const a = this.prev[i] || this.prev[this.prev.length - 1] || b;
-      if (Math.abs(a[0] - b[0]) > 1 || Math.abs(a[1] - b[1]) > 1) return [(b[0] + .5) * k, (b[1] + .5) * k];   // wrapped across an edge
-      return [(a[0] + (b[0] - a[0]) * t + .5) * k, (a[1] + (b[1] - a[1]) * t + .5) * k];
-    });
-    const n = pts.length; if (!n) return;
-    const wOf = i => k * (.74 - .36 * Math.pow(i / Math.max(1, n - 1), 1.4));
-    const joined = i => Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]) < k * 1.5;
+    if (!this.body.length) return;
+    const t = this.alive ? Math.min(1, this.acc / this.tickMs()) : 1, dead = this.dead;
+    const runs = this.spine(k, t);
+    let total = 0; for (const r of runs) for (let i = 1; i < r.length; i++) total += Math.hypot(r[i][0] - r[i - 1][0], r[i][1] - r[i - 1][1]);
+    total = Math.max(total, 1);
+    // width at each sample, thinning from head to tail
+    const segs = []; let s = 0;
+    for (const r of runs) { for (let i = 1; i < r.length; i++) { const d = Math.hypot(r[i][0] - r[i - 1][0], r[i][1] - r[i - 1][1]); segs.push([r[i - 1], r[i], k * (.74 - .36 * Math.pow(s / total, 1.4)), s]); s += d; } }
     x.lineCap = "round"; x.lineJoin = "round";
-    const pass = (col, extra) => {
-      x.strokeStyle = col; x.fillStyle = col;
-      for (let i = n - 1; i >= 1; i--) { if (!joined(i)) continue; x.lineWidth = wOf(i) + extra; x.beginPath(); x.moveTo(pts[i][0], pts[i][1]); x.lineTo(pts[i - 1][0], pts[i - 1][1]); x.stroke(); }
-      for (let i = 0; i < n; i++) { x.beginPath(); x.arc(pts[i][0], pts[i][1], (wOf(i) + extra) / 2, 0, 7); x.fill(); }
-    };
+    const Wb = this.N * k, xs = segs.flatMap(g => [g[0][0], g[1][0]]).concat(runs[0][0][0]), ys = segs.flatMap(g => [g[0][1], g[1][1]]).concat(runs[0][0][1]);
+    const ox = [0], oy = [0]; if (Math.min(...xs) < k) ox.push(Wb); if (Math.max(...xs) > Wb - k) ox.push(-Wb); if (Math.min(...ys) < k) oy.push(Wb); if (Math.max(...ys) > Wb - k) oy.push(-Wb);
+    for (const dxo of this.wrap ? ox : [0]) for (const dyo of this.wrap ? oy : [0]) { x.save(); x.translate(dxo, dyo); this.drawSnake(x, k, now, t, runs, segs, total); x.restore(); }
+  },
+  drawSnake(x, k, now, t, runs, segs, total) {
     const dead = this.dead;
-    pass(dead ? "#3d4a3a" : "#1d5c25", k * .1);       // dark outline
-    pass(dead ? "#6f7d6b" : "#3fa34a", 0);            // body
-    // belly stripe and spots, like scales
-    x.strokeStyle = dead ? "#8d9a88" : "#7fd36c"; for (let i = n - 1; i >= 1; i--) { if (!joined(i)) continue; x.lineWidth = wOf(i) * .28; x.beginPath(); x.moveTo(pts[i][0], pts[i][1]); x.lineTo(pts[i - 1][0], pts[i - 1][1]); x.stroke(); }
-    x.fillStyle = dead ? "#55614f" : "#2b7f34";
-    for (let i = 1; i < n; i++) if (i % 2 === 0) { const r = wOf(i) * .18; x.beginPath(); x.arc(pts[i][0] + r * .9, pts[i][1] - r * .9, r, 0, 7); x.arc(pts[i][0] - r * .9, pts[i][1] + r * .9, r, 0, 7); x.fill(); }
-    // head
-    let hx = this.dir[0], hy = this.dir[1];
-    if (n > 1 && joined(1)) { const dx = pts[0][0] - pts[1][0], dy = pts[0][1] - pts[1][1], l = Math.hypot(dx, dy); if (l > k * .05) { hx = dx / l; hy = dy / l; } }
-    const ang = Math.atan2(hy, hx), [px, py] = pts[0];
-    x.save(); x.translate(px, py); x.rotate(ang);
-    // tongue flicks out now and then
+    const pass = (col, extra, f = 1) => { x.strokeStyle = col; for (const [a, b, w] of segs) { x.lineWidth = w * f + extra; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); } };
+    if (segs.length) {
+      pass(dead ? "#3d4a3a" : "#1d5c25", k * .1);
+      pass(dead ? "#6f7d6b" : "#3fa34a", 0);
+      pass(dead ? "#8d9a88" : "#7fd36c", 0, .28);
+      // spots that travel with the body (spaced by distance from the tail, so they don't swap places each step)
+      x.fillStyle = dead ? "#55614f" : "#2b7f34";
+      const tailOff = (this.steps + t) * k;
+      for (const [a, b, w, s0] of segs) {
+        const fromTail = total - s0 + tailOff;
+        if (s0 < k * .6 || Math.floor(fromTail / (k * 1.1)) === Math.floor((fromTail - Math.hypot(b[0] - a[0], b[1] - a[1])) / (k * 1.1))) continue;
+        const r = w * .17, dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l * w * .2, ny = dx / l * w * .2;
+        x.beginPath(); x.arc(a[0] + nx, a[1] + ny, r, 0, 7); x.arc(a[0] - nx, a[1] - ny, r, 0, 7); x.fill();
+      }
+    } else { x.fillStyle = dead ? "#6f7d6b" : "#3fa34a"; }
+    // head points along the line, so it swings round corners
+    const h0 = runs[0][0], h1 = runs[0][Math.min(2, runs[0].length - 1)];
+    let ang = Math.atan2(this.dir[1], this.dir[0]);
+    if (h1 && Math.hypot(h0[0] - h1[0], h0[1] - h1[1]) > 1) ang = Math.atan2(h0[1] - h1[1], h0[0] - h1[0]);
+    x.save(); x.translate(h0[0], h0[1]); x.rotate(ang);
     if (!dead && Math.sin(now / 160) > .35) {
       x.strokeStyle = "#ff3d5a"; x.lineWidth = k * .06; x.beginPath(); x.moveTo(k * .38, 0); x.lineTo(k * .62, 0); x.lineTo(k * .72, -k * .08); x.moveTo(k * .62, 0); x.lineTo(k * .72, k * .08); x.stroke();
     }
     x.fillStyle = dead ? "#3d4a3a" : "#1d5c25"; x.beginPath(); x.ellipse(k * .06, 0, k * .48, k * .42, 0, 0, 7); x.fill();
     x.fillStyle = dead ? "#6f7d6b" : "#3fa34a"; x.beginPath(); x.ellipse(k * .06, 0, k * .43, k * .37, 0, 0, 7); x.fill();
-    x.fillStyle = dead ? "#55614f" : "#2b7f34"; x.beginPath(); x.arc(k * .34, -k * .07, k * .03, 0, 7); x.arc(k * .34, k * .07, k * .03, 0, 7); x.fill();   // nostrils
-    for (const s of [-1, 1]) {
-      const ex = k * .12, ey = s * k * .19;
+    x.fillStyle = dead ? "#55614f" : "#2b7f34"; x.beginPath(); x.arc(k * .34, -k * .07, k * .03, 0, 7); x.arc(k * .34, k * .07, k * .03, 0, 7); x.fill();
+    for (const sd of [-1, 1]) {
+      const ex = k * .12, ey = sd * k * .19;
       if (dead) { x.strokeStyle = "#1a1a1a"; x.lineWidth = k * .05; x.beginPath(); x.moveTo(ex - k * .07, ey - k * .07); x.lineTo(ex + k * .07, ey + k * .07); x.moveTo(ex + k * .07, ey - k * .07); x.lineTo(ex - k * .07, ey + k * .07); x.stroke(); continue; }
       x.fillStyle = "#fff"; x.beginPath(); x.arc(ex, ey, k * .11, 0, 7); x.fill();
       x.fillStyle = "#111"; x.beginPath(); x.ellipse(ex + k * .03, ey, k * .035, k * .07, 0, 0, 7); x.fill();
@@ -4246,7 +4292,7 @@ $("cPad").querySelectorAll("[data-d]").forEach(b => b.addEventListener("pointerd
 (function swipe() {
   let sx = 0, sy = 0, on = false; const el = $("cometWrap");
   el.addEventListener("pointerdown", e => { sx = e.clientX; sy = e.clientY; on = true; });
-  el.addEventListener("pointermove", e => { if (!on) return; const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.hypot(dx, dy) > 24) { Comet.turn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up")); sx = e.clientX; sy = e.clientY; } });
+  el.addEventListener("pointermove", e => { if (!on) return; const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.hypot(dx, dy) > 16) { Comet.turn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up")); sx = e.clientX; sy = e.clientY; } });
   el.addEventListener("pointerup", e => { if (on && Math.hypot(e.clientX - sx, e.clientY - sy) < 8 && e.target.tagName !== "BUTTON") { if (!Comet.alive || Comet.paused) Comet.togglePause(); } on = false; });
 })();
 
