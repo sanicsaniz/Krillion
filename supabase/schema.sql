@@ -118,3 +118,23 @@ drop policy if exists "add your own friends" on public.friends;
 create policy "add your own friends" on public.friends for insert to authenticated with check (user_id = auth.uid());
 drop policy if exists "remove your own friends" on public.friends;
 create policy "remove your own friends" on public.friends for delete to authenticated using (user_id = auth.uid());
+
+-- ---------- comet: the snake-style mini game ----------
+create table if not exists public.comet_scores (
+  id         bigint generated always as identity primary key,
+  user_id    uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  score      int  not null check (score between 0 and 100000),
+  speed      text not null check (speed in ('slow', 'normal', 'fast')),
+  wrap       boolean not null default false,
+  created_at timestamptz not null default now()
+);
+alter table public.comet_scores enable row level security;
+drop policy if exists "comet scores are public" on public.comet_scores;
+create policy "comet scores are public" on public.comet_scores for select using (true);
+drop policy if exists "players add their own comet scores" on public.comet_scores;
+create policy "players add their own comet scores" on public.comet_scores for insert to authenticated with check (user_id = auth.uid());
+create or replace view public.leaderboard_comet with (security_invoker = true) as
+  select p.username, max(c.score) as best
+  from public.comet_scores c join public.profiles p on p.id = c.user_id
+  group by p.username;
+grant select on public.leaderboard_comet to anon, authenticated;

@@ -426,6 +426,21 @@
   body.smooth .shoot { display: none; }
   body.smooth .planet { box-shadow: none !important; }
   body.smooth .mode { box-shadow: none; }
+
+  /* ---------- comet mini game ---------- */
+  .cometbar { width: min(600px, 100%); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .cstat { font-size: 12px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; text-align: center; min-width: 60px; }
+  .cstat b { display: block; font-size: 24px; color: var(--text); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+  .cometwrap { position: relative; width: min(600px, 100%, calc(var(--app-h, 100dvh) - 250px)); aspect-ratio: 1; flex: none; }
+  #cometCanvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 16px; border: 1px solid var(--line); background: #07040f; box-shadow: 0 0 40px -10px rgba(166, 107, 255, .5); touch-action: none; }
+  .cometover { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; border-radius: 16px; background: rgba(5, 3, 9, .62); padding: 16px; }
+  .cometover.hidden { display: none; }
+  .cometover h3 { margin: 0; font-size: 34px; } .cometover p { margin: 0; color: var(--muted); }
+  .dpad { display: none; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(2, 52px); gap: 6px; }
+  .dpad .btn { padding: 0; font-size: 20px; min-height: 52px; }
+  .dpad [data-d="up"] { grid-column: 2; } .dpad [data-d="left"] { grid-column: 1; grid-row: 2; } .dpad [data-d="down"] { grid-column: 2; grid-row: 2; } .dpad [data-d="right"] { grid-column: 3; grid-row: 2; }
+  body.mobile .dpad { display: grid; }
+  #comet { gap: 12px; }
   #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(120px); z-index: 5; background: var(--panel); border: 1px solid var(--line); padding: 12px 18px; border-radius: 12px; transition: transform .35s cubic-bezier(.2, 1.4, .4, 1); backdrop-filter: blur(8px); max-width: calc(100% - 32px); text-align: center; }
   #toast.show { transform: translateX(-50%) translateY(0); }
 
@@ -490,6 +505,7 @@
       <button class="btn mode" id="mQuick" style="--mc:#a66bff"><span class="ico">⚡</span><span class="mt">Quick game</span><span class="md">10 random prompts, play as often as you like</span><span class="badge" id="mQuickBadge"></span></button>
       <button class="btn mode" id="mPacks" style="--mc:#c9a6ff"><span class="ico">🎒</span><span class="mt">Themed packs</span><span class="md">Music, movies, animals, food, places, words and more</span><span class="badge"></span></button>
       <button class="btn mode" id="mPractice" style="--mc:#8b5cf6"><span class="ico">🧘</span><span class="mt">Practice</span><span class="md">No timer, no pressure, nothing saved</span><span class="badge"></span></button>
+      <button class="btn mode" id="mComet" style="--mc:#ffd36e"><span class="ico">☄️</span><span class="mt">Comet</span><span class="md">Steer a comet, eat stars, don't hit your tail</span><span class="badge" id="mCometBadge"></span></button>
       <button class="btn mode" id="mMulti" style="--mc:#e05cff"><span class="ico">👥</span><span class="mt">Multiplayer</span><span class="md">Make a room, share the code, play live with friends</span><span class="badge"></span></button>
       <button class="btn mode" id="mBoard" style="--mc:#8b5cf6"><span class="ico">🏆</span><span class="mt">Leaderboards</span><span class="md">Today's daily, best games, total points, supernovas</span><span class="badge"></span></button>
       <div class="acct" id="acctLine"></div>
@@ -530,6 +546,7 @@
         <button class="btn tab" data-k="points">Total points</button>
         <button class="btn tab" data-k="deep">Supernovas</button>
         <button class="btn tab" data-k="friends">Friends</button>
+        <button class="btn tab" data-k="comet">Comet</button>
       </div>
       <div class="field hidden" id="friendBox" style="width:min(560px,100%)">
         <div class="btnrow" style="width:100%"><input id="friendName" class="txt grow2" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Add a friend by username" style="flex:2"><button class="btn primary" id="friendAdd">Add</button></div>
@@ -566,6 +583,25 @@
       <div class="setlist" id="setList"></div>
       <div class="small">Motion and colour changes reload the page.</div>
       <button class="btn" id="settingsBack">← Back</button>
+    </section>
+
+    <!-- COMET (snake-style mini game) -->
+    <section id="comet" class="view hidden">
+      <div class="cometbar">
+        <div class="cstat">Score<b id="cScore">0</b></div>
+        <div class="seg" id="cSpeed"><button class="btn" data-v="slow">Slow</button><button class="btn on" data-v="normal">Normal</button><button class="btn" data-v="fast">Fast</button></div>
+        <div class="seg" id="cWalls"><button class="btn on" data-v="solid">Walls</button><button class="btn" data-v="wrap">Wrap</button></div>
+        <div class="cstat">Best<b id="cBest">0</b></div>
+      </div>
+      <div class="cometwrap" id="cometWrap">
+        <canvas id="cometCanvas" width="600" height="600" aria-label="Comet game board"></canvas>
+        <div class="cometover" id="cometOver"></div>
+      </div>
+      <div class="dpad" id="cPad" aria-label="Direction pad">
+        <button class="btn" data-d="up">▲</button><button class="btn" data-d="left">◀</button><button class="btn" data-d="down">▼</button><button class="btn" data-d="right">▶</button>
+      </div>
+      <div class="small keys desk"><kbd>←↑↓→</kbd> or <kbd>WASD</kbd> steer · <kbd>Space</kbd> start / pause · gold stars are worth 5×</div>
+      <button class="btn" id="cometBack">← Menu</button>
     </section>
 
     <!-- LOBBY -->
@@ -2408,6 +2444,7 @@ function showMenu() {
   $("mQuickBadge").innerHTML = bestQ ? `best<b>${bestQ}</b>` : "";
   setHeader("", null, undefined);
   renderAcct();
+  const cb = load("comet-best-any", 0); $("mCometBadge").innerHTML = cb ? `best<b>${cb}</b>` : "";
   go("menu");
 }
 $("mDaily").onclick = () => startDaily();
@@ -3233,6 +3270,7 @@ const SupabaseBackend = {
     return r.data[0].username;
   },
   async removeFriend(id) { const c = await this.client(); await c.from("friends").delete().eq("friend_id", id); },
+  async saveComet(rec) { const c = await this.client(); const { error } = await c.from("comet_scores").insert(rec); if (error) throw new Error(error.message); },
   async board(kind, dayKey) {
     const c = await this.client();
     if (kind === "friends") {
@@ -3246,10 +3284,11 @@ const SupabaseBackend = {
       best:   () => c.from("leaderboard_best").select("username, best").order("best", { ascending: false }).limit(50),
       points: () => c.from("leaderboard_totals").select("username, points").order("points", { ascending: false }).limit(50),
       deep:   () => c.from("leaderboard_totals").select("username, deep_cuts").gt("deep_cuts", 0).order("deep_cuts", { ascending: false }).limit(50),
+      comet:  () => c.from("leaderboard_comet").select("username, best").order("best", { ascending: false }).limit(50),
     }[kind];
     const { data, error } = await q();
     if (error) throw new Error(error.message);
-    const key = { daily: "total", best: "best", points: "points", deep: "deep_cuts" }[kind];
+    const key = { daily: "total", best: "best", points: "points", deep: "deep_cuts", comet: "best" }[kind];
     return data.map(r => ({ username: r.username, value: r[key] }));
   },
 };
@@ -3269,8 +3308,13 @@ const MockBackend = {
   async addFriend(name) { const d = this.db(), k = name.toLowerCase(); if (!d.users[k]) throw new Error("No player with that username."); if (k === d.session) throw new Error("That's you!");
     d.friends = d.friends || {}; const l = d.friends[d.session] = d.friends[d.session] || []; if (!l.includes(k)) l.push(k); this.put(d); return d.users[k].username; },
   async removeFriend(id) { const d = this.db(); d.friends[d.session] = (d.friends[d.session] || []).filter(k => k !== id); this.put(d); },
+  async saveComet(rec) { const d = this.db(); d.comet = d.comet || []; d.comet.push({ ...rec, user: d.session }); this.put(d); },
   async board(kind, dayKey) {
     const d = this.db(), by = {};
+    if (kind === "comet") {
+      const best = {}; for (const g of d.comet || []) { const u = d.users[g.user].username; best[u] = Math.max(best[u] || 0, g.score); }
+      return Object.entries(best).map(([username, value]) => ({ username, value })).sort((a, b) => b.value - a.value);
+    }
     if (kind === "friends") {
       const names = new Set([...(await this.friends()).map(f => f.username), d.session && d.users[d.session].username]);
       return d.games.filter(g => g.mode === "daily" && g.daily_key === dayKey && names.has(d.users[g.user].username)).map(g => ({ username: d.users[g.user].username, value: g.total })).sort((a, b) => b.value - a.value);
@@ -3425,7 +3469,7 @@ async function loadBoard(kind) {
   const key = todayKey();
   $("friendBox").classList.toggle("hidden", kind !== "friends" || !Cloud.user);
   if (kind === "friends") renderFriendList();
-  $("lbSub").textContent = { friends: Cloud.user ? `Your friends on today's daily · ${key}` : "Sign in to add friends", daily: `Daily #${dailyNumber(key)} · ${key}`, best: "Highest 10-round score in a daily or quick game", points: "Every point from every game, added up", deep: "Most Supernova answers, all time" }[kind];
+  $("lbSub").textContent = { comet: "Best Comet score (any speed)", friends: Cloud.user ? `Your friends on today's daily · ${key}` : "Sign in to add friends", daily: `Daily #${dailyNumber(key)} · ${key}`, best: "Highest 10-round score in a daily or quick game", points: "Every point from every game, added up", deep: "Most Supernova answers, all time" }[kind];
   const list = $("lbList");
   list.innerHTML = `<div class="small">Loading…</div>`;
   $("lbMe").innerHTML = "";
@@ -4035,8 +4079,137 @@ async function shareImage(g, title) {
   toast("Image saved");
 }
 
+
+// ================= Comet: a snake-style mini game =================
+const Comet = {
+  N: 20, dir: [1, 0], queue: [], body: [], star: null, gold: null, score: 0, alive: false, paused: false,
+  speed: load("comet-speed", "normal"), wrap: load("comet-wrap", false), acc: 0, last: 0, raf: 0, trail: [],
+  tickMs() { const base = { slow: 150, normal: 105, fast: 72 }[this.speed]; return Math.max(base * .6, base - this.body.length * 1.2); },
+  bestKey() { return `comet-best-${this.speed}-${this.wrap ? "wrap" : "solid"}`; },
+  reset() {
+    const m = this.N >> 1;
+    this.body = [[m - 2, m], [m - 3, m], [m - 4, m]]; this.dir = [1, 0]; this.queue = []; this.score = 0;
+    this.gold = null; this.alive = true; this.paused = false; this.acc = 0; this.trail = [];
+    this.placeStar(); this.hud();
+  },
+  free() { let p; do { p = [Math.floor(Math.random() * this.N), Math.floor(Math.random() * this.N)]; } while (this.body.some(b => b[0] === p[0] && b[1] === p[1]) || (this.star && this.star[0] === p[0] && this.star[1] === p[1])); return p; },
+  placeStar() { this.star = this.free(); if (!this.gold && Math.random() < .18) this.gold = { p: this.free(), until: performance.now() + 6500 }; },
+  hud() { $("cScore").textContent = this.score; $("cBest").textContent = load(this.bestKey(), 0); },
+  turn(d) {
+    const v = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[d]; if (!v) return;
+    if (!this.alive) { this.start(); return; }
+    const lastDir = this.queue.length ? this.queue[this.queue.length - 1] : this.dir;
+    if (v[0] === -lastDir[0] && v[1] === -lastDir[1]) return;      // no reversing into yourself
+    if (v[0] === lastDir[0] && v[1] === lastDir[1]) return;
+    if (this.queue.length < 3) this.queue.push(v);
+  },
+  start() { this.reset(); $("cometOver").classList.add("hidden"); Sound.play("lock"); },
+  togglePause() {
+    if (!this.alive) { this.start(); return; }
+    this.paused = !this.paused;
+    this.overlay(this.paused ? "<h3>Paused</h3><p>Press Space or tap to keep going</p>" : null);
+  },
+  overlay(html) { const o = $("cometOver"); if (!html) { o.classList.add("hidden"); return; } o.innerHTML = html; o.classList.remove("hidden"); },
+  cellPx() { const c = $("cometCanvas"); return c.width / this.N; },
+  screenPos(p) { const r = $("cometCanvas").getBoundingClientRect(), k = r.width / this.N; return { x: r.left + (p[0] + .5) * k, y: r.top + (p[1] + .5) * k }; },
+  step() {
+    if (this.queue.length) this.dir = this.queue.shift();
+    const h = this.body[0]; let nx = h[0] + this.dir[0], ny = h[1] + this.dir[1];
+    if (this.wrap) { nx = (nx + this.N) % this.N; ny = (ny + this.N) % this.N; }
+    const hitWall = nx < 0 || ny < 0 || nx >= this.N || ny >= this.N;
+    const willGrow = (this.star && nx === this.star[0] && ny === this.star[1]) || (this.gold && nx === this.gold.p[0] && ny === this.gold.p[1]);
+    const bodyToCheck = willGrow ? this.body : this.body.slice(0, -1);
+    if (hitWall || bodyToCheck.some(b => b[0] === nx && b[1] === ny)) return this.die();
+    this.trail.push([...this.body[this.body.length - 1], performance.now()]);
+    this.body.unshift([nx, ny]);
+    if (this.star && nx === this.star[0] && ny === this.star[1]) {
+      this.score += 10; const c = this.screenPos(this.star); burst(c.x, c.y, "#f3ecff", 14, 4, { g: 0 }); Sound.play("tier", Math.min(5, this.body.length >> 3)); this.placeStar();
+    } else if (this.gold && nx === this.gold.p[0] && ny === this.gold.p[1]) {
+      this.score += 50; const c = this.screenPos(this.gold.p); burst(c.x, c.y, "#ffd36e", 30, 6, { g: 0 }); ring(c.x, c.y, "#ffd36e", 60, 3); Sound.play("star"); this.gold = null;
+      this.body.push([...this.body[this.body.length - 1]]); this.body.push([...this.body[this.body.length - 1]]);   // gold grows you 3 total
+    } else this.body.pop();
+    if (this.gold && performance.now() > this.gold.until) this.gold = null;
+    this.hud();
+  },
+  die() {
+    this.alive = false;
+    const h = this.screenPos(this.body[0]); burst(h.x, h.y, "#ff5fd2", 50, 8); ring(h.x, h.y, "#ff5fd2", 120, 4); shakeAmp = Math.max(shakeAmp, 6);
+    Sound.play("wrong"); Sound.play("impact", 1);
+    const best = load(this.bestKey(), 0), isBest = this.score > best;
+    if (isBest) save(this.bestKey(), this.score);
+    const allBest = Math.max(this.score, load("comet-best-any", 0)); save("comet-best-any", allBest);
+    this.hud();
+    this.overlay(`<h3>${isBest && this.score ? "New best! ✦" : "Crashed!"}</h3><p>Score <b style="color:var(--t2)">${this.score}</b> · length ${this.body.length}</p><button class="btn primary" id="cAgain">Play again</button><p class="small">or press Space</p>`);
+    $("cAgain").onclick = () => this.start();
+    if (this.score > 0 && Cloud.enabled && Cloud.user) Cloud.api.saveComet({ score: this.score, speed: this.speed, wrap: this.wrap }).catch(() => {});
+  },
+  draw(now) {
+    const c = $("cometCanvas"), x = c.getContext("2d"), k = this.cellPx(), W2 = c.width;
+    x.clearRect(0, 0, W2, W2);
+    x.fillStyle = "rgba(166,107,255,.10)";
+    for (let i = 0; i < this.N; i++) for (let j = 0; j < this.N; j++) x.fillRect(i * k + k / 2 - 1, j * k + k / 2 - 1, 2, 2);   // dotted star grid
+    // fading sparkle trail
+    this.trail = this.trail.filter(t => now - t[2] < 500);
+    for (const t of this.trail) { const a = 1 - (now - t[2]) / 500; x.fillStyle = `rgba(224,92,255,${a * .25})`; x.beginPath(); x.arc((t[0] + .5) * k, (t[1] + .5) * k, k * .18 * a, 0, 7); x.fill(); }
+    // stars
+    const star = (p, r, col, spin) => { const cx = (p[0] + .5) * k, cy = (p[1] + .5) * k; x.save(); x.translate(cx, cy); x.rotate(spin); x.fillStyle = col; x.shadowColor = col; x.shadowBlur = 14; x.beginPath();
+      for (let i = 0; i < 8; i++) { const rr = i % 2 ? r * .38 : r, a = i * Math.PI / 4; x.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } x.closePath(); x.fill(); x.restore(); };
+    if (this.star) star(this.star, k * .42 * (1 + .08 * Math.sin(now / 200)), "#f3ecff", now / 1500);
+    if (this.gold) { const left = (this.gold.until - now) / 6500; if (left > .3 || Math.floor(now / 120) % 2) star(this.gold.p, k * .55 * (1 + .12 * Math.sin(now / 120)), "#ffd36e", -now / 900); }
+    // comet body: fading tail, glowing head
+    const n = this.body.length;
+    for (let i = n - 1; i >= 0; i--) {
+      const [bx, by] = this.body[i], f = 1 - i / Math.max(1, n), r = k * (.18 + .3 * f);
+      x.fillStyle = i === 0 ? "#fff" : `rgba(${Math.round(166 + 58 * f)},${Math.round(107 - 15 * f)},255,${.35 + .6 * f})`;
+      if (i === 0) { x.shadowColor = "#e05cff"; x.shadowBlur = 22; }
+      x.beginPath(); x.arc((bx + .5) * k, (by + .5) * k, r, 0, 7); x.fill(); x.shadowBlur = 0;
+    }
+    if (n) { const [hx, hy] = this.body[0]; x.fillStyle = "#0d0618"; const ex = this.dir[0] * k * .12, ey = this.dir[1] * k * .12; x.beginPath(); x.arc((hx + .5) * k + ex - this.dir[1] * k * .12, (hy + .5) * k + ey + this.dir[0] * k * .12, k * .06, 0, 7); x.arc((hx + .5) * k + ex + this.dir[1] * k * .12, (hy + .5) * k + ey - this.dir[0] * k * .12, k * .06, 0, 7); x.fill(); }
+  },
+  loop(now) {
+    if (state !== "comet") { this.raf = 0; return; }
+    const dt = Math.min(200, now - (this.last || now)); this.last = now;
+    if (this.alive && !this.paused) { this.acc += dt; const t = this.tickMs(); while (this.acc >= t && this.alive) { this.acc -= t; this.step(); } }
+    this.draw(now);
+    this.raf = requestAnimationFrame(n => this.loop(n));
+  },
+  open() {
+    state = "comet"; stopTimer();
+    const c = $("cometCanvas"), px = Math.round(Math.min(600, innerWidth) * Math.min(2, devicePixelRatio || 1)); c.width = c.height = Math.max(300, px - (px % this.N));
+    this.syncButtons(); this.reset(); this.alive = false;
+    this.overlay(`<h3>☄️ Comet</h3><p>Eat stars to grow. Gold stars are worth 5× but vanish fast.<br>Don't hit ${this.wrap ? "your own tail" : "the walls or your tail"}.</p><button class="btn primary" id="cGo">Start</button><p class="small">${isMobile ? "Swipe or use the pad to steer" : "Arrow keys or WASD · Space to pause"}</p>`);
+    $("cGo").onclick = () => this.start();
+    setHeader("Comet", null, undefined);
+    go("comet");
+    if (!this.raf) { this.last = 0; this.raf = requestAnimationFrame(n => this.loop(n)); }
+  },
+  syncButtons() {
+    $("cSpeed").querySelectorAll(".btn").forEach(b => b.classList.toggle("on", b.dataset.v === this.speed));
+    $("cWalls").querySelectorAll(".btn").forEach(b => b.classList.toggle("on", (b.dataset.v === "wrap") === this.wrap));
+    this.hud();
+  },
+};
+$("mComet").onclick = () => Comet.open();
+$("cometBack").onclick = () => { if (Comet.alive && !Comet.paused) Comet.paused = true; showMenu(); };
+$("cSpeed").querySelectorAll(".btn").forEach(b => b.onclick = () => { if (Comet.alive && !Comet.paused) return toast("Pause or finish first to change speed"); Comet.speed = b.dataset.v; save("comet-speed", Comet.speed); Comet.syncButtons(); });
+$("cWalls").querySelectorAll(".btn").forEach(b => b.onclick = () => { if (Comet.alive && !Comet.paused) return toast("Pause or finish first to change walls"); Comet.wrap = b.dataset.v === "wrap"; save("comet-wrap", Comet.wrap); Comet.syncButtons(); });
+$("cPad").querySelectorAll("[data-d]").forEach(b => b.addEventListener("pointerdown", e => { e.preventDefault(); Comet.turn(b.dataset.d); }));
+(function swipe() {
+  let sx = 0, sy = 0, on = false; const el = $("cometWrap");
+  el.addEventListener("pointerdown", e => { sx = e.clientX; sy = e.clientY; on = true; });
+  el.addEventListener("pointermove", e => { if (!on) return; const dx = e.clientX - sx, dy = e.clientY - sy; if (Math.hypot(dx, dy) > 24) { Comet.turn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up")); sx = e.clientX; sy = e.clientY; } });
+  el.addEventListener("pointerup", e => { if (on && Math.hypot(e.clientX - sx, e.clientY - sy) < 8 && e.target.tagName !== "BUTTON") { if (!Comet.alive || Comet.paused) Comet.togglePause(); } on = false; });
+})();
+
 // ================= keyboard =================
 document.addEventListener("keydown", e => {
+  if (state === "comet") {
+    const k = { ArrowUp: "up", w: "up", W: "up", ArrowDown: "down", s: "down", S: "down", ArrowLeft: "left", a: "left", A: "left", ArrowRight: "right", d: "right", D: "right" }[e.key];
+    if (k) { e.preventDefault(); Comet.turn(k); return; }
+    if (e.key === " " || e.key === "Enter") { e.preventDefault(); Comet.togglePause(); return; }
+    if (e.key === "Escape") { e.preventDefault(); if (Comet.alive) { Comet.paused = false; Comet.togglePause(); } return; }
+    return;
+  }
   const tag = document.activeElement && document.activeElement.tagName;
   if (state === "intro" && (e.key === "Enter" || e.key === " " || e.key === "Escape")) { e.preventDefault(); introSkip && introSkip(); return; }
   if (e.key === "Enter") {
